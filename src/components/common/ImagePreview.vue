@@ -18,7 +18,7 @@
             <span class="tool-btn" title="重置" @click="resetZoom">⟲</span>
             <span class="tool-btn" title="向左旋转" @click="rotate(-90)">↺</span>
             <span class="tool-btn" title="向右旋转" @click="rotate(90)">↻</span>
-            <span class="tool-btn" :class="{ active: isFull }" title="全屏" @click="toggleFullscreen">⛶</span>
+            <span class="tool-btn" :class="{ active: isFullscreen }" :title="isFullscreen ? '退出全屏' : '全屏'" @click="toggleFullscreen">⛶</span>
             <span class="tool-btn" title="下载" @click="download">⤓</span>
             <span class="tool-btn close" title="关闭" @click="close">×</span>
           </div>
@@ -62,6 +62,7 @@
 
 <script setup>
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
+import { useFullscreen } from '@/composables/useFullscreen'
 
 const props = defineProps({
   modelValue: { type: Boolean, default: false },
@@ -77,8 +78,9 @@ const currentIndex = ref(0)
 const scale = ref(1)
 const rotation = ref(0)
 const translate = ref({ x: 0, y: 0 })
-const isFull = ref(false)
 const stageRef = ref(null)
+// 图片预览对「舞台的父容器」做局部全屏，状态由 fullscreenchange 统一同步
+const { isFullscreen, toggleFullscreen, exitFullscreen } = useFullscreen(() => stageRef.value?.parentElement || null)
 const dragging = ref(false)
 const startPt = { x: 0, y: 0, tx: 0, ty: 0 }
 
@@ -110,6 +112,8 @@ watch(
 )
 
 function close() {
+  // 关闭预览时先退出局部全屏，避免容器隐藏后仍停留在全屏态
+  exitFullscreen()
   emit('update:modelValue', false)
   emit('close')
 }
@@ -156,17 +160,6 @@ function onUp() {
   dragging.value = false
   document.removeEventListener('mousemove', onMove)
   document.removeEventListener('mouseup', onUp)
-}
-
-function toggleFullscreen() {
-  const el = stageRef.value?.parentElement
-  if (!document.fullscreenElement) {
-    el?.requestFullscreen?.()
-    isFull.value = true
-  } else {
-    document.exitFullscreen?.()
-    isFull.value = false
-  }
 }
 
 function download() {

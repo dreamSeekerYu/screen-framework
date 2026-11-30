@@ -34,6 +34,14 @@
           <div class="date">{{ clockDate }}</div>
           <div class="clock">{{ clockTime }}</div>
           <ThemeSwitch />
+          <div class="fullscreen-btn" @click="toggleFullscreen" :title="isFullscreen ? '退出全屏' : '进入全屏'">
+            <svg v-if="!isFullscreen" viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+              <path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z" />
+            </svg>
+            <svg v-else viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+              <path d="M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z" />
+            </svg>
+          </div>
         </div>
         <div class="hd-line"></div>
       </header>
@@ -102,9 +110,13 @@ import { ref, reactive, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
 import { getCssVar } from '@/utils/color.js'
 import ThemeSwitch from '@/components/common/ThemeSwitch.vue'
+import { useFullscreen } from '@/composables/useFullscreen'
 import { NAVIGABLE_PAGES, PAGE_ICONS } from '@/config/pages.js'
 
 const router = useRouter()
+
+/* ============ 全屏切换（统一 composable） ============ */
+const { isFullscreen, toggleFullscreen } = useFullscreen()
 
 /* ============ 首页环形卡片：数据源 = 页面注册中心（与导航器白名单一致） ============ */
 // 注册中心 nav:true 的页面即首页环形卡片；Home 自身作为中心 logo
@@ -764,6 +776,25 @@ h1 {
   text-shadow: 0 0 12px color-mix(in srgb, var(--blue) 60%, transparent);
 }
 .date { font-size: 11px; color: var(--dim); letter-spacing: 2px; text-align: right; }
+.fullscreen-btn {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border-light);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: all 0.3s ease;
+
+  &:hover {
+    color: var(--blue);
+    border-color: var(--blue);
+    background: var(--color-bg-hover);
+  }
+}
 .hd-line {
   position: absolute;
   left: 44px;

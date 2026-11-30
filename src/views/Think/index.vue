@@ -405,15 +405,6 @@ function resetFilter() {
   keyword.value = ''
 }
 
-function toggleFullscreen() {
-  if (!document.fullscreenElement) {
-    document.documentElement.requestFullscreen?.()
-  } else {
-    document.exitFullscreen?.()
-  }
-  later(() => window.dispatchEvent(new Event('resize')), 300)
-}
-
 function onMarkDone(task) {
   // 仅在前端打标记，不写回 JSON（可扩展为本地存储）
   if (task) task._followed = true
