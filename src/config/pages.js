@@ -63,6 +63,12 @@ export const PAGE_REGISTRY = [
     carousel: null, layout: 'tabbed-matrix',
   },
   {
+    view: 'Change', path: '/change', key: 'Change', title: '体系变更', subtitle: 'Change',
+    icon: 'change', business: true, nav: true,
+    badge: '4M · 变更', desc: '体系 4M 变更管理：车间对比、类型分布、明细台账',
+    carousel: null, layout: 'kpi-grid',
+  },
+  {
     // 未完成页：注册保留路由，但不进翻页白名单与首页环形（上线前置 nav: true）
     view: 'LPA', path: '/LPA', key: 'LPA', title: 'LPA', subtitle: 'LPA',
     icon: 'default', business: true, nav: false,
@@ -89,6 +95,7 @@ export const PAGE_ICONS = {
   qc: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5"/><path d="M16 5a3.5 3.5 0 0 1 0 7"/>',
   plain: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h10M7 17h6"/>',
   think: '<path d="M12 3a7 7 0 0 0-7 7c0 2.4 1.2 4.5 3 5.8V19a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2v-3.2c1.8-1.3 3-3.4 3-5.8a7 7 0 0 0-7-7z"/><path d="M9 11h.01M12 11h.01M15 11h.01"/>',
+  change: '<path d="M4 7h11l-3-3M20 17H9l3 3"/><path d="M4 7a8 8 0 0 1 13-2M20 17a8 8 0 0 1-13 2"/>',
   default: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18"/>',
 }
 
