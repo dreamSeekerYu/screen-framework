@@ -170,7 +170,7 @@ const clockDate = ref('')
 const grabbing = ref(false)
 
 /* ============ 拖拽 / 滚轮 ============ */
-let dragging = false, dragMoved = 0, lastPX = 0, lastPT = 0, vel = 0, wheelTimer = null
+let dragging = false, dragMoved = 0, lastPX = 0, lastPT = 0, vel = 0, wheelTimer = null, introTimer = null
 
 function enterManual() {
   if (state === 'hold' || state === 'trans') state = 'manual'
@@ -530,7 +530,7 @@ onMounted(() => {
   addEventListener('mousemove', onMouseMove)
   window.addEventListener('themechange', onThemeChange)
   // 开场
-  setTimeout(() => {
+  introTimer = setTimeout(() => {
     introHidden.value = true
     started = true
     state = 'hold'
@@ -539,6 +539,7 @@ onMounted(() => {
   }, 1800)
 })
 onBeforeUnmount(() => {
+  if (introTimer) clearTimeout(introTimer)
   if (clockTimer) clearInterval(clockTimer)
   if (rafId) cancelAnimationFrame(rafId)
   rafParts = false

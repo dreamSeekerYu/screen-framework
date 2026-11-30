@@ -7,7 +7,7 @@
  * 这个脚本做什么：
  *   - 启动一个网页服务，同事用浏览器打开 http://你的IP:8080/ 即可
  *     浏览/下载 data\ 的 JSON、img\ 的图片、excal\ 的源文件
- *   - 根路径默认返回 index.html（没有就自动生成一个导航首页）
+ *   - 根路径默认返回 tool-index.html（工具导航首页，与 Vite 应用入口 index.html 区分）
  *
  * 常见问题排查（看运行窗口或 run_log.txt）：
  *   Q: 提示端口被占用？
@@ -27,6 +27,8 @@ const child = require('child_process');
 const ROOT = process.cwd();
 const PORT = parseInt(process.argv[2], 10) || 8080;
 const LOG_FILE = path.join(ROOT, 'run_log.txt'); // 请求日志与转换日志同一个文件，按时间排序
+// 工具导航首页：刻意不叫 index.html，避免 Vite 构建时 public/index.html 覆盖应用入口
+const TOOL_INDEX = 'tool-index.html';
 
 // 写日志：屏幕 + run_log.txt
 function nowStr() {
@@ -91,9 +93,9 @@ function listPage(dirPath, urlPath, res) {
     '</body></html>');
 }
 
-// 自动生成默认首页 index.html（仅当不存在时）
+// 自动生成工具导航首页 tool-index.html（仅当不存在时）
 function ensureIndexHtml() {
-  const idx = path.join(ROOT, 'index.html');
+  const idx = path.join(ROOT, TOOL_INDEX);
   if (fs.existsSync(idx)) return;
   const ip = (localIPs()[0]) || 'localhost';
   const html = '<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8">' +
@@ -107,13 +109,13 @@ function ensureIndexHtml() {
     'a.btn{display:inline-block;background:#2563eb;color:#fff;padding:8px 18px;border-radius:6px;text-decoration:none;font-size:14px}' +
     'a.btn:hover{background:#1d4ed8}</style></head><body>' +
     '<h1>&#128231; Excel 转 JSON 文件服务</h1>' +
-    '<p class="sub">转换结果与源文件均可在线浏览、下载。本页由文件服务自动生成（index.html）。</p>' +
+    '<p class="sub">转换结果与源文件均可在线浏览、下载。本页由文件服务自动生成。</p>' +
     '<div class="grid">' +
     '<div class="card"><h2>&#128196; JSON 数据</h2><p>每个 Excel 转出的同名 .json 文件</p><a class="btn" href="/data/">打开 data/</a></div>' +
     '<div class="card"><h2>&#128444; 图片</h2><p>从 Excel 中提取的全部图片</p><a class="btn" href="/img/">打开 img/</a></div>' +
     '<div class="card"><h2>&#128202; Excel 源文件</h2><p>待转换 / 已转换的原始 .xlsx</p><a class="btn" href="/excal/">打开 excal/</a></div>' +
     '</div></body></html>';
-  try { fs.writeFileSync(idx, html); console.log('  已自动生成默认首页 index.html'); } catch (e) {}
+  try { fs.writeFileSync(idx, html); console.log('  已自动生成工具导航首页 ' + TOOL_INDEX); } catch (e) {}
 }
 
 const server = http.createServer((req, res) => {
@@ -142,7 +144,18 @@ const server = http.createServer((req, res) => {
   }
   if (st.isDirectory()) {
     if (!urlPath.endsWith('/')) { res.writeHead(301, { Location: urlPath + '/' }); res.end(); finish(301); return; }
-    // 默认文档：目录下有 index.html 则直接转发（如根目录的导航首页）
+    // 根路径：固定返回工具导航首页（tool-index.html）
+    if (urlPath === '/' && fs.existsSync(path.join(fp, TOOL_INDEX))) {
+      const tf = path.join(fp, TOOL_INDEX);
+      if (fs.statSync(tf).isFile()) {
+        const ist = fs.statSync(tf);
+        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': ist.size });
+        fs.createReadStream(tf).pipe(res);
+        finish(200 + ' (' + TOOL_INDEX + ')');
+        return;
+      }
+    }
+    // 子目录默认文档：目录下有 index.html 则直接转发
     const idxFile = path.join(fp, 'index.html');
     if (fs.existsSync(idxFile) && fs.statSync(idxFile).isFile()) {
       const ist = fs.statSync(idxFile);

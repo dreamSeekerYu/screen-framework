@@ -1,3 +1,6 @@
+import { escapeHtml, safeColor, safeNumber } from './html.js'
+import { colLetter, colNum } from './excelRef.js'
+
 /**
  * 获取指定单元格引用的图片（例如J4格的图片） 
 **/
@@ -55,20 +58,7 @@ export function indexSheet(s) {
     }
     return s;
 }
-// ② 列号 ↔ 列字母 
-const colLetter = n => {
-    let s = '';
-    while (n > 0) {
-        const m = (n - 1) % 26;
-        s = String.fromCharCode(65 + m) + s;
-        n = Math.floor((n - 1) / 26);
-    }
-    return s;
-};
-const colNum = L => {
-    let n = 0; for (const ch of L) n = n * 26 + (ch.charCodeAt(0) - 64);
-    return n;
-};
+// ② 列号 ↔ 列字母（来自公共模块 ./excelRef.js）
 // ③ 取单格：行列号就是你在 Excel 里看到的数字和字母 
 export function getCell(sheet, row, col) {
     return sheet.cells[(typeof col === 'number' ? colLetter(col) : col) + row] || null;
@@ -175,12 +165,20 @@ export function cellOfRow(sheet, row, colName) {
 // 把 runs 渲染成带颜色的 HTML 
 function runsToHtml(runs) {
     return runs.map(r => {
-        let st = ''; if (r.color) st += `color:#${r.color};`;
-        // 6位十六进制，如 FF0000
-        if (r.fontSize) st += `font-size:${r.fontSize}px;`; if (r.bold) st += 'font-weight:bold;';
-        if (r.italic) st += 'font-style:italic;'; if (r.underline) st += 'text-decoration:underline;';
-        return st ? `<span style="${st}">${r.text}</span>` : r.text;
-    }).join('');
+        let st = ''
+        // 颜色/字号做白名单校验，文本做 HTML 转义，避免脏数据注入样式或脚本
+        const rawColor = String(r.color || '').replace(/^#/, '')
+        const color = rawColor ? safeColor('#' + rawColor) : ''
+        if (color) st += `color:${color};`
+        // Excel 富文本颜色为 6 位十六进制，如 FF0000
+        const fontSize = safeNumber(r.fontSize)
+        if (fontSize) st += `font-size:${fontSize}px;`
+        if (r.bold) st += 'font-weight:bold;'
+        if (r.italic) st += 'font-style:italic;'
+        if (r.underline) st += 'text-decoration:underline;'
+        const text = escapeHtml(r.text)
+        return st ? `<span style="${st}">${text}</span>` : text
+    }).join('')
 }
 // 用法：有富文本就按颜色渲染，否则用纯文本
 // sheet.rows.forEach(row => {

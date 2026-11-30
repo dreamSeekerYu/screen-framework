@@ -3,7 +3,7 @@
 </template>
 
 <script setup>
-import { ref, watch, onMounted } from 'vue'
+import { ref, watch, onMounted, onBeforeUnmount } from 'vue'
 
 const props = defineProps({
   // 目标数值
@@ -40,6 +40,7 @@ const props = defineProps({
 
 const displayValue = ref(props.prefix + '0' + props.suffix)
 let animationTimer = null
+let mountTimer = null
 
 // 数字动画
 const animateValue = (from, to) => {
@@ -80,9 +81,14 @@ watch(() => props.value, (newVal, oldVal) => {
 
 onMounted(() => {
   // 首次加载延迟启动动画
-  setTimeout(() => {
+  mountTimer = setTimeout(() => {
     animateValue(0, props.value)
   }, 300)
+})
+
+onBeforeUnmount(() => {
+  if (mountTimer) clearTimeout(mountTimer)
+  if (animationTimer) cancelAnimationFrame(animationTimer)
 })
 </script>
 

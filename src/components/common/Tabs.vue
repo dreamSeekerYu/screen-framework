@@ -27,7 +27,7 @@
 </template>
 
 <script setup>
-import { ref, provide, computed, onMounted, nextTick, watch } from 'vue'
+import { ref, provide, computed, onMounted, onBeforeUnmount, nextTick, watch } from 'vue'
 
 const props = defineProps({
   modelValue: { type: [String, Number], default: 0 },
@@ -94,6 +94,10 @@ onMounted(() => {
   }
   nextTick(updateBar)
   window.addEventListener('resize', updateBar)
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', updateBar)
 })
 </script>
 

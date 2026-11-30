@@ -185,7 +185,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, nextTick, watch } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount, nextTick, watch } from 'vue'
 import ScreenHeader from '@/components/layout/ScreenHeader.vue'
 import ScreenCard from '@/components/common/ScreenCard.vue'
 import StatCard from '@/components/common/StatCard.vue'
@@ -221,6 +221,18 @@ const activeTask = ref(null)
 
 const themeStore = useThemeStore()
 
+// 集中管理散落的延时任务，卸载时统一清理，避免路由切换后仍操作已销毁组件
+const pendingTimers = new Set()
+const later = (fn, ms) => {
+  const id = setTimeout(() => { pendingTimers.delete(id); fn() }, ms)
+  pendingTimers.add(id)
+}
+
+onBeforeUnmount(() => {
+  pendingTimers.forEach(clearTimeout)
+  pendingTimers.clear()
+})
+
 // ======== 数据加载 ========
 onMounted(async () => {
   try {
@@ -236,7 +248,7 @@ onMounted(async () => {
     loading.value = false
     await nextTick()
     // 等布局完成后再挂载图表，避免容器 0 高度
-    setTimeout(() => { pieReady.value = true }, 150)
+    later(() => { pieReady.value = true }, 150)
   }
 })
 
@@ -378,7 +390,7 @@ const pieOption = computed(() => {
 
 function onPieReady(chart) {
   // 兜底再 resize 一次，防止首次容器高度未就绪
-  setTimeout(() => chart && chart.resize(), 200)
+  later(() => chart && chart.resize(), 200)
 }
 
 // ======== 交互 ========
@@ -399,7 +411,7 @@ function toggleFullscreen() {
   } else {
     document.exitFullscreen?.()
   }
-  setTimeout(() => window.dispatchEvent(new Event('resize')), 300)
+  later(() => window.dispatchEvent(new Event('resize')), 300)
 }
 
 function onMarkDone(task) {

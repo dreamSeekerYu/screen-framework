@@ -10,6 +10,7 @@
  * - 维度：周度（W周号）与月度（由 ISO 周号推算自然月）双维度统计
  */
 import { loadSheet } from './dataLoader.js'
+import { colLetter } from './excelRef.js'
 
 /** 明细分类 → 展示大类归一（源表手工填写存在同义/细化写法；未登记的写法自动原样保留） */
 const TYPE_MAP = {
@@ -118,15 +119,6 @@ function locateColumns(cells, maxCol) {
   return map
 }
 
-function colLetter(n) {
-  let s = ''
-  while (n > 0) {
-    const m = (n - 1) % 26
-    s = String.fromCharCode(65 + m) + s
-    n = Math.floor((n - 1) / 26)
-  }
-  return s
-}
 
 function buildChanges(sheet) {
   const cells = sheet.cells || {}

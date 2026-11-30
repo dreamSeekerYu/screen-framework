@@ -26,19 +26,7 @@
  * 注意：最左侧合并单元格只作为弹窗 title，不进入表格主体。
  */
 import { loadData } from './dataLoader'
-
-/* ---------- 引用解析：'B12' → 列号 / 行号 ---------- */
-function colOf(ref) {
-  const m = /^([A-Z]+)/.exec(ref)
-  if (!m) return 0
-  let c = 0
-  for (const ch of m[1]) c = c * 26 + (ch.charCodeAt(0) - 64)
-  return c
-}
-function rowOf(ref) {
-  const m = /(\d+)$/.exec(ref)
-  return m ? parseInt(m[1], 10) : 0
-}
+import { colOf, rowOf } from './excelRef.js'
 
 /* 浅色判定：接近白色 / 浅色的字色在浅色主题下不可见，予以丢弃 */
 function isLightColor(hex) {

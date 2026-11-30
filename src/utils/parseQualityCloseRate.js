@@ -3,22 +3,7 @@
  * 数据源：public/data/周报源数据.json → sheet[0] 「四、重要问题闭环率」块
  */
 import { loadSheet } from './dataLoader.js'
-
-// Excel 列名 ↔ 序号转换
-function colToIndex(col) {
-  let n = 0
-  for (const ch of col) n = n * 26 + (ch.charCodeAt(0) - 64)
-  return n // 1-based
-}
-function indexToCol(n) {
-  let s = ''
-  while (n > 0) {
-    const m = (n - 1) % 26
-    s = String.fromCharCode(65 + m) + s
-    n = Math.floor((n - 1) / 26)
-  }
-  return s
-}
+import { colToIndex, indexToCol } from './excelRef.js'
 
 const HEADER_ROW = 59      // CW1..CW53
 const WORKSHOP_BLOCK_START = 60

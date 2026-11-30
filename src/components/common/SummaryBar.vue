@@ -38,7 +38,7 @@
     <!-- 中间内容区域 -->
     <div class="summary-bar__content">
       <slot>
-        <span v-html="content"></span>
+        <span v-html="safeContent"></span>
       </slot>
     </div>
 
@@ -60,7 +60,9 @@
 </template>
 
 <script setup>
+import { computed } from 'vue'
 import StatusTag from './StatusTag.vue'
+import { sanitizeHtml } from '@/utils/html.js'
 
 const props = defineProps({
   // 背景色系：primary(蓝)/success(绿)/info(青蓝)/warning(橙)/danger(红)
@@ -96,6 +98,9 @@ const props = defineProps({
     default: true
   }
 })
+
+// 富文本兜底：仅保留安全标签与 class，防止拼接的数据注入脚本或事件属性
+const safeContent = computed(() => sanitizeHtml(props.content))
 </script>
 
 <style scoped>

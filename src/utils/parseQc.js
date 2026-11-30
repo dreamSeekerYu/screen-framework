@@ -6,6 +6,7 @@
  *  - 第 12 行：合计
  */
 import { loadData } from './dataLoader'
+import { colOf, rowOf } from './excelRef.js'
 
 function toNum(v) {
   if (v === null || v === undefined) return 0
@@ -19,21 +20,6 @@ function toNum(v) {
 /** 是否为有效数字（排除 null / '#DIV/0!' / 非数字文本） */
 function isValidNum(v) {
   return typeof v === 'number' && isFinite(v)
-}
-
-/**
- * 从 A1..Bn.. 引用中提取列号（1-based）
- */
-function colOf(ref) {
-  const m = /^([A-Z]+)/.exec(ref)
-  if (!m) return 0
-  let c = 0
-  for (const ch of m[1]) c = c * 26 + (ch.charCodeAt(0) - 64)
-  return c
-}
-function rowOf(ref) {
-  const m = /(\d+)$/.exec(ref)
-  return m ? parseInt(m[1], 10) : 0
 }
 
 /**

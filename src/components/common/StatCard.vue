@@ -82,7 +82,7 @@
 </template>
 
 <script setup>
-import { computed, ref, watch, onMounted } from 'vue'
+import { computed, ref, watch, onMounted, onBeforeUnmount } from 'vue'
 import StatCardClassic from './stat-card/StatCardClassic.vue'
 import StatCardSide from './stat-card/StatCardSide.vue'
 import StatCardTop from './stat-card/StatCardTop.vue'
@@ -92,6 +92,8 @@ import { useCountUp } from '@/composables/useCountUp.js'
 import { useFitValue } from '@/composables/useFitValue.js'
 
 const entered = ref(false)
+let enterTimer = null
+let countTimer = null
 
 const props = defineProps({
     // 常见的 iconType
@@ -201,11 +203,16 @@ watch(() => props.value, () => {
 // 入场触发（kpi-top 数字的淡入上浮）
 onMounted(() => {
     if (props.animated) {
-        setTimeout(() => { entered.value = true }, 30)
+        enterTimer = setTimeout(() => { entered.value = true }, 30)
     } else {
         entered.value = true
     }
-    if (props.countUp) setTimeout(runCountUp, props.animated ? 150 : 300)
+    if (props.countUp) countTimer = setTimeout(runCountUp, props.animated ? 150 : 300)
+})
+
+onBeforeUnmount(() => {
+    if (enterTimer) clearTimeout(enterTimer)
+    if (countTimer) clearTimeout(countTimer)
 })
 
 defineExpose({ statusColors, hexToRgba })

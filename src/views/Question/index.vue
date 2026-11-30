@@ -134,6 +134,7 @@ import { parseQualityCloseRate } from '@/utils/parseQualityCloseRate.js'
 import { parseQualityIssues } from '@/utils/parseQualityIssue.js'
 import { getCssVar } from '@/utils/color.js'
 import { chartC, tooltipStyle } from '@/utils/chartTheme.js'
+import { sanitizeHtml, escapeHtml } from '@/utils/html.js'
 
 const loading = ref(true)
 const error = ref('')
@@ -220,7 +221,9 @@ const summaryText = computed(() => {
   const m6New = i.currentWeekItems.filter(x => x.workshop === 'M6').length
   const m6NewRatio = c.kpi.weekNew ? Math.round(m6New / c.kpi.weekNew * 100) : 0
   const typeStr = i.mainType ? `${i.mainType.name}${i.mainType.value}件` : ''
-  return `<strong>连续${c.kpi.consecutiveWeeks}周实现100%按期闭环</strong>，累计关闭${c.kpi.cumulativeClosed}件零超期；本周新增${c.kpi.weekNew}件全部按期完成，${m6 ? `${m6.key}车间${m6New}件（${m6NewRatio}%），` : ''}异常类型集中在${typeStr}；所有异常均制定永久对策，无流出风险。`
+  const leakOutCount = i.facts?.leakOutCount ?? 0
+  const conclusion = leakOutCount === 0 ? '所有异常均制定永久对策，无流出风险' : `存在 ${leakOutCount} 项流出风险，需重点跟踪闭环`
+  return `<strong>连续${escapeHtml(c.kpi.consecutiveWeeks)}周实现100%按期闭环</strong>，累计关闭${escapeHtml(c.kpi.cumulativeClosed)}件零超期；本周新增${escapeHtml(c.kpi.weekNew)}件全部按期完成，${m6 ? `${escapeHtml(m6.key)}车间${m6New}件（${m6NewRatio}%），` : ''}异常类型集中在${escapeHtml(typeStr)}；${escapeHtml(conclusion)}。`
 })
 
 // 摘要标签（交给 SummaryBar 内的 StatusTag 渲染）
@@ -241,19 +244,41 @@ const facts = computed(() => {
   const m6Ratio = c.kpi.cumulativeClosed && m6 ? Math.round((m6.actual / c.kpi.cumulativeClosed) * 100) : 0
   const m6New = i.currentWeekItems.filter(x => x.workshop === 'M6').length
   const m6NewRatio = c.kpi.weekNew ? Math.round(m6New / c.kpi.weekNew * 100) : 0
+  // 业务字段统一转义后再拼进模板，避免 Excel 来源数据注入；<b> 等安全标签由 sanitizeHtml 白名单保留
+  const safe = (v) => escapeHtml(v == null ? '' : v)
+  const typeText = i.typeDistArr.map(t => `${safe(t.name)}${safe(t.value)}件`).join('、')
+  // 结论由数据实时推导，避免数据变化后文案与事实矛盾
+  const f = i.facts || {}
+  const permanentRate = typeof f.permanentRate === 'number' ? f.permanentRate : 0
+  const leakOutCount = typeof f.leakOutCount === 'number' ? f.leakOutCount : 0
+  const permanentText = permanentRate === 100
+    ? '所有异常均制定防错措施，含SOP更新、程序优化、标识区分'
+    : `永久对策覆盖 ${permanentRate}%（${f.permanentCovered ?? 0}/${f.total ?? 0}），仍有 ${100 - permanentRate}% 待完善`
+  const leakOutText = leakOutCount === 0
+    ? '所有异常均在厂内检出，未发生客户端流出事故'
+    : `本期 ${leakOutCount} 项存在流出风险，需重点跟踪`
   return [
-    { color: 'var(--color-success)', text: `<b>连续${c.kpi.consecutiveWeeks}周100%闭环：</b>${c.kpi.periodRange}到期${c.kpi.weekDue}件，实际关闭${c.kpi.cumulativeClosed}件，零超期` },
-    { color: 'var(--color-warning)', text: `<b>${m6 ? m6.key : 'M6'}为重点车间：</b>累计${m6 ? m6.actual : 0}件占${m6Ratio}%，本周${m6New}件占新增${m6NewRatio}%` },
-    { color: 'var(--color-primary)', text: `<b>异常类型集中：</b>${i.typeDistArr.map(t => `${t.name}${t.value}件`).join('、')}，均为人员操作类问题` },
-    { color: 'var(--color-accent)', text: `<b>永久对策全覆盖：</b>所有异常均制定防错措施，含SOP更新、程序优化、标识区分` },
-    { color: 'var(--chart-text-muted)', text: `<b>零流出：</b>所有异常均在厂内检出，未发生客户端流出事故` },
-  ]
+    { color: 'var(--color-success)', text: `<b>连续${safe(c.kpi.consecutiveWeeks)}周100%闭环：</b>${safe(c.kpi.periodRange)}到期${safe(c.kpi.weekDue)}件，实际关闭${safe(c.kpi.cumulativeClosed)}件，零超期` },
+    { color: 'var(--color-warning)', text: `<b>${safe(m6 ? m6.key : 'M6')}为重点车间：</b>累计${safe(m6 ? m6.actual : 0)}件占${m6Ratio}%，本周${m6New}件占新增${m6NewRatio}%` },
+    { color: 'var(--color-primary)', text: `<b>异常类型集中：</b>${typeText}` },
+    { color: 'var(--color-accent)', text: `<b>永久对策${permanentRate}%覆盖：</b>${permanentText}` },
+    { color: 'var(--chart-text-muted)', text: `<b>${leakOutCount === 0 ? '零流出' : leakOutCount + '项流出风险'}：</b>${leakOutText}` },
+  ].map(f => ({ ...f, text: sanitizeHtml(f.text) }))
 })
 
 // ========== 图表配置（对齐原型） ==========
 const trendChartOption = computed(() => {
   if (!closeData.value) return {}
   const weeks = closeData.value.trendWeeks
+  // Y 轴范围随数据自适应，避免数据增减后被固定刻度裁切
+  const counts = weeks.flatMap(w => [w.due, w.actual]).filter(n => typeof n === 'number' && isFinite(n))
+  const minCount = counts.length ? Math.min(...counts) : 0
+  const maxCount = counts.length ? Math.max(...counts) : 0
+  const step = Math.max(10, Math.ceil((maxCount - minCount) / 4 / 10) * 10)
+  const axisMin = Math.max(0, Math.floor((minCount - step) / step) * step)
+  const axisMax = Math.ceil((maxCount + step) / step) * step
+  const rates = weeks.map(w => w.rate).filter(n => typeof n === 'number' && isFinite(n))
+  const rateMax = rates.length ? Math.min(100, Math.max(...rates)) : 100
   const COLOR = {
     gray: chartC.axisLine, grayDark: chartC.textMuted,
     green: chartC.success, greenDark: chartC.success, greenLight: 'color-mix(in srgb, var(--color-success) 55%, #ffffff)',
@@ -289,7 +314,7 @@ const trendChartOption = computed(() => {
     yAxis: [
       {
         type: 'value', name: '件', nameTextStyle: { color: COLOR.grayDark, fontSize: 10, padding: [0, 0, 0, -30] },
-        min: 180, max: 260, interval: 20,
+        min: axisMin, max: axisMax, interval: step,
         axisLine: { show: false }, axisTick: { show: false },
         axisLabel: { color: COLOR.grayDark, fontSize: 10 },
         splitLine: { lineStyle: { color: COLOR.split, type: 'dashed', opacity: 0.6 } },
@@ -297,7 +322,7 @@ const trendChartOption = computed(() => {
       },
       {
         type: 'value', name: '%', nameTextStyle: { color: COLOR.grayDark, fontSize: 10, padding: [0, -30, 0, 0] },
-        min: 0, max: 105, interval: 25,
+        min: 0, max: Math.max(100, Math.ceil((rateMax + 5) / 25) * 25), interval: 25,
         axisLine: { show: false }, axisTick: { show: false },
         axisLabel: { color: COLOR.grayDark, fontSize: 10, formatter: '{value}%' },
         splitLine: { show: false },

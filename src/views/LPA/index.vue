@@ -9,18 +9,7 @@
     <template v-else>
       <!-- KPI 行 -->
       <div class="lpa-kpi-row">
-        <StatCard theme="kpi-side" status="success" title="本周CPK达标率" sub-title="CW44周度" value="98.7" unit="%"
-          trend="1.3pp" trend-type="down" trend-label="较上周" badge="达标">
-          <template #icon>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round" stroke-linejoin="round">
-              <path d="M3 3v18h18"></path>
-              <path d="M18 17l-5-5-4 4-3-3"></path>
-            </svg>
-          </template>
-        </StatCard>
-        <StatCard theme="kpi-side" status="primary" title="累计CPK项目" sub-title="本周覆盖" value="153" unit="项" trend="8项"
-          trend-type="up" trend-label="较上周">
+        <StatCard theme="kpi-side" status="primary" title="审核问题总数" :sub-title="stats.periodLabel" :value="stats.total" unit="项">
           <template #icon>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
               stroke-linecap="round" stroke-linejoin="round">
@@ -31,8 +20,18 @@
             </svg>
           </template>
         </StatCard>
-        <StatCard theme="kpi-side" status="warning" title="现场问题项" sub-title="最新一次审核" value="2" unit="项"
-          trend="待闭环" trend-type="down" trend-label="闭环状态" badge="跟踪中">
+        <StatCard theme="kpi-side" status="success" title="已关闭" sub-title="本期审核闭环" :value="stats.closed" unit="项"
+          :trend="`${stats.closeRate}%`" trend-type="up" trend-label="闭环率" badge="已闭环">
+          <template #icon>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 3v18h18"></path>
+              <path d="M18 17l-5-5-4 4-3-3"></path>
+            </svg>
+          </template>
+        </StatCard>
+        <StatCard theme="kpi-side" :status="stats.open > 0 ? 'warning' : 'success'" title="待闭环" sub-title="本期审核"
+          :value="stats.open" unit="项" :badge="stats.open > 0 ? '跟踪中' : '已清零'">
           <template #icon>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
               stroke-linecap="round" stroke-linejoin="round">
@@ -81,50 +80,61 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref } from 'vue'
 import ScreenHeader from '@/components/layout/ScreenHeader.vue'
 import ScreenCard from '@/components/common/ScreenCard.vue'
-import { useLazyLoad } from '@/composables/useLazyLoad'
 import StatCard from '@/components/common/StatCard.vue'
 
 import { loadData } from '@/utils/dataLoader.js'
-import {
-  getRowsFromSheet,
-  indexSheet,
-  getCell,
-  cellText,
-  getRange,
-  cellOfRow,
-  toGrid,
-  getImgPath,
-  hasData,
-  rightMostFilledCol,
-  latestFilledCols,
-} from '@/utils/getDataFromJson.js'
-
-// ============ 指标数据 ============
-const metricsData = ref([
-  { label: '累计访问量', value: 128569, suffix: '', trend: 12.5 },
-  { label: '今日订单', value: 3862, suffix: '单', trend: 8.2 },
-  { label: '总交易额', value: 8965.3, suffix: '万', trend: 15.6 },
-  { label: '活跃用户', value: 28956, suffix: '人', trend: -2.3 }
-])
+import { indexSheet, getImgPath } from '@/utils/getDataFromJson.js'
 
 const loading = ref(true)
 const img_src = ref('')
-let LPAData = null
+// KPI 从真实审核数据计算，不写死业务数值
+const stats = ref({ total: 0, closed: 0, open: 0, closeRate: 0, periodLabel: '' })
 
-  // 异步加载 LPA 数据（不再打进组件 chunk）
-  ; (async () => {
+// Excel 日期可能是序列号（如 46324），统一转成 YYYY-MM-DD 文本
+function normalizeDate(v) {
+  if (v == null || v === '') return ''
+  if (typeof v === 'number' || /^\d{5}$/.test(String(v))) {
+    const days = Number(v)
+    const ms = (days - 25569) * 86400 * 1000 // Excel 1900 日期系统与 UTC 的偏移
+    const d = new Date(ms)
+    if (!isNaN(d.getTime())) return d.toISOString().slice(0, 10)
+  }
+  return String(v)
+}
+
+// 异步加载 LPA 数据（不再打进组件 chunk）
+;(async () => {
+  try {
     const lpaJson = await loadData('lpa')
-    LPAData = indexSheet(lpaJson.sheets[0]);
-    // 获取图片真实地址（调试输出已清理）
-    getImgPath(LPAData, 'img_9')
+    const sheet = indexSheet(lpaJson.sheets[0])
+    const rows = sheet.rows || []
 
-    // ============ 指标数据 ============
-    img_src.value = getImgPath(LPAData, LPAData.colByName['问题图片'][1]?.[0])
+    // 关闭判定：'关闭' 列标记为 '关闭' 视为已闭环
+    const closed = rows.filter(r => String(r['关闭'] ?? '').includes('关闭')).length
+    const total = rows.length
+    const dates = rows.map(r => normalizeDate(r['日期'])).filter(Boolean).sort()
+    const periodLabel = dates.length ? `${dates[0]} 起 · ${dates.length} 条记录` : '本期审核'
+
+    stats.value = {
+      total,
+      closed,
+      open: total - closed,
+      closeRate: total ? Math.round(closed / total * 100) : 0,
+      periodLabel,
+    }
+
+    // 取首条问题的现场图片
+    const firstImgRef = rows.find(r => r['问题图片_images']?.length)?.['问题图片_images']?.[0]
+    if (firstImgRef) img_src.value = getImgPath(sheet, firstImgRef)
+  } catch (e) {
+    console.error('LPA 数据加载失败', e)
+  } finally {
     loading.value = false
-  })()
+  }
+})()
 </script>
 
 <style scoped lang="scss">
