@@ -31,6 +31,12 @@ export const chartC = {
   danger: 'var(--color-danger)',
   accent: 'var(--color-accent)',
   cardBg: 'var(--color-bg-card)',
+  // 语义色底上的前景色（柱内数字等），随主题自动切换明/暗
+  onPrimary: 'var(--color-on-primary)',
+  onSuccess: 'var(--color-on-success)',
+  onWarning: 'var(--color-on-warning)',
+  onDanger: 'var(--color-on-danger)',
+  onInfo: 'var(--color-on-info)',
 }
 
 /* ============ 系列调色板（来自主题 --chart-colors 逗号列表） ============ */
@@ -97,7 +103,7 @@ export const gridStyle = (extra = {}) => ({
 export const barGradient = (colorVar) => ({
   type: 'linear', x: 0, y: 0, x2: 0, y2: 1,
   colorStops: [
-    { offset: 0, color: `color-mix(in srgb, ${colorVar} 72%, #ffffff)` },
+    { offset: 0, color: `color-mix(in srgb, ${colorVar} 72%, var(--chart-bar-top-mix))` },
     { offset: 1, color: colorVar },
   ],
 })

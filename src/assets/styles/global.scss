@@ -150,11 +150,11 @@ select optgroup {
     border-radius: 50%;
     font-size: 12px;
     font-weight: 700;
-    color: #ffffff;
+    color: var(--color-on-info);
     background: var(--color-info);
   }
 
-  &--success &__ico { background: var(--color-success); }
-  &--warning &__ico { background: var(--color-warning); }
-  &--danger &__ico { background: var(--color-danger); }
+  &--success &__ico { background: var(--color-success); color: var(--color-on-success); }
+  &--warning &__ico { background: var(--color-warning); color: var(--color-on-warning); }
+  &--danger &__ico { background: var(--color-danger); color: var(--color-on-danger); }
 }

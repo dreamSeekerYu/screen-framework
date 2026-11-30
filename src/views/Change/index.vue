@@ -345,7 +345,7 @@ const summary = computed(() => {
 
   &.is-active {
     background: var(--color-primary);
-    color: #ffffff;
+    color: var(--color-on-primary);
     font-weight: 500;
   }
 }
@@ -355,8 +355,8 @@ const summary = computed(() => {
   align-items: center;
   gap: 6px;
   padding: 6px 14px;
-  background: linear-gradient(90deg, var(--color-primary), var(--color-secondary));
-  color: #ffffff;
+  background: linear-gradient(90deg, var(--color-primary), var(--color-primary-dark));
+  color: var(--color-on-primary);
   border: none;
   border-radius: $radius-md;
   font-size: $font-sm;

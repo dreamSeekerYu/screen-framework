@@ -458,7 +458,7 @@ const processBarOption = computed(() => {
         })),
         barWidth: 26,
         label: {
-          show:true, position:'inside', color:'#fff', fontSize:10, fontWeight:'bold',
+          show:true, position:'inside', color: chartC.onSuccess, fontSize:10, fontWeight:'bold',
           formatter: p => isNoData[p.dataIndex] ? '-' : (p.value > 0 ? p.value : ''),
         },
       },
@@ -470,7 +470,7 @@ const processBarOption = computed(() => {
         })),
         barWidth: 26,
         label: {
-          show:true, position:'inside', color:'#fff', fontSize:10, fontWeight:'bold',
+          show:true, position:'inside', color: chartC.onWarning, fontSize:10, fontWeight:'bold',
           formatter: p => p.value > 0 ? p.value : '',
         },
       },

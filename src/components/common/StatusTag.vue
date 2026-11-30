@@ -89,22 +89,22 @@ defineProps({
 /* ============ solid 实色填充（语义色随主题切换） ============ */
 .status-tag-effect--solid.status-tag-type--success {
   background-color: var(--color-success);
-  color: #ffffff;
+  color: var(--color-on-success);
 }
 
 .status-tag-effect--solid.status-tag-type--info {
   background-color: var(--color-info);
-  color: #ffffff;
+  color: var(--color-on-info);
 }
 
 .status-tag-effect--solid.status-tag-type--warning {
   background-color: var(--color-warning);
-  color: #ffffff;
+  color: var(--color-on-warning);
 }
 
 .status-tag-effect--solid.status-tag-type--danger {
   background-color: var(--color-danger);
-  color: #ffffff;
+  color: var(--color-on-danger);
 }
 
 .status-tag-effect--solid.status-tag-type--default {
@@ -141,7 +141,7 @@ defineProps({
 /* ============ plain 半透明底（深浅主题均可用） ============ */
 .status-tag-effect--plain.status-tag-type--success {
   background-color: color-mix(in srgb, var(--color-success) 85%, transparent);
-  color: #ffffff;
+  color: var(--color-on-success);
 }
 
 .status-tag-effect--plain.status-tag-type--info {
@@ -153,12 +153,12 @@ defineProps({
 
 .status-tag-effect--plain.status-tag-type--warning {
   background-color: color-mix(in srgb, var(--color-warning) 85%, transparent);
-  color: #ffffff;
+  color: var(--color-on-warning);
 }
 
 .status-tag-effect--plain.status-tag-type--danger {
   background-color: color-mix(in srgb, var(--color-danger) 85%, transparent);
-  color: #ffffff;
+  color: var(--color-on-danger);
 }
 
 .status-tag-effect--plain.status-tag-type--default {

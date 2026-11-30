@@ -542,8 +542,8 @@ function openIssueDetail(it) {
   gap: 6px;
   padding: 6px 14px;
   margin-right: 12px;
-  background: linear-gradient(90deg, var(--color-primary), var(--color-secondary));
-  color: #fff;
+  background: linear-gradient(90deg, var(--color-primary), var(--color-primary-dark));
+  color: var(--color-on-primary);
   border: none;
   border-radius: $radius-md;
   font-size: $font-sm;

@@ -171,9 +171,9 @@ const barOption = computed(() => {
     xAxis: { type: 'category', data: names, ...axisStyle() },
     yAxis: { type: 'value', ...valueAxisStyle() },
     series: [
-      {...showLabel, name: '已完成', type: 'bar', stack: 'a', data: done, itemStyle: { color: chartC.success, borderRadius: [3, 3, 0, 0] }, barWidth: 24 },
-      {...showLabel, name: '推进中', type: 'bar', stack: 'a', data: doing, itemStyle: { color: chartC.warning } },
-      {...showLabel, name: '待启动', type: 'bar', stack: 'a', data: todo, itemStyle: { color: chartC.textMuted } },
+      {...showLabel(chartC.onSuccess), name: '已完成', type: 'bar', stack: 'a', data: done, itemStyle: { color: chartC.success, borderRadius: [3, 3, 0, 0] }, barWidth: 24 },
+      {...showLabel(chartC.onWarning), name: '推进中', type: 'bar', stack: 'a', data: doing, itemStyle: { color: chartC.warning } },
+      {...showLabel('var(--color-on-accent)'), name: '待启动', type: 'bar', stack: 'a', data: todo, itemStyle: { color: chartC.textMuted } },
     ],
   }
 })
@@ -310,8 +310,8 @@ onMounted(load)
   gap: 6px;
   padding: 6px 14px;
   margin-right: 12px;
-  background: linear-gradient(90deg, var(--color-primary), var(--color-secondary));
-  color: #fff;
+  background: linear-gradient(90deg, var(--color-primary), var(--color-primary-dark));
+  color: var(--color-on-primary);
   border: none;
   border-radius: $radius-md;
   font-size: $font-sm;

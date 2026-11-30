@@ -8,8 +8,8 @@
  *   - 只还原「文本内容 + 字体颜色 + 加粗 + 对齐/换行」；
  *   - 不还原 Excel 填充色 / 边框 / 字号，表头与合计行使用主题样式，
  *     保证 light-business / light-cyan / dark-blue / gov-red 四套主题下均可读；
- *   - 防不可见保护：白 / 浅色字体（如 Excel 表头白字）在浅色主题下不可见，
- *     自动丢弃，回落到主题正文色。
+ *   - 防不可见保护：Excel 字色是写死的，浅色字在浅色主题下、深色字在深色主题下
+ *     都不可见；按当前主题背景实时计算对比度，低于 3:1 的自动丢弃、回落到主题正文色。
  *
  * 数据来源约定（来自 Excel→JSON 转换工具产物）：
  *   - cells: { 'B2': { value, richText, styleId, style, merged, isMergeMain, mergedMain... } }
@@ -27,15 +27,36 @@
  */
 import { loadData } from './dataLoader'
 import { colOf, rowOf } from './excelRef.js'
+import { getCssVar } from './color.js'
 
-/* 浅色判定：接近白色 / 浅色的字色在浅色主题下不可见，予以丢弃 */
-function isLightColor(hex) {
-  const s = String(hex || '').replace('#', '')
-  if (!/^[0-9a-fA-F]{6}$/.test(s)) return false
-  const r = parseInt(s.slice(0, 2), 16)
-  const g = parseInt(s.slice(2, 4), 16)
-  const b = parseInt(s.slice(4, 6), 16)
-  return (0.299 * r + 0.587 * g + 0.114 * b) > 200
+/* ---------- 字色可读性守卫 ----------
+ * Excel 原始字色是"写死"的，浅色主题下白字不可见，深色主题下黑字不可见。
+ * 这里按当前主题弹窗背景实时计算对比度，低于阈值就丢弃、回落到主题正文色，
+ * 保证同一份 Excel 在四套主题下都可读。
+ */
+function parseRgb(color) {
+  if (!color) return null
+  let m = String(color).match(/^#([0-9a-fA-F]{6})$/)
+  if (m) return [0, 2, 4].map(i => parseInt(m[1].slice(i, i + 2), 16))
+  m = String(color).match(/rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)/i)
+  return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : null
+}
+function relativeLuminance([r, g, b]) {
+  const lin = [r, g, b].map(v => {
+    const s = v / 255
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4)
+  })
+  return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
+}
+/* 该 Excel 字色在当前主题卡片背景上是否可读（对比度 >= 3:1） */
+function isReadableOnTheme(hex) {
+  const fg = parseRgb(hex)
+  if (!fg) return false
+  const bg = parseRgb(getCssVar('--color-bg-elevated')) || parseRgb(getCssVar('--color-bg-card'))
+  if (!bg) return true
+  const l1 = relativeLuminance(fg)
+  const l2 = relativeLuminance(bg)
+  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05) >= 3
 }
 
 /* 单元格还原为内联 CSS（仅文本 + 字色 + 加粗 + 对齐/换行）
@@ -47,7 +68,7 @@ function cellCss(cell, asHeader = false) {
   if (asHeader) return css
   const s = cell?.style || {}
   const f = s.font || {}
-  if (f.color && !isLightColor(f.color)) css.color = '#' + String(f.color).replace('#', '')
+  if (f.color && isReadableOnTheme(f.color)) css.color = '#' + String(f.color).replace('#', '')
   if (f.bold) css.fontWeight = '600'
   const a = s.align || {}
   if (a.h === 'center') css.textAlign = 'center'
@@ -64,7 +85,7 @@ function cellRuns(cell, asHeader = false) {
   return runs.map(r => ({
     text: String(r.text ?? ''),
     css: {
-      ...(r.color && !isLightColor(r.color) ? { color: '#' + String(r.color).replace('#', '') } : {}),
+      ...(r.color && isReadableOnTheme(r.color) ? { color: '#' + String(r.color).replace('#', '') } : {}),
       ...(r.bold && !asHeader ? { fontWeight: '600' } : {}),
     },
   }))

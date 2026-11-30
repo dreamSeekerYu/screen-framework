@@ -35,8 +35,8 @@
   .icon { margin-right: 6px; }
   &:hover { background: var(--color-bg-hover); }
   &.active {
-    background: linear-gradient(90deg, var(--color-primary), var(--color-accent));
-    color: #fff;
+    background: linear-gradient(90deg, var(--color-primary), var(--color-primary-dark));
+    color: var(--color-on-primary);
     border-color: transparent;
   }
 }
@@ -202,8 +202,8 @@
   font-family: inherit;
   &:hover { background: var(--color-bg-hover); }
   &.active {
-    background: linear-gradient(90deg,var(--color-primary),var(--color-accent));
-    color: #fff;
+    background: linear-gradient(90deg,var(--color-primary),var(--color-primary-dark));
+    color: var(--color-on-primary);
     border-color: transparent;
   }
 }
@@ -228,7 +228,7 @@
   &:hover { background: var(--color-bg-hover); }
   &.active {
     background: var(--color-primary);
-    color: #fff;
+    color: var(--color-on-primary);
     border-color: transparent;
   }
 }

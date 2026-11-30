@@ -67,8 +67,8 @@ function goNext() {
 
   border: 1px solid color-mix(in srgb, #ffffff 30%, transparent);
   border-radius: 999px;
-  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-light));
-  color: #ffffff;
+  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
+  color: var(--color-on-primary);
   box-shadow:
     0 6px 18px color-mix(in srgb, var(--color-primary) 42%, transparent),
     0 2px 6px rgba(0, 0, 0, 0.18);

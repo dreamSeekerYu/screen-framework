@@ -5,6 +5,7 @@
       `summary-bar--${type}`,
       { 'is-round': round, 'has-icon': showIcon }
     ]"
+    :style="{ '--on-tone': onToneVar }"
   >
     <!-- 左侧状态图标：支持预设选择 + 自定义插槽 -->
     <div v-if="showIcon" class="summary-bar__icon">
@@ -101,6 +102,18 @@ const props = defineProps({
 
 // 富文本兜底：仅保留安全标签与 class，防止拼接的数据注入脚本或事件属性
 const safeContent = computed(() => sanitizeHtml(props.content))
+
+// 横幅为语义色底，前景色走对应主题的 on-* 令牌，保证四主题一致可读
+const onToneVar = computed(() => {
+  const map = {
+    primary: '--color-on-primary',
+    success: '--color-on-success',
+    info: '--color-on-info',
+    warning: '--color-on-warning',
+    danger: '--color-on-danger',
+  }
+  return `var(${map[props.type] || '--color-on-info'})`
+})
 </script>
 
 <style scoped>
@@ -111,7 +124,7 @@ const safeContent = computed(() => sanitizeHtml(props.content))
   box-sizing: border-box;
   padding: 14px 20px;
   border-radius: 8px;
-  color: #ffffff;
+  color: var(--on-tone);
   font-size: 15px;
   font-weight: 500;
   line-height: 1.5;
@@ -153,7 +166,7 @@ const safeContent = computed(() => sanitizeHtml(props.content))
   height: 34px;
   border-radius: 50%;
   background-color: rgba(255, 255, 255, 0.2);
-  color: #ffffff;
+  color: var(--on-tone);
   margin-right: 12px;
   font-size: 14px;
   font-weight: 600;
@@ -174,7 +187,7 @@ const safeContent = computed(() => sanitizeHtml(props.content))
 .summary-bar__content :deep(b),
 .summary-bar__content :deep(.highlight) {
   font-weight: 700;
-  color: #fcd34d;
+  color: var(--color-summary-highlight);
 }
 
 /* 右侧标签区 */

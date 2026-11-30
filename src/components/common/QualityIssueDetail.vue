@@ -463,7 +463,7 @@ onBeforeUnmount(() => {
   &.is-active {
     background: var(--color-primary);
     border-color: var(--color-primary);
-    color: #ffffff;
+    color: var(--color-on-primary);
   }
 }
 
@@ -474,7 +474,7 @@ onBeforeUnmount(() => {
   border: none;
   border-radius: 16px;
   background: var(--color-primary);
-  color: #ffffff;
+  color: var(--color-on-primary);
   font-size: 13px;
   font-family: inherit;
   cursor: pointer;

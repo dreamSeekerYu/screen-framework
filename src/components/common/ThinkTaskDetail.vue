@@ -230,23 +230,21 @@ function markDone() {
   padding: 2px 10px;
   border-radius: 4px;
   font-size: $font-xs;
-  color: #ffffff;
 
-  &.current { background: var(--color-primary); }
-  &.last { background: var(--color-warning); }
-  &.history { background: var(--color-text-muted); }
+  &.current { background: var(--color-primary); color: var(--color-on-primary); }
+  &.last { background: var(--color-warning); color: var(--color-on-warning); }
+  &.history { background: var(--color-text-muted); color: var(--color-bg-card); }
 }
 
 .risk-badge {
   padding: 4px 12px;
   border-radius: 20px;
   font-size: $font-lg;
-  color: #ffffff;
   font-weight: 600;
 
-  &.high { background: var(--color-danger); }
-  &.mid { background: var(--color-warning); }
-  &.low { background: var(--color-success); }
+  &.high { background: var(--color-danger); color: var(--color-on-danger); }
+  &.mid { background: var(--color-warning); color: var(--color-on-warning); }
+  &.low { background: var(--color-success); color: var(--color-on-success); }
 }
 
 .indicator-row {
@@ -365,12 +363,13 @@ function markDone() {
       align-items: center;
       justify-content: center;
       font-size: 11px;
-      color: #ffffff;
+      color: var(--color-text-muted);
       transition: all .2s;
 
       &.checked {
         background: var(--color-success);
         border-color: var(--color-success);
+        color: var(--color-on-success);
       }
     }
     .plan-text { flex: 1; }
@@ -430,7 +429,7 @@ function markDone() {
   &--primary {
     border: none;
     background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
-    color: #ffffff;
+    color: var(--color-on-primary);
     font-weight: 600;
 
     &:hover {

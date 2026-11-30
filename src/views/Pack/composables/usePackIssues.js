@@ -1,4 +1,5 @@
 import { computed } from 'vue'
+import { useThemeStore } from '@/stores/theme.js'
 import { chartC, tooltipStyle, axisStyle, valueAxisStyle, chartPalette } from '@/utils/chartTheme.js'
 import { packChartTheme } from '../packChartTheme.js'
 
@@ -7,6 +8,8 @@ import { packChartTheme } from '../packChartTheme.js'
  * @param {object} ctx insight + M5/M6 客户引用
  */
 export function usePackIssues({ insight, m5, m6 }) {
+  const themeStore = useThemeStore()
+
   const issueItems = computed(() => insight.value?.issueItems || [])
   const concludeItems = computed(() => insight.value?.concludeItems || [])
   const suggestions = computed(() => insight.value?.suggestions || [])
@@ -23,6 +26,9 @@ export function usePackIssues({ insight, m5, m6 }) {
 
   /* ========== 问题分析页图表（数据由规则引擎产出，颜色随主题调色板） ========== */
   const issueTypeOption = computed(() => {
+    // 读取主题以建立响应式依赖：chartPalette() 返回的是解析后的字面量 hex，
+    // 不建立依赖的话切换主题后该 computed 不会重算，颜色停留在旧主题。
+    void themeStore.currentTheme
     const dist = insight.value?.issueTypeDist || []
     // 0KM异常/MIS趋势用语义色（超标/预警），其余类型走主题调色板（各主题自动适配）
     const palette = chartPalette()

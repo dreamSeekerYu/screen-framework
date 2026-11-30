@@ -132,8 +132,8 @@ const showStriped = computed(() => props.striped)
     transform: translateY(-50%);
     .ui-progress__text {
       font-size: $font-xs;
-      color: #fff;
-      text-shadow: 0 1px 2px rgba(0,0,0,0.4);
+      color: var(--color-on-primary);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
     }
   }
 

@@ -453,8 +453,8 @@ function onPlanToggle() {
   gap: 6px;
   padding: 6px 14px;
   margin-right: 12px;
-  background: linear-gradient(90deg, var(--color-primary), var(--color-secondary));
-  color: #fff;
+  background: linear-gradient(90deg, var(--color-primary), var(--color-primary-dark));
+  color: var(--color-on-primary);
   border: none;
   border-radius: $radius-md;
   font-size: $font-sm;
@@ -560,12 +560,11 @@ function onPlanToggle() {
     padding: 1px 10px;
     border-radius: 4px;
     font-size: $font-xs;
-    color: white;
     margin-bottom: 4px;
 
-    &.high { background: var(--color-danger); }
-    &.mid { background: var(--color-warning); }
-    &.low { background: var(--color-success); }
+    &.high { background: var(--color-danger); color: var(--color-on-danger); }
+    &.mid { background: var(--color-warning); color: var(--color-on-warning); }
+    &.low { background: var(--color-success); color: var(--color-on-success); }
   }
   .workshop-count {
     font-size: 20px;
@@ -693,13 +692,12 @@ function onPlanToggle() {
     padding: 2px 8px;
     border-radius: 4px;
     font-size: $font-xs;
-    color: white;
     flex-shrink: 0;
     margin-left: 6px;
 
-    &.high { background: var(--color-danger); }
-    &.mid { background: var(--color-warning); }
-    &.low { background: var(--color-success); }
+    &.high { background: var(--color-danger); color: var(--color-on-danger); }
+    &.mid { background: var(--color-warning); color: var(--color-on-warning); }
+    &.low { background: var(--color-success); color: var(--color-on-success); }
   }
 }
 

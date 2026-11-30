@@ -72,6 +72,15 @@ $radius-lg: 12px;
   // 深底强调文字色：浅色主题等同主色，深色主题自动切换为亮主色
   --color-primary-emphasis: var(--color-primary);
 
+  // 语义色实心背景上的前景色（经 WCAG 对比度校验，保证四主题一致可读）
+  --color-on-primary: #ffffff;
+  --color-on-success: #ffffff;
+  --color-on-warning: #ffffff;
+  --color-on-danger: #ffffff;
+  --color-on-info: #ffffff;
+  --color-on-accent: #0f1720;
+  --color-summary-highlight: #fcd34d;
+
   // 阴影
   --shadow-card: 0 4px 20px rgba(31, 41, 72, 0.06), 0 1px 3px rgba(31, 41, 72, 0.05);
   --shadow-hover: 0 8px 28px rgba(47, 84, 235, 0.14);
@@ -88,6 +97,8 @@ $radius-lg: 12px;
   --chart-tooltip-border: rgba(47, 84, 235, 0.25);
   --chart-tooltip-text: #1f2329;
   --chart-empty: #d4dbe8;
+  // 柱状图顶部提亮混色端点：浅色主题用白，深色主题用页面底色
+  --chart-bar-top-mix: #ffffff;
 }
 
 // ---------- 2. 淡色青碧 ----------
@@ -125,6 +136,14 @@ $radius-lg: 12px;
   --color-info-bg: #ecfdf8;
   --color-primary-emphasis: var(--color-primary);
 
+  --color-on-primary: #ffffff;
+  --color-on-success: #ffffff;
+  --color-on-warning: #ffffff;
+  --color-on-danger: #ffffff;
+  --color-on-info: #ffffff;
+  --color-on-accent: #ffffff;
+  --color-summary-highlight: #fcd34d;
+
   // 阴影
   --shadow-card: 0 4px 20px rgba(16, 58, 58, 0.06), 0 1px 3px rgba(16, 58, 58, 0.05);
   --shadow-hover: 0 8px 28px rgba(14, 159, 159, 0.16);
@@ -140,6 +159,7 @@ $radius-lg: 12px;
   --chart-tooltip-border: rgba(14, 159, 159, 0.28);
   --chart-tooltip-text: #17252a;
   --chart-empty: #cfe0dd;
+  --chart-bar-top-mix: #ffffff;
 }
 
 // ---------- 3. 科技深蓝 ----------
@@ -182,6 +202,15 @@ $radius-lg: 12px;
   --color-info-bg: rgba(30, 111, 255, 0.14);
   --color-primary-emphasis: var(--color-primary-light);
 
+  // 亮色语义底（warning/success/accent）改用深色前景，白字对比度不足 2.4:1
+  --color-on-primary: #ffffff;
+  --color-on-success: #0f1720;
+  --color-on-warning: #0f1720;
+  --color-on-danger: #ffffff;
+  --color-on-info: #ffffff;
+  --color-on-accent: #0f1720;
+  --color-summary-highlight: #fcd34d;
+
   // 阴影
   --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.30), inset 0 0 24px rgba(30, 111, 255, 0.05);
   --shadow-hover: 0 8px 28px rgba(30, 111, 255, 0.35);
@@ -198,6 +227,7 @@ $radius-lg: 12px;
   --chart-tooltip-border: rgba(30, 111, 255, 0.5);
   --chart-tooltip-text: #ffffff;
   --chart-empty: rgba(255, 255, 255, 0.18);
+  --chart-bar-top-mix: #0a1929;
 }
 
 // ---------- 4. 政务红金 ----------
@@ -241,6 +271,15 @@ $radius-lg: 12px;
   --color-info-bg: rgba(212, 175, 55, 0.12);
   --color-primary-emphasis: var(--color-primary-light);
 
+  // 政务红金：warning/info/accent 为金色，深字对比度 7.86:1，白字仅 2.10:1
+  --color-on-primary: #ffffff;
+  --color-on-success: #0f1720;
+  --color-on-warning: #0f1720;
+  --color-on-danger: #ffffff;
+  --color-on-info: #0f1720;
+  --color-on-accent: #0f1720;
+  --color-summary-highlight: #0f1720;
+
   // 阴影
   --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.30), inset 0 0 24px rgba(196, 30, 58, 0.05);
   --shadow-hover: 0 8px 28px rgba(196, 30, 58, 0.4);
@@ -257,6 +296,7 @@ $radius-lg: 12px;
   --chart-tooltip-border: rgba(212, 175, 55, 0.5);
   --chart-tooltip-text: #f5e6c8;
   --chart-empty: rgba(245, 230, 200, 0.18);
+  --chart-bar-top-mix: #140a0e;
 }
 
 // ========== 组件级变量 ==========

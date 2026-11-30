@@ -329,7 +329,7 @@ const openByJs = () => {
     text-decoration: none;
     transition: all 0.2s;
     &:hover { background: var(--color-bg-soft); color: var(--color-text-primary); }
-    &.active { background: var(--color-primary); color: #fff; }
+    &.active { background: var(--color-primary); color: var(--color-on-primary); }
   }
 }
 

@@ -199,7 +199,7 @@ body {
 
 .theme-light .theme-toggle {
   background: var(--color-primary-dark);
-  color: white;
+  color: var(--color-on-primary);
 }
 
 .theme-light .theme-toggle:hover {
@@ -208,7 +208,7 @@ body {
 
 .theme-dark .theme-toggle {
   background: var(--color-primary);
-  color: white;
+  color: var(--color-on-primary);
 }
 
 .theme-dark .theme-toggle:hover {

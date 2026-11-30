@@ -5,9 +5,9 @@
       <h1 class="screen-title">{{ title }}</h1>
     </div>
 
-    <!-- 中间标题 -->
+    <!-- 中间副标题 -->
     <div class="screen-header__center">
-
+      <span v-if="subtitle" class="screen-subtitle">{{ subtitle }}</span>
     </div>
 
     <!-- 右侧区域 -->
@@ -36,6 +36,10 @@ defineProps({
   title: {
     type: String,
     default: '数据可视化大屏'
+  },
+  subtitle: {
+    type: String,
+    default: ''
   }
 })
 
@@ -86,6 +90,13 @@ const { isFullscreen, toggleFullscreen } = useFullscreen()
   font-weight: 700;
   color: var(--color-text-primary);
   letter-spacing: 4px;
+}
+
+.screen-subtitle {
+  font-size: 15px;
+  color: var(--color-text-secondary);
+  letter-spacing: 1px;
+  white-space: nowrap;
 }
 
 .fullscreen-btn {

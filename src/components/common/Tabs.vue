@@ -149,7 +149,7 @@ onBeforeUnmount(() => {
     padding: 0 4px;
     border-radius: 8px;
     background: var(--color-danger);
-    color: #fff;
+    color: var(--color-on-danger);
     font-size: 10px;
     text-align: center;
   }
@@ -208,7 +208,7 @@ onBeforeUnmount(() => {
       padding: 6px 16px;
       &.is-active {
         background: var(--color-primary);
-        color: #fff;
+        color: var(--color-on-primary);
         box-shadow: 0 2px 8px color-mix(in srgb, var(--color-primary) 40%, transparent);
       }
     }
