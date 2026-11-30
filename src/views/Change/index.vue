@@ -5,6 +5,11 @@
   <div v-else class="change-screen">
     <ScreenHeader title="体系变更管理">
       <template #right>
+        <!-- 统计维度切换：口径（最新周/最新月）随维度联动 -->
+        <div class="chg-dim-switch">
+          <button v-for="d in DIMS" :key="d.key" class="chg-dim-btn"
+            :class="{ 'is-active': dimension === d.key }" @click="dimension = d.key">{{ d.label }}</button>
+        </div>
         <button class="detail-btn" @click="detailVisible = true">
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round"
@@ -30,30 +35,30 @@
       <!-- 各车间变更数量 -->
       <ScreenCard class="chg-panel" :show-corners="false">
         <template #title><div class="chg-panel-title">各车间变更数量</div></template>
-        <template #subTitle><div class="chg-panel-sub">{{ latestWeekLabel }} 变更次数对比</div></template>
+        <template #subTitle><div class="chg-panel-sub">{{ scopeLabel }} 变更次数对比</div></template>
         <template #extra>
-          <StatusTag type="info" effect="light" size="small" :text="`${kpi.topFactory?.name || '—'} 最多`" />
+          <StatusTag type="info" effect="light" size="small" :text="`${scopeStat.factoryDist[0]?.name || '—'} 最多`" />
         </template>
         <div class="chg-chart"><BaseChart :option="factoryBarOption" /></div>
       </ScreenCard>
 
-      <!-- 周度变更趋势 -->
+      <!-- 变更趋势（周度/月度） -->
       <ScreenCard class="chg-panel chg-panel-trend" :show-corners="false">
-        <template #title><div class="chg-panel-title">周度变更趋势</div></template>
+        <template #title><div class="chg-panel-title">{{ dimension === 'month' ? '月度变更趋势' : '周度变更趋势' }}</div></template>
         <template #subTitle><div class="chg-panel-sub">各工厂变更次数堆叠对比</div></template>
         <template #extra>
-          <StatusTag type="success" effect="light" size="small" :text="`近${weekTrend.length}周连续闭环`" />
+          <StatusTag type="success" effect="light" size="small" :text="`共 ${trendSeries.length} 个${dimension === 'month' ? '月' : '周'}跟踪`" />
         </template>
-        <div class="chg-chart"><BaseChart :option="weekTrendOption" /></div>
+        <div class="chg-chart"><BaseChart :option="trendOption" /></div>
       </ScreenCard>
 
       <!-- 变更类型分布 -->
       <ScreenCard class="chg-panel" :show-corners="false">
         <template #title><div class="chg-panel-title">变更类型分布</div></template>
-        <template #subTitle><div class="chg-panel-sub">{{ latestWeekLabel }} 4M 变更分类占比</div></template>
+        <template #subTitle><div class="chg-panel-sub">{{ scopeLabel }} 变更分类占比</div></template>
         <template #extra>
-          <StatusTag v-if="kpi.topType" type="warning" effect="light" size="small"
-            :text="`${kpi.topType.name} ${Math.round((kpi.topType.count / kpi.latestTotal) * 100)}%`" />
+          <StatusTag v-if="scopeStat.typeDist[0]" type="warning" effect="light" size="small"
+            :text="`${scopeStat.typeDist[0].name} ${pct(scopeStat.typeDist[0].count, scopeStat.total)}%`" />
         </template>
         <div class="chg-chart"><BaseChart :option="typePieOption" /></div>
       </ScreenCard>
@@ -61,9 +66,9 @@
       <!-- 各车间变更摘要 -->
       <ScreenCard class="chg-panel chg-panel-summary" :show-corners="false">
         <template #title><div class="chg-panel-title">各车间变更摘要</div></template>
-        <template #subTitle><div class="chg-panel-sub">变更数量与核心内容</div></template>
+        <template #subTitle><div class="chg-panel-sub">{{ scopeLabel }} 变更数量与核心内容</div></template>
         <template #extra>
-          <StatusTag type="info" effect="light" size="small" text="全部完成" />
+          <StatusTag type="success" effect="light" size="small" :text="`完成率 ${scopeStat.doneRate}%`" />
         </template>
         <div class="chg-summary-wrap">
           <table class="chg-summary">
@@ -88,7 +93,7 @@
     </div>
 
     <!-- 明细台账弹窗 -->
-    <ChangeDetail v-model="detailVisible" :items="data.items" />
+    <ChangeDetail v-model="detailVisible" :items="data.items" :type-order="data.typeOrder" />
   </div>
 </template>
 
@@ -121,71 +126,95 @@ onMounted(async () => {
   }
 })
 
-/* ============ KPI 卡片（对应原型 4 张：本周总变更 / 全部完成 / 涉及车间 / 设备类变更） ============ */
-const kpi = computed(() => data.value?.kpi || {})
-const latestWeekLabel = computed(() => (data.value ? `W${data.value.latestWeekNo}` : ''))
+/* ============ 维度切换（周度 / 月度），全部统计口径由数据动态推导 ============ */
+const DIMS = [
+  { key: 'week', label: '按周' },
+  { key: 'month', label: '按月' },
+]
+const dimension = ref('week')
 
+const scopeStat = computed(() => {
+  if (!data.value) return { total: 0, recordCount: 0, doneRate: 0, factoryDist: [], typeDist: [], factories: [], items: [] }
+  const d = dimension.value
+  const scope = d === 'month' ? { month: data.value.latestMonth } : { week: data.value.latestWeek }
+  return data.value.scope(scope)
+})
+
+const scopeLabel = computed(() => {
+  if (!data.value) return ''
+  return dimension.value === 'month' ? `最新月 ${data.value.latestMonth}` : `最新周 ${data.value.latestWeek}`
+})
+
+const pct = (n, total) => (total ? Math.round((n / total) * 100) : 0)
+
+/* ============ KPI 卡片（全部由 scope 数据动态生成，无固定类别/口径） ============ */
 const kpiCards = computed(() => {
   if (!data.value) return []
-  const k = kpi.value
-  const device = data.value.typeDist.find((t) => t.name === '设备变更')
+  const s = scopeStat.value
+  const topF = s.factoryDist[0]
+  const topT = s.typeDist[0]
   return [
     {
-      status: 'primary', title: `${latestWeekLabel.value}总变更`,
-      sub: `${k.latestCount} 条记录 · 累计${k.totalAll}次`,
-      value: k.latestTotal, unit: '次', countUp: true,
+      status: 'primary', title: `${scopeLabel.value}总变更`,
+      sub: `${s.recordCount} 条记录 · 全期累计${data.value.items.reduce((sum, it) => sum + it.count, 0)}次`,
+      value: s.total, unit: '次', countUp: true,
     },
     {
       status: 'success', title: '变更执行完成率',
-      sub: '按期闭环 · 无遗漏',
-      value: k.doneRate, unit: '%', countUp: true,
+      sub: s.doneRate >= 100 ? '全部按期闭环 · 无遗漏' : `按期闭环 · ${s.recordCount - Math.round(s.recordCount * s.doneRate / 100)} 条待闭环`,
+      value: s.doneRate, unit: '%', countUp: true,
     },
     {
       status: 'cyan', title: '涉及车间',
-      sub: data.value.factories.join(' / '),
-      value: k.factoryCount, unit: '个', countUp: true,
+      sub: s.factories.join(' / ') || '—',
+      value: s.factories.length, unit: '个', countUp: true,
     },
     {
-      status: 'warning', title: '设备类变更',
-      sub: k.topType ? `${k.topType.name}占比第一` : '',
-      value: device ? device.count : 0, unit: '次', countUp: true,
+      status: 'warning', title: topT ? `${topT.name}居首` : '主要变更类型',
+      sub: topT ? `${pct(topT.count, s.total)}% 占比第一` : '',
+      value: topT ? topT.count : 0, unit: '次', countUp: true,
     },
   ]
 })
 
-/* ============ 摘要横幅 ============ */
+/* ============ 摘要横幅（文案随数据动态生成） ============ */
 const summaryText = computed(() => {
   if (!data.value) return ''
-  const k = kpi.value
-  const f = k.topFactory
-  const t = k.topType
+  const s = scopeStat.value
+  if (!s.total) return '暂无变更数据'
+  const f = s.factoryDist[0]
+  const t = s.typeDist[0]
   const parts = []
-  parts.push(`${latestWeekLabel.value}共${data.value.factories.length}个车间提交<b>${k.latestTotal}</b>项4M变更，全部完成无遗漏，执行率<b>100%</b>`)
-  if (f) parts.push(`${f.name}车间变更量最大共<b>${f.count}次</b>，占本周总变更的<b>${Math.round((f.count / k.latestTotal) * 100)}%</b>`)
+  parts.push(`${scopeLabel.value}共${s.factories.length}个车间提交<b>${s.total}</b>项4M变更，完成率<b>${s.doneRate}%</b>`)
+  if (f) parts.push(`${f.name}车间变更量最大共<b>${f.count}次</b>，占${dimension.value === 'month' ? '本月' : '本周'}总变更的<b>${pct(f.count, s.total)}%</b>`)
   if (t) {
-    const others = data.value.typeDist.slice(1, 3).map((d) => `${d.name}${d.count}次`).join('、')
-    parts.push(`变更类型中${t.name}最多共${t.count}次占比${Math.round((t.count / k.latestTotal) * 100)}%${others ? `，其次为${others}` : ''}`)
+    const others = s.typeDist.slice(1, 3).map((d) => `${d.name}${d.count}次`).join('、')
+    parts.push(`变更类型中${t.name}最多共${t.count}次占比${pct(t.count, s.total)}%${others ? `，其次为${others}` : ''}`)
   }
   return parts.join('；')
 })
 
 const summaryTags = computed(() => {
   if (!data.value) return []
-  return [
+  const tags = [
     { text: `${data.value.weeks.length} 周跟踪`, type: 'info', effect: 'light' },
-    { text: '执行率 100%', type: 'success', effect: 'light' },
+    { text: `完成率 ${scopeStat.value.doneRate}%`, type: 'success', effect: 'light' },
   ]
+  if (data.value.months.length > 1) tags.push({ text: `跨 ${data.value.months.length} 个月`, type: 'info', effect: 'light' })
+  return tags
 })
 
-/* ============ 图表 ============ */
-const factories = computed(() => data.value?.factories || [])
-const weekTrend = computed(() => data.value?.weekTrend || [])
+/* ============ 图表（序列 / 类别全部来自数据，新值自动出现） ============ */
+const trendSeries = computed(() => data.value?.trend(dimension.value) || [])
 
-const legendColors = computed(() => [chartC.primary, chartC.success, chartC.warning, chartC.danger, chartC.accent, chartC.primaryL])
+// 类别 → 色板索引：按解析器 typeOrder 全局固定，保证饼图/标签/弹窗同类别同色
+const toneOf = (type) => Math.max(0, data.value?.typeOrder.indexOf(type) ?? 0)
+const PALETTE = [chartC.primary, chartC.success, chartC.warning, chartC.danger, chartC.accent, chartC.primaryL]
+const colorOf = (type) => PALETTE[toneOf(type) % PALETTE.length]
 
 // 各车间横向条形
 const factoryBarOption = computed(() => {
-  const dist = data.value?.factoryDist || []
+  const dist = scopeStat.value.factoryDist
   return {
     grid: gridStyle({ left: 8, right: 44, top: 8, bottom: 0, containLabel: true }),
     tooltip: tooltipStyle({ trigger: 'axis', axisPointer: { type: 'shadow' } }),
@@ -215,31 +244,31 @@ const factoryBarOption = computed(() => {
   }
 })
 
-// 周度趋势：各工厂堆叠柱
-const weekTrendOption = computed(() => {
-  const weeks = weekTrend.value.map((w) => w.week)
+// 趋势：按维度切换周/月，各工厂堆叠（工厂序列为全期工厂，新工厂自动出现）
+const trendOption = computed(() => {
+  const ts = trendSeries.value
+  const facs = data.value?.factories || []
   return {
     grid: gridStyle({ top: 30 }),
     tooltip: tooltipStyle({ trigger: 'axis' }),
     legend: legendStyle({ top: 0, right: 8, itemWidth: 10, itemHeight: 10 }),
-    xAxis: { type: 'category', data: weeks, ...axisStyle() },
+    xAxis: { type: 'category', data: ts.map((w) => w.label), ...axisStyle() },
     yAxis: { type: 'value', name: '变更次数', ...valueAxisStyle() },
-    series: factories.value.map((f, i) => ({
+    series: facs.map((f, i) => ({
       name: f,
       type: 'bar',
       stack: 'total',
-      barWidth: 22,
+      barWidth: Math.max(14, Math.min(22, Math.round(220 / Math.max(1, ts.length)))),
       emphasis: { focus: 'series' },
-      data: weekTrend.value.map((w) => w.byFactory[f] || 0),
-      itemStyle: { color: legendColors.value[i % legendColors.value.length], borderRadius: i === factories.value.length - 1 ? [4, 4, 0, 0] : 0 },
+      data: ts.map((w) => w.byFactory[f] || 0),
+      itemStyle: { color: PALETTE[i % PALETTE.length], borderRadius: i === facs.length - 1 ? [4, 4, 0, 0] : 0 },
     })),
   }
 })
 
 // 类型分布环形图
 const typePieOption = computed(() => {
-  const dist = data.value?.typeDist || []
-  const pieColors = [chartC.primary, chartC.success, chartC.warning, chartC.danger, chartC.accent, chartC.primaryL]
+  const dist = scopeStat.value.typeDist
   return {
     tooltip: tooltipStyle({ trigger: 'item', formatter: '{b}: {c}次 ({d}%)' }),
     legend: legendStyle({ bottom: 0, left: 'center', itemWidth: 10, itemHeight: 10 }),
@@ -251,17 +280,27 @@ const typePieOption = computed(() => {
       itemStyle: { borderColor: 'transparent', borderWidth: 2 },
       label: { color: 'var(--color-text-secondary)', fontSize: 11, formatter: '{d}%' },
       labelLine: { lineStyle: { color: 'var(--chart-axis-line)' } },
-      data: dist.map((d, i) => ({
+      data: dist.map((d) => ({
         name: d.name,
         value: d.count,
-        itemStyle: { color: pieColors[i % pieColors.length] },
+        itemStyle: { color: colorOf(d.name) },
       })),
     }],
   }
 })
 
-/* ============ 车间摘要 ============ */
-const summary = computed(() => data.value?.summary || [])
+/* ============ 车间摘要（scope 内动态聚合） ============ */
+const summary = computed(() => {
+  const s = scopeStat.value
+  return s.factoryDist.map((f) => {
+    const fi = s.items.filter((it) => it.factory === f.name)
+    const typeCount = {}
+    fi.forEach((it) => { typeCount[it.type] = (typeCount[it.type] || 0) + it.count })
+    const topTypes = Object.entries(typeCount).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([t, n]) => `${t}${n}次`)
+    const highlights = fi.slice(0, 4).map((it) => it.content.slice(0, 22))
+    return { name: f.name, count: f.count, topTypes, highlights }
+  })
+})
 </script>
 
 <style scoped lang="scss">
@@ -284,6 +323,33 @@ const summary = computed(() => data.value?.summary || [])
 }
 
 /* 头部明细按钮（与 Question 页一致） */
+.chg-dim-switch {
+  display: inline-flex;
+  padding: 3px;
+  background: var(--color-bg-soft);
+  border: 1px solid var(--color-border-light);
+  border-radius: $radius-md;
+  margin-right: 12px;
+}
+
+.chg-dim-btn {
+  padding: 5px 16px;
+  border: none;
+  border-radius: $radius-sm;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: $font-sm;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all .15s;
+
+  &.is-active {
+    background: var(--color-primary);
+    color: #ffffff;
+    font-weight: 500;
+  }
+}
+
 .detail-btn {
   display: inline-flex;
   align-items: center;

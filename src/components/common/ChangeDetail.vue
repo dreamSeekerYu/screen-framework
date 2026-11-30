@@ -2,22 +2,27 @@
   <Teleport to="body">
     <Transition name="chg-fade">
       <div v-if="modelValue" class="chg-mask">
-        <div class="chg-panel">
+        <div class="chg-dialog">
           <!-- 头部 -->
           <div class="chg-head">
             <div class="chg-head-main">
               <h2 class="chg-title">变更明细台账</h2>
-              <p class="chg-sub">共 {{ list.length }} 条记录 · 上半为主表（可滚动），下半自动展示选中行变更前后对比</p>
+              <p class="chg-sub">共 {{ list.length }} 条记录</p>
             </div>
             <div class="chg-head-actions">
+              <!-- 周度筛选（周列表由数据动态收集） -->
+              <button class="chg-pill" :class="{ 'is-active': activeWeek === '' }" @click="activeWeek = ''">全部周</button>
+              <button v-for="w in weekList" :key="w" class="chg-pill"
+                :class="{ 'is-active': activeWeek === w }" @click="activeWeek = activeWeek === w ? '' : w">{{ w }}</button>
+              <span class="chg-divider"></span>
               <!-- 工厂筛选 -->
               <button class="chg-pill" :class="{ 'is-active': activeFactory === '' }" @click="activeFactory = ''">全部</button>
               <button v-for="f in factoryList" :key="f" class="chg-pill"
                 :class="{ 'is-active': activeFactory === f }" @click="activeFactory = f">{{ f }}</button>
               <span class="chg-divider"></span>
               <!-- 分类筛选 -->
-              <button v-for="t in typeList" :key="t" class="chg-pill chg-pill--type"
-                :class="{ 'is-active': activeType === t }" @click="activeType = activeType === t ? '' : t">{{ t }}</button>
+              <!-- <button v-for="t in typeList" :key="t" class="chg-pill chg-pill--type"
+                :class="{ 'is-active': activeType === t }" @click="activeType = activeType === t ? '' : t">{{ t }}</button> -->
               <button class="chg-back" @click="close">返回大屏</button>
             </div>
           </div>
@@ -46,7 +51,7 @@
                   <td><span class="chg-type" :class="`tone-${typeTone(it.type)}`">{{ it.type }}</span></td>
                   <td>{{ it.count }}</td>
                   <td class="is-left">{{ it.content }}</td>
-                  <td><span class="chg-status" :class="it.status === '完成' ? 'is-done' : 'is-doing'">{{ it.status }}</span></td>
+                  <td><span class="chg-status" :class="it.done ? 'is-done' : 'is-doing'">{{ it.status || '完成' }}</span></td>
                 </tr>
                 <tr v-if="!list.length"><td class="chg-empty" colspan="8">暂无匹配记录</td></tr>
               </tbody>
@@ -106,34 +111,44 @@ const props = defineProps({
   modelValue: { type: Boolean, default: false },
   /** loadChanges() 解析出的全部变更明细 */
   items: { type: Array, default: () => [] },
+  /** 解析器动态收集的分类顺序（保证标签色调与大屏图表同类别同色） */
+  typeOrder: { type: Array, default: () => [] },
 })
 const emit = defineEmits(['update:modelValue'])
 
+const activeWeek = ref('')
 const activeFactory = ref('')
 const activeType = ref('')
 const activeIndex = ref(0)
 const tableWrapRef = ref(null)
 
+const weekList = computed(() => {
+  // 周度按周号升序，完全来自数据
+  const seen = [...new Set(props.items.map((it) => it.week).filter(Boolean))]
+  return seen.sort((a, b) => (/W(\d+)/i.exec(a)?.[1] || 0) - (/W(\d+)/i.exec(b)?.[1] || 0))
+})
 const factoryList = computed(() => {
   return [...new Set(props.items.map((it) => it.factory).filter(Boolean))].sort()
 })
 const typeList = computed(() => {
   const set = new Set(props.items.map((it) => it.type).filter(Boolean))
-  return TYPE_ORDER.filter((t) => set.has(t)).concat([...set].filter((t) => !TYPE_ORDER.includes(t)).sort())
+  const order = props.typeOrder
+  return order.filter((t) => set.has(t)).concat([...set].filter((t) => !order.includes(t)).sort())
 })
 
 const list = computed(() =>
   props.items.filter((it) =>
+    (!activeWeek.value || it.week === activeWeek.value) &&
     (!activeFactory.value || it.factory === activeFactory.value) &&
     (!activeType.value || it.type === activeType.value),
   ),
 )
 const current = computed(() => list.value[activeIndex.value] || null)
 
-/** 分类 → 色调（0-5 与大屏图表色板一致） */
+/** 分类 → 色调（索引与解析器 typeOrder 对齐，跨 6 色循环，新分类自动着色） */
 function typeTone(t) {
-  const i = TYPE_ORDER.indexOf(t)
-  return i >= 0 ? i : TYPE_ORDER.length
+  const i = props.typeOrder.indexOf(t)
+  return i >= 0 ? i % 6 : 6
 }
 
 function selectRow(i) {
@@ -182,8 +197,6 @@ onBeforeUnmount(() => {
   document.removeEventListener('keydown', onKeydown)
   document.body.style.overflow = ''
 })
-
-const TYPE_ORDER = ['设备变更', '物料变更', '工艺变更', '参数调整', '测试方案', '检验方法']
 </script>
 
 <style scoped lang="scss">
@@ -194,17 +207,18 @@ const TYPE_ORDER = ['设备变更', '物料变更', '工艺变更', '参数调�
   background: var(--overlay-bg);
 }
 
-.chg-panel {
+.chg-dialog {
   position: absolute;
   /* 四周留空，不铺满整屏 */
   inset: 30px 48px;
   display: flex;
   flex-direction: column;
-  background: var(--color-bg-card);
+  /* 浮层用 elevated 背景：深色主题近不透明，避免透出大屏内容 */
+  background: var(--color-bg-elevated);
   color: var(--color-text-primary);
   overflow: hidden;
   border-radius: 12px;
-  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.35), 0 4px 12px rgba(0, 0, 0, 0.18);
   border: 1px solid var(--color-border-light);
 }
 
@@ -409,15 +423,18 @@ const TYPE_ORDER = ['设备变更', '物料变更', '工艺变更', '参数调�
       color: var(#{$varName});
     }
   }
+
+  &.tone-6 {
+    color: var(--color-text-secondary);
+  }
 }
 
 /* ========== 下半详情 ========== */
 .chg-detail {
-  flex: 0 0 34%;
-  min-height: 180px;
+  flex: 0 0 auto; /* 高度随内容自适应（上限 150px 内容区）：内容少时紧凑、多时限高滚动，空间优先给明细表 */
   display: flex;
   align-items: stretch;
-  padding: 14px 22px 12px;
+  padding: 12px 22px 10px;
   border-top: 1px solid var(--color-border-light);
   overflow: hidden;
 }
@@ -445,7 +462,7 @@ const TYPE_ORDER = ['设备变更', '物料变更', '工艺变更', '参数调�
   display: flex;
   align-items: center;
   gap: 7px;
-  padding-bottom: 10px;
+  padding-bottom: 8px;
   font-size: 13.5px;
   font-weight: 600;
   color: var(--color-text-primary);
@@ -465,12 +482,13 @@ const TYPE_ORDER = ['设备变更', '物料变更', '工艺变更', '参数调�
 .chg-scroll {
   flex: 1 1 auto;
   min-height: 0;
+  max-height: 150px; /* 详情内容上限，超出滚动 */
   overflow-y: auto;
   overflow-x: hidden;
 }
 
 .chg-content-card {
-  padding: 12px 14px;
+  padding: 10px 12px;
   border: 1px solid var(--color-border-light);
   border-radius: 10px;
   background: var(--color-bg-soft);
@@ -481,7 +499,7 @@ const TYPE_ORDER = ['设备变更', '物料变更', '工艺变更', '参数调�
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 .chg-meta-item {
@@ -499,10 +517,10 @@ const TYPE_ORDER = ['设备变更', '物料变更', '工艺变更', '参数调�
 
 .chg-ba-text {
   margin: 0;
-  padding: 10px 12px;
+  padding: 9px 11px;
   border-radius: 8px;
   font-size: 12.5px;
-  line-height: 1.65;
+  line-height: 1.6;
   color: var(--color-text-secondary);
   background: var(--color-bg-soft);
   word-break: break-all;
