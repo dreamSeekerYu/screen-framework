@@ -75,6 +75,12 @@ export const PAGE_REGISTRY = [
     carousel: null, layout: 'kpi-grid',
   },
   {
+    view: 'Defect', path: '/defect', key: 'Defect', title: '错漏检统计', subtitle: 'Defect',
+    icon: 'defect', business: true, nav: true,
+    badge: '错检 · 漏检', desc: '错漏检台账统计、问题集中度、闭环进度与明细下钻，月度/周度多维分析',
+    carousel: null, layout: 'kpi-grid',
+  },
+  {
     // 未完成页：注册保留路由，但不进翻页白名单与首页环形（上线前置 nav: true）
     view: 'LPA', path: '/LPA', key: 'LPA', title: 'LPA', subtitle: 'LPA',
     icon: 'default', business: true, nav: false,
@@ -103,6 +109,7 @@ export const PAGE_ICONS = {
   think: '<path d="M12 3a7 7 0 0 0-7 7c0 2.4 1.2 4.5 3 5.8V19a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2v-3.2c1.8-1.3 3-3.4 3-5.8a7 7 0 0 0-7-7z"/><path d="M9 11h.01M12 11h.01M15 11h.01"/>',
   change: '<path d="M4 7h11l-3-3M20 17H9l3 3"/><path d="M4 7a8 8 0 0 1 13-2M20 17a8 8 0 0 1-13 2"/>',
   train: '<path d="M4 5h16v14H4z"/><path d="M4 9h16"/><path d="M8 13h8M8 16h5"/><path d="M2 9h2M2 13h2M20 9h2M20 13h2"/>',
+  defect: '<path d="M12 3l9 16H3z"/><path d="M12 9v5M12 17h.01"/>',
   default: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18"/>',
 }
 
