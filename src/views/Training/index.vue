@@ -91,6 +91,16 @@
             <BaseChart :option="personBarOpt" class="tp-chart" />
           </ScreenCard>
 
+          <!-- 各车间周内 1-7 堆叠分布 -->
+          <ScreenCard class="tp tp-weekday" :show-corners="false">
+            <template #title><div class="tp-title">各车间周内培训分布</div></template>
+            <template #subTitle><div class="tp-sub">按车间 · 周一至周日堆叠（场次）</div></template>
+            <template #extra>
+              <StatusTag type="info" effect="light" size="small" :text="`${stats.totalSessions} 场`" round />
+            </template>
+            <BaseChart :option="workshopWeekdayStackOpt" class="tp-chart" />
+          </ScreenCard>
+
           <!-- 培训主题类型占比 -->
           <ScreenCard class="tp tp-type" :show-corners="false">
             <template #title><div class="tp-title">培训主题类型占比</div></template>
@@ -98,30 +108,28 @@
             <BaseChart :option="typePieOpt" class="tp-chart" />
           </ScreenCard>
 
-          <!-- 周内 1-7 分布 + 关键事实 -->
-          <ScreenCard class="tp tp-weekday" :show-corners="false">
-            <template #title><div class="tp-title">周内 1-7 培训分布</div></template>
-            <template #subTitle><div class="tp-sub">周一至周日 · 场次与人次</div></template>
-            <div class="tp-weekday-body">
-              <BaseChart :option="weekdayBarOpt" class="tp-chart" />
-              <div class="tp-facts">
-                <div class="tp-facts__title">关键事实</div>
-                <div class="tp-facts-list">
-                  <p v-for="(f, i) in facts" :key="i" class="tp-fact">
-                    <span class="tp-fact__dot" :style="{ background: factColors[i % factColors.length] }"></span>
-                    <span v-html="f"></span>
-                  </p>
-                </div>
-              </div>
+          <!-- 关键事实 -->
+          <ScreenCard class="tp tp-facts-card" :show-corners="false">
+            <template #title><div class="tp-title">关键事实</div></template>
+            <template #subTitle><div class="tp-sub">{{ periodLabel }} · 数据要点</div></template>
+            <template #extra>
+              <StatusTag type="primary" effect="light" size="small" :text="`${facts.length} 条`" round />
+            </template>
+            <div class="tp-facts-list">
+              <p v-for="(f, i) in facts" :key="i" class="tp-fact">
+                <span class="tp-fact__dot" :style="{ background: factColors[i % factColors.length] }"></span>
+                <span v-html="f"></span>
+              </p>
             </div>
           </ScreenCard>
         </div>
       </div>
     </template>
 
-    <TrainingDetail v-model="detailVisible" :records="detailRecords"
+    <TrainingDetail v-model="detailVisible" :records="model?.records || []"
                     :workshops="model?.workshops || []"
-                    :title="`培训明细台账 · ${detailRecords.length} 条记录`" />
+                    :dimension="dimension" :periods="periods" :initial-period="selectedPeriod"
+                    title="培训明细台账" />
   </div>
 </template>
 
@@ -139,25 +147,80 @@ import { loadData } from '@/utils/dataLoader.js'
 import { parseTraining, statsForPeriod, recordsForPeriod } from '@/utils/parseTraining.js'
 import {
   chartC, axisStyle, valueAxisStyle, tooltipStyle, legendStyle,
-  gridStyle, barGradient, pieItemStyle,
+  gridStyle, barGradient, pieItemStyle, paletteAt, chartPalette,
 } from '@/utils/chartTheme.js'
 import { showLabel } from '@/utils/chartOption.js'
 import { escapeHtml } from '@/utils/html.js'
+import { useThemeStore } from '@/stores/theme.js'
 
+const themeStore = useThemeStore()
 const loading = ref(true)
 const error = ref('')
 const model = ref(null)
-const dimension = ref('month')
+const dimension = ref('week')
 const selectedPeriod = ref('all')
 const detailVisible = ref(false)
 
+const weekdayLabels = ['周一', '周二', '周三', '周四', '周五', '周六', '周日']
 const factColors = [chartC.success, chartC.primary, chartC.accent, chartC.warning, chartC.info, chartC.textMuted]
-const typePalette = [chartC.primary, chartC.success, chartC.warning, chartC.accent, chartC.danger, chartC.primaryL]
+
+/** HEX 颜色相对亮度（用于把主题调色板按明暗交错排列） */
+const relativeLuminance = (color) => {
+  const m = String(color).trim().match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i)
+  if (!m) return 0
+  let hex = m[1]
+  if (hex.length === 3) hex = hex.split('').map(c => c + c).join('')
+  const r = parseInt(hex.slice(0, 2), 16)
+  const g = parseInt(hex.slice(2, 4), 16)
+  const b = parseInt(hex.slice(4, 6), 16)
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+
+/**
+ * 周内堆叠配色：取当前主题调色板，按亮度排序后「暗、亮、暗、亮…」交错取色。
+ * 这样相邻堆叠段在明度上拉开差距，比同色系小幅渐变更易区分；
+ * 颜色仍全部来自主题，不存在跨主题写死色。
+ */
+const weekdayColors = computed(() => {
+  // 主题切换时强制重新读取 --chart-colors
+  void themeStore.currentTheme
+  const palette = chartPalette().slice(0, 7)
+  if (!palette.length) return weekdayLabels.map((_, i) => rampColor(i, 7))
+  const sorted = [...palette].sort((a, b) => relativeLuminance(a) - relativeLuminance(b))
+  const interleaved = []
+  let lo = 0
+  let hi = sorted.length - 1
+  while (lo <= hi) {
+    interleaved.push(sorted[lo++])
+    if (lo <= hi) interleaved.push(sorted[hi--])
+  }
+  return weekdayLabels.map((_, i) => interleaved[i % interleaved.length])
+})
+
+/**
+ * 图表配色规则：
+ * - 分类数据（培训类型）用主题调色板 paletteAt，不借用 success/danger 等语义色，
+ *   避免"红色=危险"之类的误导，且四主题自动成套。
+ * - 车间序号用 主色 → 强调色 的渐进阶梯，保持同一色系；
+ * - 周一~周日堆叠段需要互相区分，用主题调色板按明暗交错取色（见 weekdayColors）。
+ */
+const rampColor = (i, total, fromPct = 100, toPct = 55) => {
+  const n = Math.max(1, total - 1)
+  const pct = Math.round(fromPct - (i / n) * (fromPct - toPct))
+  return `color-mix(in srgb, var(--color-primary) ${pct}%, var(--color-accent))`
+}
+
+/** 维度默认选中最新周期：解析器已按时间倒序，取首项即可 */
+function defaultPeriodFor(d) {
+  const list = d === 'week' ? model.value?.weeks : model.value?.months
+  return list?.[0]?.key || 'all'
+}
 
 onMounted(async () => {
   try {
     const raw = await loadData('车间培训.json')
     model.value = parseTraining(raw.sheets || [])
+    selectedPeriod.value = defaultPeriodFor(dimension.value)
     await nextTick()
     window.dispatchEvent(new Event('resize'))
   } catch (e) {
@@ -170,7 +233,7 @@ onMounted(async () => {
 function setDimension(d) {
   if (dimension.value === d) return
   dimension.value = d
-  selectedPeriod.value = 'all'
+  selectedPeriod.value = defaultPeriodFor(d)
 }
 
 const periods = computed(() => dimension.value === 'week' ? (model.value?.weeks || []) : (model.value?.months || []))
@@ -254,9 +317,13 @@ const workshopBarOpt = computed(() => {
     xAxis: { type: 'category', data: d.map(x => x.name), ...axisStyle() },
     yAxis: { type: 'value', name: '场次', ...valueAxisStyle() },
     series: [{
-      name: '培训场次', type: 'bar', barWidth: '46%',
-      data: d.map(x => x.count),
-      itemStyle: { color: barGradient(chartC.primary), borderRadius: [4, 4, 0, 0] },
+      name: '培训场次', type: 'bar', barWidth: '46%', barMaxWidth: 44,
+      // 各车间用主色→强调色的同色系阶梯，既区分又不过度跳跃
+      data: d.map((x, i) => ({
+        value: x.count,
+        itemStyle: { color: barGradient(rampColor(i, d.length)) },
+      })),
+      itemStyle: { borderRadius: [4, 4, 0, 0] },
       ...showLabel(chartC.onPrimary),
     }],
   }
@@ -270,9 +337,10 @@ const personBarOpt = computed(() => {
     xAxis: { type: 'value', name: '人次', ...valueAxisStyle() },
     yAxis: { type: 'category', data: d.map(x => x.name), ...axisStyle() },
     series: [{
-      name: '培训人次', type: 'bar', barWidth: '52%',
+      name: '培训人次', type: 'bar', barWidth: '52%', barMaxWidth: 26,
       data: d.map(x => x.person),
-      itemStyle: { color: barGradient(chartC.success), borderRadius: [0, 4, 4, 0] },
+      // 人次与场次统一到主色系，强调用强调色，避免绿色语义干扰
+      itemStyle: { color: barGradient(chartC.accent), borderRadius: [0, 4, 4, 0] },
       label: { show: true, position: 'right', color: chartC.text, fontSize: 10 },
     }],
   }
@@ -284,29 +352,61 @@ const typePieOpt = computed(() => {
     tooltip: tooltipStyle({ trigger: 'item', formatter: '{b}: {c}场 ({d}%)' }),
     legend: legendStyle({ type: 'scroll', orient: 'vertical', right: 4, top: 'middle' }),
     series: [{
-      name: '培训主题类型', type: 'pie', radius: ['42%', '70%'], center: ['36%', '50%'],
+      name: '培训主题类型', type: 'pie', radius: ['40%', '68%'], center: ['36%', '52%'],
       avoidLabelOverlap: false, itemStyle: pieItemStyle(),
+      emphasis: { scale: true, scaleSize: 6 },
       label: { show: false }, labelLine: { show: false },
-      data: d.map((x, i) => ({ ...x, itemStyle: { color: typePalette[i % typePalette.length] } })),
+      // 分类数据用主题调色板，四主题自动成套且不误用语义色
+      data: d.map((x, i) => ({ ...x, itemStyle: { color: paletteAt(i) } })),
     }],
   }
 })
 
-const weekdayBarOpt = computed(() => {
-  const d = stats.value.weekdayDist
+/** 各车间 × 周内 1-7 培训场次矩阵：x 轴为车间，series 按周一~周日堆叠 */
+const weekdayStackSeries = computed(() => {
+  const workshops = model.value?.workshops || []
+  const counts = new Map(workshops.map(w => [w, Array(7).fill(0)]))
+  for (const r of detailRecords.value) {
+    const row = counts.get(r.workshop)
+    const day = Number(r.weekday)
+    if (!row || day < 1 || day > 7) continue
+    row[day - 1] += 1
+  }
+  return weekdayLabels.map((label, i) => ({
+    name: label,
+    type: 'bar',
+    stack: 'weekday',
+    barWidth: '52%',
+    barMaxWidth: 46,
+    barMinHeight: 1,
+    data: workshops.map(w => counts.get(w)[i]),
+    // 主题调色板按明暗交错，相邻堆叠段对比明显；卡片底描边进一步分隔
+    itemStyle: { color: weekdayColors.value[i % weekdayColors.value.length], borderColor: chartC.cardBg, borderWidth: 1.5 },
+    emphasis: { focus: 'series' },
+  }))
+})
+
+const workshopWeekdayStackOpt = computed(() => {
+  const workshops = model.value?.workshops || []
   return {
-    tooltip: tooltipStyle({ trigger: 'axis', axisPointer: { type: 'shadow' } }),
-    legend: legendStyle({ data: ['场次', '人次'], top: 0 }),
-    grid: gridStyle({ top: 30, right: 12, bottom: 4, left: 4 }),
-    xAxis: { type: 'category', data: d.map(x => x.label), ...axisStyle() },
-    yAxis: { type: 'value', ...valueAxisStyle() },
-    series: [
-      { name: '场次', type: 'bar', barWidth: '34%', data: d.map(x => x.count),
-        itemStyle: { color: chartC.primary, borderRadius: [3, 3, 0, 0] }, ...showLabel(chartC.onPrimary) },
-      { name: '人次', type: 'bar', barWidth: '34%', data: d.map(x => x.person),
-        itemStyle: { color: chartC.accent, borderRadius: [3, 3, 0, 0] },
-        label: { show: true, position: 'top', color: chartC.textMuted, fontSize: 9 } },
-    ],
+    tooltip: tooltipStyle({
+      trigger: 'axis',
+      axisPointer: { type: 'shadow' },
+      formatter: params => {
+        if (!params?.length) return ''
+        const total = params.reduce((s, p) => s + (Number(p.value) || 0), 0)
+        const rows = params
+          .filter(p => Number(p.value) > 0)
+          .map(p => `${p.marker}${escapeHtml(p.seriesName)}：${p.value} 场`)
+        const name = escapeHtml(String(params[0].axisValueLabel ?? ''))
+        return `${name} · 合计 ${total} 场${rows.length ? `<br/>${rows.join('<br/>')}` : ''}`
+      },
+    }),
+    legend: legendStyle({ type: 'scroll', data: weekdayLabels, top: 0 }),
+    grid: gridStyle({ top: 34, right: 12, bottom: 4, left: 4 }),
+    xAxis: { type: 'category', data: workshops, ...axisStyle() },
+    yAxis: { type: 'value', name: '场次', ...valueAxisStyle() },
+    series: weekdayStackSeries.value,
   }
 })
 
@@ -320,71 +420,173 @@ function openDetail() { detailVisible.value = true }
 
 /* 头部右侧控件 */
 .train-dim-switch {
-  display: flex; border: 1px solid var(--color-border); border-radius: 20px; overflow: hidden;
+  display: flex; padding: 2px; gap: 2px;
+  border: 1px solid var(--color-border-light); border-radius: 20px;
+  background: var(--color-bg-soft);
+
   button {
-    padding: 4px 16px; font-size: 12px; font-family: inherit; cursor: pointer;
-    color: var(--color-text-secondary); background: transparent; border: none;
-    transition: all .2s;
-    &.active { background: var(--color-primary); color: var(--color-on-primary); }
+    padding: 5px 16px; font-size: 12px; font-weight: 500; font-family: inherit; cursor: pointer;
+    color: var(--color-text-secondary); background: transparent; border: none; border-radius: 16px;
+    transition: color .2s, background .2s, box-shadow .2s;
+
+    &:hover:not(.active) {
+      color: var(--color-text-primary);
+      background: var(--color-bg-hover);
+    }
+
+    &.active {
+      background: var(--color-primary);
+      color: var(--color-on-primary);
+      box-shadow: 0 2px 8px color-mix(in srgb, var(--color-primary) 30%, transparent);
+    }
+
+    &:focus-visible { outline: 2px solid var(--color-primary-light); outline-offset: 2px; }
   }
 }
 .train-period-select {
-  padding: 5px 12px; font-size: 12px; font-family: inherit; cursor: pointer;
-  color: var(--color-text-primary); background: var(--color-bg-card);
-  border: 1px solid var(--color-border); border-radius: 20px;
+  padding: 6px 14px; font-size: 12px; font-family: inherit; cursor: pointer;
+  color: var(--color-text-primary); background: var(--color-bg-soft);
+  border: 1px solid var(--color-border-light); border-radius: 20px;
+  transition: border-color .2s, box-shadow .2s;
+
+  &:hover { border-color: var(--color-border); }
+
+  &:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 14%, transparent);
+  }
 }
 .train-detail-btn {
   display: inline-flex; align-items: center; gap: 6px;
-  padding: 5px 14px; font-size: 12px; font-family: inherit; cursor: pointer;
+  padding: 6px 15px; font-size: 12px; font-weight: 500; font-family: inherit; cursor: pointer;
   color: var(--color-on-primary); border: none; border-radius: 20px;
   background: linear-gradient(90deg, var(--color-primary), var(--color-primary-dark));
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--color-primary) 24%, transparent);
+  transition: transform .2s, box-shadow .2s, filter .2s;
+
+  &:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.04);
+    box-shadow: 0 6px 16px color-mix(in srgb, var(--color-primary) 32%, transparent);
+  }
+
+  &:active { transform: translateY(0); }
+  &:focus-visible { outline: 2px solid var(--color-primary-light); outline-offset: 2px; }
 }
 
-.train-body { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0 $spacing-md $spacing-sm; gap: $spacing-sm; }
+.train-body {
+  flex: 1; min-height: 0; display: flex; flex-direction: column;
+  padding: 0 $spacing-md 12px; gap: 12px;
+}
 
-/* 12 列网格：上排 5/3/4，完成进度跨两行 */
+/* 双排网格：上排 场次/进度/人次，下排 周内分布/主题类型/关键事实 */
 .train-grid {
   flex: 1; min-height: 0;
   display: grid;
   grid-template-columns: 5fr 3fr 4fr;
   grid-template-rows: 1fr 1fr;
-  gap: $spacing-sm;
-  .tp-workshop { grid-column: 1; grid-row: 1; }
-  .tp-progress  { grid-column: 2; grid-row: 1 / span 2; }
-  .tp-person    { grid-column: 3; grid-row: 1; }
-  .tp-type      { grid-column: 1; grid-row: 2; }
-  .tp-weekday   { grid-column: 3; grid-row: 2; }
+  gap: 12px;
+  .tp-workshop   { grid-column: 1; grid-row: 1; }
+  .tp-progress   { grid-column: 2; grid-row: 1; }
+  .tp-person     { grid-column: 3; grid-row: 1; }
+  .tp-weekday    { grid-column: 1; grid-row: 2; }
+  .tp-type       { grid-column: 2; grid-row: 2; }
+  .tp-facts-card { grid-column: 3; grid-row: 2; }
 }
 .tp {
   min-height: 0; display: flex; flex-direction: column;
   :deep(.screen-card__body) { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  :deep(.screen-card__header) { margin-bottom: 12px; }
 }
-.tp-title { font-size: 14px; font-weight: 600; color: var(--color-text-primary); }
-.tp-sub { font-size: 11px; color: var(--color-text-muted); }
+.tp-title { font-size: 14px; font-weight: 600; letter-spacing: .2px; line-height: 1.35; color: var(--color-text-primary); }
+.tp-sub { font-size: 11px; letter-spacing: .1px; color: var(--color-text-muted); }
 .tp-chart { flex: 1; min-height: 100px; width: 100%; }
 
-/* 周内分布区：图表 + 关键事实 */
-.tp-weekday-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 4px; }
-.tp-facts { flex: 0 0 42%; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
-.tp-facts__title { font-size: 11px; font-weight: 600; color: var(--color-text-secondary); margin-bottom: 4px; }
-.tp-facts-list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
-.tp-fact { display: flex; gap: 6px; font-size: 11px; line-height: 1.4; color: var(--color-text-secondary); }
-.tp-fact__dot { flex-shrink: 0; width: 6px; height: 6px; border-radius: 50%; margin-top: 5px; }
+.tp-facts-list,
+.tp-progress-list {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border) transparent;
+
+  &::-webkit-scrollbar { width: 5px; }
+  &::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 3px; }
+  &::-webkit-scrollbar-track { background: transparent; }
+}
+
+/* 关键事实卡片 */
+.tp-facts-list {
+  flex: 1; min-height: 0; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 10px; padding-right: 6px;
+}
+.tp-fact {
+  display: flex; gap: 10px;
+  padding: 9px 11px;
+  border: 1px solid var(--color-border-light);
+  border-left: 3px solid var(--color-primary);
+  border-radius: 8px;
+  background: var(--color-bg-soft);
+  font-size: 12px; line-height: 1.55; color: var(--color-text-secondary);
+  transition: background .2s, border-color .2s;
+
+  :deep(b) { color: var(--color-text-primary); font-weight: 700; }
+
+  &:hover {
+    background: var(--color-bg-hover);
+    border-color: var(--color-border);
+  }
+}
+.tp-fact__dot {
+  flex-shrink: 0; width: 6px; height: 6px; border-radius: 50%; margin-top: 7px;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 12%, transparent);
+}
 
 /* 进度列表 */
-.tp-progress-list { flex: 1; min-height: 0; overflow-y: auto; padding-right: 4px; display: flex; flex-direction: column; gap: 12px; }
+.tp-progress-list {
+  flex: 1; min-height: 0; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 14px; padding-right: 6px;
+}
 .wprog {
-  &__head { display: flex; align-items: center; justify-content: space-between; font-size: 12px; margin-bottom: 5px; }
-  &__name { font-weight: 500; color: var(--color-text-primary); }
-  &__val { color: var(--color-success); font-weight: 600; }
-  &__bar { height: 7px; border-radius: 4px; background: var(--color-bg-soft); overflow: hidden; }
+  padding: 7px 9px; border-radius: 8px;
+  transition: background .2s;
+
+  &:hover { background: var(--color-bg-hover); }
+
+  &__head {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 12px; margin-bottom: 6px; font-variant-numeric: tabular-nums;
+  }
+
+  &__name {
+    position: relative; padding-left: 11px;
+    font-weight: 600; color: var(--color-text-primary);
+
+    &::before {
+      content: ''; position: absolute; left: 0; top: 50%;
+      width: 5px; height: 5px; border-radius: 50%;
+      background: var(--color-primary); transform: translateY(-50%);
+    }
+  }
+
+  &__val { color: var(--color-success); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  &__bar {
+    height: 8px; border-radius: 5px; overflow: hidden;
+    background: var(--color-bg-soft);
+    border: 1px solid var(--color-border-light);
+  }
+
   &__fill {
-    height: 100%; border-radius: 4px; transition: width .5s ease;
+    height: 100%; border-radius: 5px; transition: width .5s ease;
     background: linear-gradient(90deg, var(--color-success), var(--color-primary));
     &--info { background: linear-gradient(90deg, var(--color-info), var(--color-accent)); }
   }
-  &--sm { .wprog__head { margin-bottom: 3px; font-size: 11px; } .wprog__bar { height: 5px; } }
+
+  &--sm {
+    .wprog__head { margin-bottom: 4px; font-size: 11px; }
+    .wprog__name::before { background: var(--color-info); }
+    .wprog__bar { height: 5px; }
+  }
 }
-.tp-divider { height: 1px; background: var(--color-border-light); margin: 2px 0; }
-.tp-subtitle { font-size: 12px; font-weight: 600; color: var(--color-text-secondary); }
+.tp-divider { height: 1px; background: linear-gradient(90deg, transparent, var(--color-border), transparent); margin: 2px 0; }
+.tp-subtitle { font-size: 12px; font-weight: 600; letter-spacing: .3px; color: var(--color-text-secondary); }
 </style>

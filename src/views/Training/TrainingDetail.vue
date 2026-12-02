@@ -8,10 +8,21 @@
             <div class="ldg-head-main">
               <h2 class="ldg-title">{{ title }}</h2>
               <p class="ldg-sub">
-                共 {{ list.length }} 条记录·上半为主表，下半展示选中记录的档案概览、现场照片与考核结果
+                <b class="ldg-sub-count">{{ list.length }}</b> 条记录 · {{ periodLabel }} · 上半为主表，下半展示选中记录的档案概览、现场照片与考核结果
               </p>
             </div>
             <div class="ldg-head-actions">
+              <label class="ldg-period-wrap">
+                <span class="ldg-period-label">{{ dimension === 'week' ? '周次' : '月份' }}</span>
+                <select
+                  v-model="selectedPeriod"
+                  class="ldg-period-select"
+                  :title="`选择${dimension === 'week' ? '周次' : '月份'}`"
+                >
+                  <option value="all">全部{{ dimension === 'week' ? '周次' : '月份' }}</option>
+                  <option v-for="p in periods" :key="p.key" :value="p.key">{{ p.label }}</option>
+                </select>
+              </label>
               <button
                 class="ldg-pill"
                 :class="{ 'is-active': activeWorkshop === '' }"
@@ -107,20 +118,28 @@
               </div>
             </div>
 
-            <!-- 主体：左侧现场照片，右侧档案与考核 -->
+            <!-- 主体：三栏卡片，照片 / 培训档案 / 考核结果 -->
             <div class="ldg-detail-body">
-              <section class="ldg-photo">
+              <!-- 现场照片 -->
+              <section class="ldg-detail-col ldg-photo">
                 <div class="ldg-block-head">
                   <span class="ldg-bar"></span>培训现场照片
                   <span class="ldg-count">{{ current.images.length }} 张</span>
                 </div>
                 <div class="ldg-photo-scroll">
-                  <div class="ldg-photo-grid">
+                  <div
+                    class="ldg-photo-grid"
+                    :class="{ 'has-thumbs': current.images.length > 1 }"
+                    :style="current.images.length > 1
+                      ? { gridTemplateColumns: `repeat(${Math.min(4, current.images.length - 1)}, minmax(0, 1fr))` }
+                      : null"
+                  >
                     <div
                       v-for="(img, i) in current.images"
                       :key="`img${i}`"
                       class="ldg-photo-card"
-                      :class="{ 'is-active': activeImg === i }"
+                      :class="[i === 0 ? 'is-hero' : 'is-thumb', { 'is-active': activeImg === i }]"
+                      :title="i === 0 ? '主图 · 点击放大查看' : `缩略图 ${i} · 点击放大查看`"
                       @click="openImg(i)"
                     >
                       <Image
@@ -135,44 +154,46 @@
                     <div v-if="!current.images.length" class="ldg-none">暂无现场照片</div>
                   </div>
                 </div>
+                <div class="ldg-photo-hint">点击图片可放大查看</div>
               </section>
 
-              <div class="ldg-info-stack">
-                <!-- 基本信息 -->
-                <section class="ldg-block ldg-block--info">
-                  <div class="ldg-block-head"><span class="ldg-bar"></span>基本信息</div>
-                  <div v-if="infoCells.length" class="ldg-info-grid">
-                    <div v-for="c in infoCells" :key="c.label" class="ldg-info-cell">
-                      <span class="ldg-info-label">{{ c.label }}</span>
-                      <span class="ldg-info-value" :class="{ 'is-warn': c.warn }">{{ c.value }}</span>
-                    </div>
+              <!-- 培训档案 -->
+              <section class="ldg-detail-col ldg-archive">
+                <div class="ldg-block-head"><span class="ldg-bar"></span>培训档案</div>
+                <div v-if="infoCells.length" class="ldg-info-grid">
+                  <div v-for="c in infoCells" :key="c.label" class="ldg-info-cell">
+                    <span class="ldg-info-label">{{ c.label }}</span>
+                    <span class="ldg-info-value" :class="{ 'is-warn': c.warn }">{{ c.value }}</span>
                   </div>
-                  <div v-else class="ldg-none ldg-none--flat">暂无基本信息</div>
-                </section>
+                </div>
+                <div v-else class="ldg-none ldg-none--flat">暂无培训档案</div>
+              </section>
 
-                <!-- 考核结果 -->
-                <section class="ldg-block ldg-block--exam">
-                  <div class="ldg-block-head"><span class="ldg-bar"></span>考核结果</div>
-                  <div class="ldg-exam">
+              <!-- 考核结果 -->
+              <section class="ldg-detail-col ldg-exam-col">
+                <div class="ldg-block-head"><span class="ldg-bar"></span>考核结果</div>
+                <div class="ldg-exam-card">
+                  <div class="ldg-exam-main">
                     <div class="ldg-rate" :class="passRate(current) < 100 ? 'is-warn' : 'is-ok'">
-                      <div class="ldg-rate-value">{{ passRate(current) }}<small>%</small></div>
-                      <div class="ldg-rate-label">合格率</div>
+                      <div class="ldg-rate-ring" :style="{ '--rate': passRate(current) + '%' }">
+                        <div class="ldg-rate-ring-inner">
+                          <div class="ldg-rate-value">{{ passRate(current) }}<small>%</small></div>
+                          <div class="ldg-rate-label">合格率</div>
+                        </div>
+                      </div>
                     </div>
                     <div class="ldg-exam-nums">
                       <div class="ldg-num">
                         <span>培训人数</span>
                         <b>{{ current.traineeCount }}</b>
-                        <!-- <em>人</em> -->
                       </div>
                       <div class="ldg-num">
                         <span>考核人数</span>
                         <b>{{ current.examCount }}</b>
-                        <!-- <em>人</em> -->
                       </div>
                       <div class="ldg-num" :class="{ 'is-warn': current.passCount < current.examCount }">
                         <span>合格人数</span>
                         <b>{{ current.passCount }}</b>
-                        <!-- <em>人</em> -->
                       </div>
                     </div>
                   </div>
@@ -181,14 +202,22 @@
                     <span v-if="current.type" class="ldg-tag tone-0">{{ current.type }}</span>
                     <span v-if="current.archive" class="ldg-tag tone-2">{{ current.archive }}</span>
                   </div>
-                </section>
-              </div>
+                </div>
+              </section>
             </div>
           </div>
 
           <!-- 底部提示 -->
           <div class="ldg-foot">
-            <span>提示：点击表格行切换详情·上下方向键翻行·Esc 返回大屏·点击图片放大查看</span>
+            <span class="ldg-tips">
+              点击表格行切换详情
+              <i class="ldg-tip-sep"></i>
+              <kbd class="ldg-key">↑</kbd><kbd class="ldg-key">↓</kbd> 翻行
+              <i class="ldg-tip-sep"></i>
+              <kbd class="ldg-key">Esc</kbd> 返回大屏
+              <i class="ldg-tip-sep"></i>
+              点击图片放大查看
+            </span>
             <span class="ldg-page">{{ list.length ? activeIndex + 1 : 0 }} / {{ list.length }}</span>
           </div>
         </div>
@@ -204,9 +233,14 @@ import { previewImage } from '@/utils/imagePreview.js'
 
 const props = defineProps({
   modelValue: { type: Boolean, default: false },
-  /** parseTraining() 解析出的记录（周期筛选后的明细） */
+  /** parseTraining() 解析出的全部记录，弹窗内部按自身周期筛选 */
   records: { type: Array, default: () => [] },
   workshops: { type: Array, default: () => [] },
+  /** 页面当前维度与周期列表：弹窗下拉与页面保持同源 */
+  dimension: { type: String, default: 'week' },
+  periods: { type: Array, default: () => [] },
+  /** 页面当前选中的周期 key，作为弹窗打开时的默认值 */
+  initialPeriod: { type: String, default: 'all' },
   title: { type: String, default: '培训明细台账' },
 })
 const emit = defineEmits(['update:modelValue'])
@@ -214,7 +248,23 @@ const emit = defineEmits(['update:modelValue'])
 const activeWorkshop = ref('')
 const activeIndex = ref(0)
 const activeImg = ref(-1)
+const selectedPeriod = ref('all')
 const tableWrapRef = ref(null)
+
+/** 打开弹窗时的默认周期：继承页面当前周期（「全部」或无效值时取列表中最新周期） */
+function defaultPeriodKey() {
+  const keys = props.periods.map(p => p.key)
+  if (props.initialPeriod && props.initialPeriod !== 'all' && keys.includes(props.initialPeriod)) {
+    return props.initialPeriod
+  }
+  // 月度取当前月、周度取最近周，解析器已按时间倒序，首项即最新
+  return keys[0] || 'all'
+}
+
+const periodLabel = computed(() => {
+  if (selectedPeriod.value === 'all') return props.dimension === 'week' ? '全部周次' : '全部月份'
+  return props.periods.find(p => p.key === selectedPeriod.value)?.label || selectedPeriod.value
+})
 
 /** 车间筛选项：优先用解析器给出的车间列表，缺失时从数据动态收集 */
 const workshopList = computed(() => {
@@ -222,10 +272,17 @@ const workshopList = computed(() => {
   return Array.from(new Set(props.records.map(r => r.workshop).filter(Boolean))).sort()
 })
 
-/** 主表数据：按车间筛选 */
-const list = computed(() =>
-  props.records.filter(r => !activeWorkshop.value || r.workshop === activeWorkshop.value)
-)
+/** 主表数据：先按弹窗自身周期过滤，再按车间筛选 */
+const list = computed(() => {
+  const key = selectedPeriod.value
+  return props.records.filter(r => {
+    if (key !== 'all') {
+      const rk = props.dimension === 'week' ? r.weekKey : r.monthKey
+      if (rk !== key) return false
+    }
+    return !activeWorkshop.value || r.workshop === activeWorkshop.value
+  })
+})
 
 const current = computed(() => list.value[activeIndex.value] || null)
 
@@ -294,8 +351,23 @@ watch(() => list.value.length, (n) => {
 // 切换选中行时清掉上一行留下的图片高亮
 watch(current, () => { activeImg.value = -1 })
 
+// 切换弹窗周期时回到首行，并清掉图片高亮
+watch(selectedPeriod, () => {
+  activeIndex.value = 0
+  activeImg.value = -1
+})
+
+// 周期列表变化时（数据源刷新）保证当前选择仍有效
+watch(() => props.periods, (ps) => {
+  const keys = ps.map(p => p.key)
+  if (selectedPeriod.value !== 'all' && !keys.includes(selectedPeriod.value)) {
+    selectedPeriod.value = keys[0] || 'all'
+  }
+})
+
 watch(() => props.modelValue, (v) => {
   if (v) {
+    selectedPeriod.value = defaultPeriodKey()
     activeWorkshop.value = ''
     activeIndex.value = 0
     activeImg.value = -1
@@ -306,17 +378,27 @@ watch(() => props.modelValue, (v) => {
   }
 })
 
+/** 下拉框等表单控件中的按键交给控件自身处理，避免方向键误触表格翻行 */
+function isFormTarget(target) {
+  if (!target) return false
+  const tag = String(target.tagName || '').toUpperCase()
+  return tag === 'SELECT' || tag === 'INPUT' || tag === 'TEXTAREA' || !!target.isContentEditable
+}
+
 function onKeydown(e) {
   if (!props.modelValue) return
+  const inForm = isFormTarget(e.target)
   if (e.key === 'ArrowDown') {
+    if (inForm) return
     e.preventDefault()
     move(1)
   } else if (e.key === 'ArrowUp') {
+    if (inForm) return
     e.preventDefault()
     move(-1)
   } else if (e.key === 'Escape') {
-    // 大图预览打开时，Esc 先交给预览关闭
-    if (document.querySelector('.ui-preview-mask')) return
+    // 表单控件（下拉框）与图片预览优先处理 Esc，不关闭弹窗
+    if (inForm || document.querySelector('.ui-preview-mask')) return
     e.preventDefault()
     close()
   }
@@ -330,11 +412,35 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped lang="scss">
+@mixin thin-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--color-primary) 35%, transparent) transparent;
+
+  &::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--color-primary) 35%, transparent);
+
+    &:hover {
+      background: var(--color-primary);
+    }
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
 .ldg-mask {
   position: fixed;
   inset: 0;
   z-index: 2000;
   background: var(--overlay-bg);
+  backdrop-filter: blur(2px);
 }
 
 .ldg-panel {
@@ -346,34 +452,72 @@ onBeforeUnmount(() => {
   background: var(--color-bg-card);
   color: var(--color-text-primary);
   overflow: hidden;
-  border-radius: 12px;
-  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.12);
+  border-radius: 14px;
+  box-shadow: var(--shadow-dialog);
   border: 1px solid var(--color-border-light);
+
+  /* 顶部主题色细线，强化面板边界 */
+  &::before {
+    content: '';
+    position: absolute;
+    z-index: 2;
+    inset: 0 0 auto;
+    height: 3px;
+    background: linear-gradient(90deg, var(--color-primary), var(--color-accent));
+  }
 }
 
 /* ========== 头部 ========== */
 .ldg-head {
   flex: 0 0 auto;
+  position: relative;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
-  padding: 16px 22px 12px;
+  padding: 18px 24px 14px;
+  border-bottom: 1px solid var(--color-border-light);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--color-primary) 5%, transparent), transparent);
 }
 
 .ldg-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   margin: 0;
-  font-size: 20px;
+  font-size: 21px;
   font-weight: 700;
   line-height: 1.25;
+  letter-spacing: 0.3px;
   color: var(--color-text-primary);
+
+  &::before {
+    content: '';
+    flex: 0 0 auto;
+    width: 4px;
+    height: 20px;
+    border-radius: 2px;
+    background: linear-gradient(180deg, var(--color-primary-light), var(--color-primary));
+  }
 }
 
 .ldg-sub {
-  margin: 5px 0 0;
+  margin: 6px 0 0 14px;
   font-size: 12px;
   line-height: 1.4;
   color: var(--color-text-muted);
+}
+
+.ldg-sub-count {
+  display: inline-block;
+  min-width: 22px;
+  padding: 1px 6px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--color-primary) 14%, transparent);
+  color: var(--color-primary-emphasis);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
 }
 
 .ldg-head-actions {
@@ -382,6 +526,44 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
+}
+
+/* 周期下拉：与页面头部下拉保持同款 */
+.ldg-period-wrap {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: 4px;
+}
+
+.ldg-period-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+.ldg-period-select {
+  padding: 6px 14px;
+  font-size: 12px;
+  font-family: inherit;
+  cursor: pointer;
+  color: var(--color-text-primary);
+  background: var(--color-bg-soft);
+  border: 1px solid var(--color-border-light);
+  border-radius: 20px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+
+  &:hover {
+    border-color: var(--color-border);
+  }
+
+  &:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 14%, transparent);
+  }
 }
 
 .ldg-pill {
@@ -395,17 +577,25 @@ onBeforeUnmount(() => {
   font-size: 13px;
   font-family: inherit;
   cursor: pointer;
-  transition: all 0.15s;
+  transition: transform 0.16s, border-color 0.16s, color 0.16s, box-shadow 0.16s;
 
   &:hover {
     border-color: var(--color-border);
     color: var(--color-text-primary);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-card);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
   }
 
   &.is-active {
     background: var(--color-primary);
     border-color: var(--color-primary);
     color: var(--color-on-primary);
+    box-shadow: var(--shadow-hover);
   }
 }
 
@@ -415,15 +605,22 @@ onBeforeUnmount(() => {
   margin-left: 14px;
   border: none;
   border-radius: 16px;
-  background: var(--color-primary);
+  background: linear-gradient(90deg, var(--color-primary), var(--color-primary-dark));
   color: var(--color-on-primary);
   font-size: 13px;
   font-family: inherit;
   cursor: pointer;
-  transition: background 0.15s;
+  box-shadow: var(--shadow-hover);
+  transition: transform 0.16s, filter 0.16s;
 
   &:hover {
-    background: var(--color-primary-dark);
+    transform: translateY(-1px);
+    filter: brightness(1.08);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
   }
 }
 
@@ -433,6 +630,7 @@ onBeforeUnmount(() => {
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
+  @include thin-scrollbar;
 }
 
 .ldg-table {
@@ -444,11 +642,13 @@ onBeforeUnmount(() => {
     position: sticky;
     top: 0;
     z-index: 1;
-    padding: 10px 6px;
+    padding: 11px 6px;
     background: var(--color-bg-soft);
-    border-bottom: 1px solid var(--color-border-light);
+    border-bottom: 1px solid var(--color-border);
+    box-shadow: 0 4px 10px color-mix(in srgb, var(--color-text-primary) 5%, transparent);
     font-size: 12.5px;
     font-weight: 600;
+    letter-spacing: 0.2px;
     color: var(--color-text-secondary);
     text-align: center;
     white-space: nowrap;
@@ -473,6 +673,7 @@ onBeforeUnmount(() => {
 
   td.is-idx {
     color: var(--color-text-muted);
+    font-weight: 600;
     font-variant-numeric: tabular-nums;
   }
 
@@ -483,18 +684,28 @@ onBeforeUnmount(() => {
 
   tbody tr {
     cursor: pointer;
-    transition: background 0.15s;
+    transition: background 0.16s;
+
+    /* 斑马纹，悬停与选中态在其后覆盖 */
+    &:nth-child(even) td {
+      background: color-mix(in srgb, var(--color-bg-soft) 60%, transparent);
+    }
 
     &:hover td {
       background: var(--color-bg-hover);
+
+      &:first-child {
+        box-shadow: inset 3px 0 0 var(--color-primary-light);
+        color: var(--color-primary-emphasis);
+      }
     }
 
     &.is-active td {
-      background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+      background: color-mix(in srgb, var(--color-primary) 12%, transparent);
 
       &.is-idx {
         box-shadow: inset 3px 0 0 var(--color-primary);
-        color: var(--color-primary);
+        color: var(--color-primary-emphasis);
       }
     }
   }
@@ -502,16 +713,19 @@ onBeforeUnmount(() => {
 
 .ldg-ws {
   display: inline-block;
-  padding: 2px 9px;
+  padding: 3px 10px;
   border-radius: 10px;
   font-size: 12px;
+  font-weight: 600;
   color: var(--color-on-primary);
-  background: var(--color-primary);
+  background: linear-gradient(135deg, var(--color-primary-light), var(--color-primary));
+  box-shadow: color-mix(in srgb, var(--color-primary) 22%, transparent) 0 2px 6px;
 }
 
 .ldg-assess {
   display: inline-block;
   padding: 2px 9px;
+  border: 1px solid var(--color-border-light);
   border-radius: 10px;
   font-size: 12px;
   color: var(--color-text-secondary);
@@ -528,17 +742,20 @@ onBeforeUnmount(() => {
   padding: 3px 12px;
   border-radius: 12px;
   font-size: 12px;
+  font-weight: 600;
   line-height: 1.4;
   white-space: nowrap;
 
   &.is-done {
     color: var(--color-success);
     background: var(--color-success-bg);
+    border: 1px solid color-mix(in srgb, var(--color-success) 30%, transparent);
   }
 
   &.is-doing {
     color: var(--color-warning);
     background: var(--color-warning-bg);
+    border: 1px solid color-mix(in srgb, var(--color-warning) 30%, transparent);
   }
 }
 
@@ -548,7 +765,7 @@ onBeforeUnmount(() => {
   min-height: 230px;
   display: flex;
   flex-direction: column;
-  padding: 12px 22px;
+  padding: 12px 22px 14px;
   border-top: 1px solid var(--color-border-light);
   background: var(--color-bg-soft);
   overflow: hidden;
@@ -557,12 +774,26 @@ onBeforeUnmount(() => {
 /* 概览条：当前记录的身份与关键标签 */
 .ldg-detail-head {
   flex: 0 0 auto;
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 18px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--color-border-light);
+  padding: 10px 14px;
+  border: 1px solid var(--color-border-light);
+  border-radius: 10px;
+  background: var(--color-bg-card);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+
+  /* 左侧主题渐变标识 */
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 3px;
+    background: linear-gradient(180deg, var(--color-primary-light), var(--color-primary));
+  }
 }
 
 .ldg-detail-title {
@@ -574,18 +805,19 @@ onBeforeUnmount(() => {
 
 .ldg-detail-no {
   flex: 0 0 auto;
-  min-width: 34px;
+  min-width: 36px;
   height: 26px;
   padding: 0 8px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   border-radius: 13px;
-  background: var(--color-primary);
+  background: linear-gradient(135deg, var(--color-primary-light), var(--color-primary));
   color: var(--color-on-primary);
   font-size: 12px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+  box-shadow: var(--shadow-hover);
 }
 
 .ldg-detail-title-main {
@@ -593,9 +825,10 @@ onBeforeUnmount(() => {
 
   h3 {
     margin: 0;
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 700;
     line-height: 1.35;
+    letter-spacing: 0.2px;
     color: var(--color-text-primary);
     white-space: nowrap;
     overflow: hidden;
@@ -603,7 +836,7 @@ onBeforeUnmount(() => {
   }
 
   p {
-    margin: 2px 0 0;
+    margin: 3px 0 0;
     font-size: 11.5px;
     line-height: 1.3;
     color: var(--color-text-muted);
@@ -623,55 +856,46 @@ onBeforeUnmount(() => {
   padding: 3px 10px;
   border: 1px solid var(--color-border-light);
   border-radius: 12px;
-  background: var(--color-bg-card);
+  background: var(--color-bg-soft);
   color: var(--color-text-secondary);
   font-size: 12px;
   line-height: 1.4;
   white-space: nowrap;
 }
 
-/* 主体：左侧照片，右侧档案 + 考核 */
+/* 主体：三栏等宽卡片，避免单栏被拉高产生大片留白 */
 .ldg-detail-body {
   flex: 1 1 auto;
   min-height: 0;
   display: flex;
   align-items: stretch;
-  gap: 18px;
+  gap: 12px;
   padding-top: 12px;
 }
 
-.ldg-photo {
-  flex: 0 0 34%;
+.ldg-detail-col {
   min-width: 0;
-  display: flex;
-  flex-direction: column;
-  padding-right: 18px;
-  border-right: 1px solid var(--color-border-light);
-  overflow: hidden;
-}
-
-.ldg-info-stack {
-  flex: 1 1 auto;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  overflow: hidden;
-}
-
-.ldg-block {
-  display: flex;
-  flex-direction: column;
   min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border-light);
+  border-radius: 12px;
+  background: var(--color-bg-card);
+  box-shadow: var(--shadow-card);
   overflow: hidden;
+}
 
-  &--info {
-    flex: 0 0 auto;
-  }
+.ldg-photo {
+  flex: 0 0 24%;
+}
 
-  &--exam {
-    flex: 1 1 auto;
-  }
+.ldg-archive {
+  flex: 1 1 38%;
+}
+
+.ldg-exam-col {
+  flex: 1 1 38%;
 }
 
 .ldg-block-head {
@@ -679,54 +903,105 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   gap: 7px;
-  padding-bottom: 8px;
-  font-size: 13px;
+  padding-bottom: 9px;
+  font-size: 13.5px;
   font-weight: 600;
+  letter-spacing: 0.2px;
   color: var(--color-text-primary);
 }
 
 .ldg-count {
   margin-left: auto;
-  font-size: 11.5px;
-  font-weight: 500;
-  color: var(--color-text-muted);
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+  color: var(--color-primary-emphasis);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 .ldg-bar {
   width: 3px;
   height: 14px;
   border-radius: 2px;
-  background: var(--color-primary);
+  background: linear-gradient(180deg, var(--color-primary-light), var(--color-primary));
 }
 
-/* 现场照片 */
+/* 现场照片：主图 + 缩略图条，最多 5 张也能完整铺满栏高 */
 .ldg-photo-scroll {
   flex: 1 1 auto;
   min-height: 0;
-  overflow-y: auto;
-  overflow-x: hidden;
+  overflow: hidden;
 }
 
 .ldg-photo-grid {
+  width: 100%;
+  height: 100%;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  align-content: start;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 8px;
+
+  /* 2~5 张：首图为主图占满上方，其余排成 4 格缩略图条 */
+  &.has-thumbs {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 1fr) 50px;
+  }
 }
 
 .ldg-photo-card {
   position: relative;
-  height: 104px;
-  border: 1.5px solid transparent;
+  min-width: 0;
+  border: 1px solid var(--color-border-light);
   border-radius: 10px;
-  background: var(--color-bg-card);
+  background: var(--color-bg-soft);
   overflow: hidden;
   cursor: pointer;
-  transition: border-color 0.15s, background 0.15s;
+  transition: transform 0.16s, border-color 0.16s, box-shadow 0.16s, background 0.16s;
+
+  &.is-hero {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  &.is-thumb {
+    grid-row: 2;
+    height: 50px;
+    border-radius: 7px;
+  }
+
+  &:hover {
+    transform: translateY(-2px);
+    border-color: var(--color-primary-light);
+    box-shadow: var(--shadow-hover);
+  }
+
+  /* 悬停提示条，主题实心底 + 前景令牌，保证四主题可读 */
+  &::after {
+    content: '点击放大';
+    position: absolute;
+    inset: auto 0 0;
+    padding: 4px 0;
+    background: color-mix(in srgb, var(--color-primary) 88%, transparent);
+    color: var(--color-on-primary);
+    font-size: 11px;
+    line-height: 1.4;
+    text-align: center;
+    opacity: 0;
+    transform: translateY(100%);
+    transition: opacity 0.18s, transform 0.18s;
+  }
+
+  &:hover::after {
+    opacity: 1;
+    transform: translateY(0);
+  }
 
   &.is-active {
     background: var(--color-warning-bg);
     border-color: var(--color-primary);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary) 18%, transparent);
   }
 
   :deep(.sc-image) {
@@ -737,6 +1012,18 @@ onBeforeUnmount(() => {
     border-radius: 0;
     background: transparent;
   }
+}
+
+.ldg-photo-hint {
+  flex: 0 0 auto;
+  margin-top: 8px;
+  padding-top: 7px;
+  border-top: 1px dashed var(--color-border-light);
+  font-size: 11px;
+  line-height: 1.3;
+  text-align: center;
+  letter-spacing: 0.3px;
+  color: var(--color-text-muted);
 }
 
 .ldg-none {
@@ -752,120 +1039,157 @@ onBeforeUnmount(() => {
   }
 }
 
-/* 基本信息 */
+/* 培训档案：两列三行铺满栏高，避免底部留白 */
 .ldg-info-grid {
+  flex: 1 1 auto;
+  min-height: 0;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
   gap: 8px;
-  padding: 11px 12px;
-  border: 1px solid var(--color-border-light);
-  border-radius: 10px;
-  background: var(--color-bg-card);
 }
 
 .ldg-info-cell {
   min-width: 0;
-  padding: 6px 9px;
-  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 7px 11px;
+  border: 1px solid var(--color-border-light);
+  border-radius: 8px;
   background: var(--color-bg-soft);
+  transition: border-color 0.16s, background 0.16s;
+
+  &:hover {
+    border-color: color-mix(in srgb, var(--color-primary) 30%, transparent);
+    background: var(--color-bg-hover);
+  }
 }
 
 .ldg-info-label {
   display: block;
-  font-size: 11px;
+  font-size: 10.5px;
   line-height: 1.3;
+  letter-spacing: 0.4px;
   color: var(--color-text-muted);
 }
 
 .ldg-info-value {
   display: block;
-  margin-top: 3px;
+  margin-top: 4px;
   font-size: 12.5px;
+  font-weight: 600;
   line-height: 1.45;
   color: var(--color-text-primary);
   word-break: break-all;
 
   &.is-warn {
     color: var(--color-warning);
-    font-weight: 600;
+    font-weight: 700;
   }
 }
 
-@media (max-width: 1500px) {
-  .ldg-info-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-/* 考核结果 */
-.ldg-exam {
+/* 考核结果：环形合格率 + 三数卡 + 底部标签，整体垂直居中 */
+.ldg-exam-card {
   flex: 1 1 auto;
   min-height: 0;
   display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+}
+
+.ldg-exam-main {
+  display: flex;
+  align-items: center;
   gap: 14px;
-  padding: 11px 12px;
-  border: 1px solid color-mix(in srgb, var(--color-info) 25%, transparent);
-  border-radius: 10px;
-  background: var(--color-info-bg);
 }
 
 .ldg-rate {
-  flex: 0 0 132px;
+  --ring-color: var(--color-info);
+  flex: 0 0 auto;
+
+  &.is-ok {
+    --ring-color: var(--color-success);
+  }
+
+  &.is-warn {
+    --ring-color: var(--color-warning);
+  }
+}
+
+.ldg-rate-ring {
+  position: relative;
+  width: 88px;
+  height: 88px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: conic-gradient(var(--ring-color) var(--rate), color-mix(in srgb, var(--ring-color) 16%, transparent) 0);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--ring-color) 18%, transparent);
+}
+
+.ldg-rate-ring-inner {
+  position: absolute;
+  inset: 7px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  border-right: 1px solid var(--color-border-light);
-
-  &.is-ok .ldg-rate-value {
-    color: var(--color-success);
-  }
-
-  &.is-warn .ldg-rate-value {
-    color: var(--color-warning);
-  }
+  border-radius: 50%;
+  background: var(--color-bg-card);
+  box-shadow: var(--shadow-card);
 }
 
 .ldg-rate-value {
-  font-size: 30px;
+  font-size: 21px;
   font-weight: 800;
   line-height: 1;
   font-variant-numeric: tabular-nums;
+  color: var(--ring-color);
 
   small {
-    margin-left: 2px;
-    font-size: 14px;
+    margin-left: 1px;
+    font-size: 11px;
     font-weight: 600;
   }
 }
 
 .ldg-rate-label {
-  margin-top: 6px;
-  font-size: 11.5px;
-  color: var(--color-text-secondary);
+  margin-top: 3px;
+  font-size: 10.5px;
+  letter-spacing: 0.3px;
+  color: var(--color-text-muted);
 }
 
 .ldg-exam-nums {
   flex: 1 1 auto;
+  min-width: 0;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-  align-content: center;
+  gap: 8px;
 }
 
 .ldg-num {
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-width: 0;
-  padding: 8px 6px;
-  border-radius: 8px;
-  background: var(--color-bg-card);
-  border-left: 3px solid var(--color-info);
+  padding: 8px 4px;
+  border-radius: 9px;
+  background: var(--color-bg-soft);
+  border: 1px solid var(--color-border-light);
+  border-top: 2px solid var(--color-info);
+  transition: transform 0.16s, box-shadow 0.16s;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-card);
+  }
 
   span {
-    font-size: 11px;
+    font-size: 10.5px;
+    letter-spacing: 0.2px;
     color: var(--color-text-muted);
     white-space: nowrap;
   }
@@ -879,15 +1203,8 @@ onBeforeUnmount(() => {
     font-variant-numeric: tabular-nums;
   }
 
-  em {
-    margin-top: 2px;
-    font-size: 11px;
-    font-style: normal;
-    color: var(--color-text-muted);
-  }
-
   &.is-warn {
-    border-left-color: var(--color-warning);
+    border-top-color: var(--color-warning);
 
     b {
       color: var(--color-warning);
@@ -901,55 +1218,119 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
-  padding-top: 10px;
+  padding-top: 9px;
+  border-top: 1px dashed var(--color-border-light);
+}
+
+.ldg-exam-foot .ldg-assess {
+  margin-right: auto;
 }
 
 .ldg-tag {
   padding: 3px 12px;
+  border: 1px solid transparent;
   border-radius: 12px;
   font-size: 12px;
   line-height: 1.5;
+  transition: filter 0.16s;
+
+  &:hover {
+    filter: brightness(0.96);
+  }
 
   &.tone-0 {
     color: var(--color-info);
     background: var(--color-info-bg);
+    border-color: color-mix(in srgb, var(--color-info) 25%, transparent);
   }
 
   &.tone-2 {
     color: var(--color-success);
     background: var(--color-success-bg);
+    border-color: color-mix(in srgb, var(--color-success) 25%, transparent);
   }
 }
 
 /* ========== 底部 ========== */
 .ldg-foot {
   flex: 0 0 auto;
-  height: 40px;
+  height: 42px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 22px;
+  gap: 16px;
+  padding: 0 24px;
   border-top: 1px solid var(--color-border-light);
   background: var(--color-bg-soft);
   font-size: 12px;
   color: var(--color-text-muted);
 }
 
-.ldg-page {
-  font-size: 13px;
-  font-weight: 600;
+.ldg-tips {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.ldg-tip-sep {
+  display: inline-block;
+  width: 1px;
+  height: 12px;
+  margin: 0 4px;
+  background: var(--color-border);
+}
+
+.ldg-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 19px;
+  padding: 0 5px;
+  border: 1px solid var(--color-border);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--color-bg-card);
   color: var(--color-text-primary);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.ldg-page {
+  flex: 0 0 auto;
+  min-width: 62px;
+  padding: 3px 10px;
+  border: 1px solid color-mix(in srgb, var(--color-primary) 20%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+  color: var(--color-primary-emphasis);
+  font-size: 13px;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
+  text-align: center;
 }
 
 /* ========== 过渡 ========== */
 .ldg-fade-enter-active,
 .ldg-fade-leave-active {
-  transition: opacity 0.2s ease;
+  transition: opacity 0.24s ease;
+}
+
+.ldg-fade-enter-active .ldg-panel,
+.ldg-fade-leave-active .ldg-panel {
+  transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.24s ease;
 }
 
 .ldg-fade-enter-from,
 .ldg-fade-leave-to {
   opacity: 0;
+
+  .ldg-panel {
+    transform: translateY(14px) scale(0.985);
+    opacity: 0;
+  }
 }
 </style>
