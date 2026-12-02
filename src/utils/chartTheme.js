@@ -29,6 +29,7 @@ export const chartC = {
   success: 'var(--color-success)',
   warning: 'var(--color-warning)',
   danger: 'var(--color-danger)',
+  info: 'var(--color-info)',
   accent: 'var(--color-accent)',
   cardBg: 'var(--color-bg-card)',
   // 语义色底上的前景色（柱内数字等），随主题自动切换明/暗
