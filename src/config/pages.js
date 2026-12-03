@@ -81,6 +81,13 @@ export const PAGE_REGISTRY = [
     carousel: null, layout: 'kpi-grid',
   },
   {
+    view: 'TeamPerformance', path: '/team-performance', key: 'TeamPerformance',
+    title: '班组绩效', subtitle: 'Team Performance',
+    icon: 'team', business: true, nav: true,
+    badge: '班组 · 绩效', desc: '班组六维绩效排名、扣分分布、趋势与明细台账，月度/周度动态统计',
+    carousel: null, layout: 'kpi-grid',
+  },
+  {
     // 未完成页：注册保留路由，但不进翻页白名单与首页环形（上线前置 nav: true）
     view: 'LPA', path: '/LPA', key: 'LPA', title: 'LPA', subtitle: 'LPA',
     icon: 'default', business: true, nav: false,
@@ -110,6 +117,7 @@ export const PAGE_ICONS = {
   change: '<path d="M4 7h11l-3-3M20 17H9l3 3"/><path d="M4 7a8 8 0 0 1 13-2M20 17a8 8 0 0 1-13 2"/>',
   train: '<path d="M4 5h16v14H4z"/><path d="M4 9h16"/><path d="M8 13h8M8 16h5"/><path d="M2 9h2M2 13h2M20 9h2M20 13h2"/>',
   defect: '<path d="M12 3l9 16H3z"/><path d="M12 9v5M12 17h.01"/>',
+  team: '<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-5 6-5s6 1.7 6 5"/><path d="M15 15c3-.4 5 1.2 5 4"/>',
   default: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18"/>',
 }
 
