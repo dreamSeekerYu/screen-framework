@@ -8,7 +8,7 @@
               <h2 class="tpd-title">{{ title }}</h2>
               <p class="tpd-sub">
                 <b class="tpd-sub-count">{{ list.length }}</b> 条记录 · {{ periodLabel }}
-                · 上半为动态台账，下半展示选中班组的指标、扣分与绩效画像
+                · 分数旁标注加减分（基准分对比）· 点击表格行查看得分拆解与备注
               </p>
             </div>
             <div class="tpd-head-actions">
@@ -31,7 +31,14 @@
               </colgroup>
               <thead>
                 <tr>
-                  <th v-for="(c, i) in columns" :key="`${c}-${i}`" :class="{ 'is-left': i === 1 }">{{ c }}</th>
+                  <th v-for="(c, i) in columns" :key="`${c}-${i}`" :class="{ 'is-left': i === 1 }">
+                    <button v-if="i === scoreColumnIndex" type="button" class="tpd-sort"
+                            :class="{ 'is-active': scoreSort }" :title="scoreSortTitle"
+                            @click="toggleScoreSort">
+                      {{ c }} <span class="tpd-sort__icon">{{ scoreSortIcon }}</span>
+                    </button>
+                    <template v-else>{{ c }}</template>
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -42,10 +49,19 @@
                     <td class="is-left" :title="r.teamName">{{ r.teamName }}</td>
                     <td>{{ r.workshop }}</td>
                     <td>{{ r.line }}</td>
-                    <td v-for="m in metricColumns" :key="m" :class="metricClass(r.metrics[m])">
-                      {{ displayValue(r.metrics[m]) }}
+                    <td v-for="m in metricColumns" :key="m"
+                        :class="[metricClass(r.metrics[m]), { 'is-not-produced': isNotProduced(r.metrics[m]) }]"
+                        :title="metricTitle(r, m)">
+                      <span class="tpd-cell-main">{{ displayValue(r.metrics[m]) }}</span>
+                      <span v-if="deltaBadge(r.deltas?.[m])" class="tpd-delta"
+                            :class="`is-${deltaBadge(r.deltas[m]).tone}`">{{ deltaBadge(r.deltas[m]).text }}</span>
                     </td>
-                    <td class="is-score">{{ displayValue(r.totalScore) }}</td>
+                    <td class="is-score" :class="{ 'is-not-produced': r.notProduced }"
+                        :title="r.totalDelta != null ? `基础 ${r.baseTotal ?? props.totalBase} → 实得 ${r.totalScore}（净${r.totalDelta >= 0 ? '加' : '减'} ${Math.abs(r.totalDelta)} 分）` : ''">
+                      <span class="tpd-cell-main">{{ r.notProduced ? '未生产' : displayValue(r.totalScore) }}</span>
+                      <span v-if="deltaBadge(r.totalDelta)" class="tpd-delta"
+                            :class="`is-${deltaBadge(r.totalDelta).tone}`">{{ deltaBadge(r.totalDelta).text }}</span>
+                    </td>
                     <td><span class="tpd-status" :class="r.veto ? 'is-veto' : 'is-ok'">{{ r.veto ? '是' : '否' }}</span></td>
                     <td><span class="tpd-status" :class="r.confirmed ? 'is-done' : 'is-doing'">
                       {{ r.confirmed ? '是' : '否' }}
@@ -56,11 +72,15 @@
                     <td class="is-left" :title="r.teamName">{{ r.teamName }}</td>
                     <td>{{ r.workshop }}</td>
                     <td>{{ r.line }}</td>
-                    <td v-for="w in weekColumns" :key="w" :class="metricClass(r.weekScores[w])">
-                      {{ displayValue(r.weekScores[w]) }}
+                    <td v-for="w in weekColumns" :key="w"
+                        :class="[metricClass(r.weekScores[w]), { 'is-not-produced': r.notProducedWeeks?.includes(w) }]">
+                      {{ r.notProducedWeeks?.includes(w) ? '未生产' : displayValue(r.weekScores[w]) }}
                     </td>
                     <td class="is-score">{{ r.total }}</td>
-                    <td class="is-score">{{ r.score }}</td>
+                    <td class="is-score" :class="{ 'is-has-not-produced': r.notProducedWeeks?.length }"
+                        :title="r.notProducedWeeks?.length ? `含未生产周：${r.notProducedWeeks.join('、')}（按 0 分计入）` : ''">
+                      {{ r.score }}
+                    </td>
                     <td><span class="tpd-status" :class="r.veto ? 'is-veto' : 'is-ok'">{{ r.veto ? '是' : '否' }}</span></td>
                   </template>
                 </tr>
@@ -69,80 +89,54 @@
             </table>
           </div>
 
-          <div v-if="current" class="tpd-detail">
-            <div class="tpd-detail-head">
-              <div class="tpd-detail-title">
-                <span class="tpd-detail-no">#{{ activeIndex + 1 }}</span>
-                <div class="tpd-detail-title-main">
-                  <h3 :title="current.teamName">{{ current.teamName }}</h3>
-                  <p>{{ periodLabel }} · {{ current.workshop }} · {{ current.line }}</p>
+          <div v-if="current" class="tpd-summary">
+            <div v-if="scoreBreakdown" class="tpd-breakdown">
+              <div class="tpd-breakdown-flow">
+                <div class="tpd-flow-node">
+                  <span class="tpd-flow-label">基础分</span>
+                  <b class="tpd-flow-value">{{ scoreBreakdown.base ?? '—' }}</b>
                 </div>
+                <span class="tpd-flow-arrow">→</span>
+                <div class="tpd-flow-node">
+                  <span class="tpd-flow-label">实得分</span>
+                  <b class="tpd-flow-value is-actual">{{ scoreBreakdown.actual }}</b>
+                </div>
+                <span class="tpd-flow-arrow">=</span>
+                <div class="tpd-flow-result" :class="scoreBreakdown.net > 0 ? 'is-up' : scoreBreakdown.net < 0 ? 'is-down' : 'is-flat'">
+                  <span class="tpd-flow-label">净加减</span>
+                  <b class="tpd-flow-value">{{ scoreBreakdown.net > 0 ? '+' : '' }}{{ scoreBreakdown.net ?? '—' }}</b>
+                </div>
+                <span class="tpd-breakdown-legend">
+                  <i class="tpd-legend-dot is-up"></i>加分 {{ scoreBreakdown.plusCount }}
+                  <i class="tpd-legend-dot is-down"></i>减分 {{ scoreBreakdown.minusCount }}
+                </span>
               </div>
-              <div class="tpd-detail-meta">
-                <span class="tpd-chip tpd-chip--score">{{ current.score }} 分</span>
-                <span v-if="current.veto" class="tpd-chip tpd-chip--warn">一票否决</span>
-                <span v-else class="tpd-chip">正常参评</span>
-                <span v-if="current.confirmed" class="tpd-chip tpd-chip--ok">已确认</span>
+              <div class="tpd-breakdown-chips">
+                <span v-for="c in scoreBreakdown.chips" :key="c.name" class="tpd-breakdown-chip"
+                      :class="`is-${c.tone}`"
+                      :title="`${c.name}：基础 ${current.bases?.[c.name] ?? metricBase[c.name] ?? '—'} 分 → 实得 ${current.metrics?.[c.name] != null ? current.metrics[c.name] : '缺项按0分'} 分`">
+                  <span class="tpd-bd-name">{{ c.name }}</span>
+                  <b class="tpd-bd-delta">{{ c.text }}</b>
+                </span>
+                <span v-if="!scoreBreakdown.chips.length" class="tpd-breakdown-none">各项均与基础分持平</span>
               </div>
             </div>
 
-            <div class="tpd-detail-body">
-              <section class="tpd-col">
-                <div class="tpd-block-head"><span class="tpd-bar"></span>{{ detailValueTitle }}</div>
-                <div class="tpd-scroll">
-                  <div class="tpd-metric-grid">
-                    <div v-for="c in valueCells" :key="c.label" class="tpd-metric-cell">
-                      <span class="tpd-metric-label">{{ c.label }}</span>
-                      <span class="tpd-metric-value" :class="{ 'is-warn': c.warn }">{{ c.value }}</span>
-                    </div>
-                    <div v-if="!valueCells.length" class="tpd-none">暂无指标数据</div>
-                  </div>
-                </div>
-              </section>
-
-              <section class="tpd-col">
-                <div class="tpd-block-head"><span class="tpd-bar"></span>扣分构成与备注</div>
-                <div class="tpd-scroll">
-                  <div v-if="deductionCells.length" class="tpd-ded-list">
-                    <div v-for="d in deductionCells" :key="d.name" class="tpd-ded-row">
-                      <span class="tpd-ded-name">{{ d.name }}</span>
-                      <span class="tpd-ded-value">{{ d.value }} 分</span>
-                      <div class="tpd-ded-bar"><i :style="{ width: deductionWidth(d.value) + '%' }"></i></div>
-                    </div>
-                  </div>
-                  <div v-else class="tpd-none">本期无明显扣分</div>
-                  <div class="tpd-remark">
-                    <div class="tpd-remark-head">备注说明</div>
-                    <p>{{ current.remark || '暂无备注' }}</p>
-                  </div>
-                </div>
-              </section>
-
-              <section class="tpd-col tpd-profile">
-                <div class="tpd-block-head"><span class="tpd-bar"></span>绩效画像</div>
-                <div class="tpd-profile-body">
-                  <div class="tpd-ring" :style="ringStyle">
-                    <div class="tpd-ring-inner">
-                      <b>{{ current.score }}</b>
-                      <span>得分</span>
-                    </div>
-                  </div>
-                  <div class="tpd-profile-info">
-                    <div class="tpd-info-cell"><span>车间</span><b>{{ current.workshop }}</b></div>
-                    <div class="tpd-info-cell"><span>线体</span><b>{{ current.line }}</b></div>
-                    <div class="tpd-info-cell"><span>成员</span><b>{{ (current.members || []).join(' / ') || '—' }}</b></div>
-                    <div class="tpd-info-cell"><span>状态</span><b :class="{ 'is-warn': current.score < 80 }">
-                      {{ scoreStatus }}
-                    </b></div>
-                  </div>
-                </div>
-              </section>
+            <div class="tpd-summary-remarks">
+              <div class="tpd-remark-card">
+                <span class="tpd-remark-title">{{ dimension === 'week' ? '周度备注' : '月度备注' }}</span>
+                <p>{{ activeRemark || (dimension === 'week' ? '暂无周度备注' : '暂无月度备注') }}</p>
+              </div>
             </div>
           </div>
 
           <div class="tpd-foot">
             <span class="tpd-tips">
-              点击表格行切换详情
+              点击表格行查看得分拆解
+              <i class="tpd-tip-sep"></i>
+              分数旁 +加/−减 为相对基础分（持平不显示）
+              <i class="tpd-tip-sep"></i>
+              点击得分表头排序
               <i class="tpd-tip-sep"></i>
               <kbd class="tpd-key">↑</kbd><kbd class="tpd-key">↓</kbd> 翻行
               <i class="tpd-tip-sep"></i>
@@ -161,6 +155,7 @@
 <script setup>
 import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import PeriodSelect from '@/components/common/PeriodSelect.vue'
+import { isNotProduced } from '@/utils/parseTeamPerformance.js'
 
 const props = defineProps({
   modelValue: { type: Boolean, default: false },
@@ -173,6 +168,8 @@ const props = defineProps({
   labels: { type: Object, default: () => ({}) },
   metricOrder: { type: Array, default: () => [] },
   weekSlots: { type: Array, default: () => [] },
+  metricBase: { type: Object, default: () => ({}) },
+  totalBase: { type: Number, default: null },
   title: { type: String, default: '班组绩效明细台账' },
 })
 const emit = defineEmits(['update:modelValue'])
@@ -180,6 +177,7 @@ const emit = defineEmits(['update:modelValue'])
 const activeWorkshop = ref('')
 const activeIndex = ref(0)
 const selectedPeriod = ref('all')
+const scoreSort = ref('')
 const tableWrapRef = ref(null)
 
 function defaultPeriodKey() {
@@ -196,7 +194,6 @@ const periodLabel = computed(() => {
   if (selectedPeriod.value === 'all') return allLabel.value
   return props.periods.find(p => p.key === selectedPeriod.value)?.label || selectedPeriod.value
 })
-
 const workshopList = computed(() => {
   if (props.workshops?.length) return [...props.workshops]
   return [...new Set(props.records.map(r => r.workshop).filter(Boolean))].sort()
@@ -204,13 +201,22 @@ const workshopList = computed(() => {
 
 const source = computed(() => props.dimension === 'month' ? props.monthRecords : props.records)
 
-const list = computed(() => source.value.filter(r => {
-  if (selectedPeriod.value !== 'all') {
-    const rk = props.dimension === 'week' ? r.weekKey : r.monthKey
-    if (rk !== selectedPeriod.value) return false
-  }
-  return !activeWorkshop.value || r.workshop === activeWorkshop.value
-}))
+const list = computed(() => {
+  const filtered = source.value.filter(r => {
+    if (selectedPeriod.value !== 'all') {
+      const rk = props.dimension === 'week' ? r.weekKey : r.monthKey
+      if (rk !== selectedPeriod.value) return false
+    }
+    return !activeWorkshop.value || r.workshop === activeWorkshop.value
+  })
+  if (!scoreSort.value) return filtered
+  const dir = scoreSort.value === 'asc' ? 1 : -1
+  return [...filtered].sort((a, b) => {
+    const av = numberOrNull(a.score) ?? -Infinity
+    const bv = numberOrNull(b.score) ?? -Infinity
+    return (av - bv) * dir || String(a.teamName || '').localeCompare(String(b.teamName || ''), 'zh-CN')
+  })
+})
 
 const current = computed(() => list.value[activeIndex.value] || null)
 const metricColumns = computed(() => props.metricOrder || [])
@@ -225,6 +231,15 @@ const columns = computed(() => {
   }
   return [...base, ...weekColumns.value, '总分', '平均分', labels.value.veto || '一票否决']
 })
+const scoreColumnIndex = computed(() => props.dimension === 'week'
+  ? 4 + metricColumns.value.length
+  : 5 + weekColumns.value.length)
+const scoreSortIcon = computed(() => ({ '': '↕', desc: '↓', asc: '↑' })[scoreSort.value] || '↕')
+const scoreSortTitle = computed(() => ({
+  '': '点击按得分降序',
+  desc: '当前得分降序，点击切换升序',
+  asc: '当前得分升序，点击取消排序',
+})[scoreSort.value])
 
 const colWidths = computed(() => {
   const fixed = props.dimension === 'week'
@@ -235,46 +250,43 @@ const colWidths = computed(() => {
   return [...fixed, ...dynamic, '7%', '7%', '7%']
 })
 
-const detailValueTitle = computed(() => props.dimension === 'week' ? '考核维度得分' : '各周得分')
-
-const valueCells = computed(() => {
+/** 得分拆解：基础总分 → 实得分 → 净加减，仅周度展示 */
+const scoreBreakdown = computed(() => {
+  if (props.dimension !== 'week') return null
   const r = current.value
-  if (!r) return []
-  if (props.dimension === 'week') {
-    return metricColumns.value.map(m => ({ label: m, value: displayValue(r.metrics?.[m]), warn: numberOrNull(r.metrics?.[m]) === 0 }))
-  }
-  return weekColumns.value.map(w => ({ label: w, value: displayValue(r.weekScores?.[w]), warn: numberOrNull(r.weekScores?.[w]) < 80 }))
-})
-
-const deductionCells = computed(() => {
-  const r = current.value
-  if (!r?.deductions) return []
-  return Object.entries(r.deductions)
-    .map(([name, value]) => ({ name, value: numberOrNull(value) || 0 }))
-    .filter(d => d.value > 0)
-    .sort((a, b) => b.value - a.value)
-})
-
-const maxDeduction = computed(() => Math.max(1, ...deductionCells.value.map(d => d.value)))
-const deductionWidth = v => Math.max(6, Math.round(v / maxDeduction.value * 100))
-
-const scoreStatus = computed(() => {
-  const s = current.value?.score ?? 0
-  if (current.value?.veto) return '一票否决'
-  if (s >= 100) return '优秀'
-  if (s >= 80) return '达标'
-  return '待改善'
-})
-
-const ringStyle = computed(() => {
-  const s = current.value?.score ?? 0
-  const color = current.value?.veto || s < 80
-    ? 'var(--color-danger)'
-    : (s >= 100 ? 'var(--color-success)' : 'var(--color-primary)')
+  if (!r || !r.deltas || !Object.keys(r.deltas).length) return null
+  const chips = metricColumns.value.map(m => {
+    const d = deltaBadge(r.deltas?.[m])
+    return d ? { name: m, ...d } : null
+  }).filter(Boolean)
+  const base = r.baseTotal ?? props.totalBase
   return {
-    '--score': `${Math.min(100, Math.max(0, s))}%`,
-    '--ring-color': color,
+    base,
+    actual: numberOrNull(r.totalScore) ?? r.score,
+    net: r.totalDelta != null ? r.totalDelta
+      : (base != null ? round2((numberOrNull(r.totalScore) ?? r.score) - base) : null),
+    chips,
+    plusCount: chips.filter(c => c.tone === 'up').length,
+    minusCount: chips.filter(c => c.tone === 'down').length,
   }
+})
+
+function round2(v) {
+  return typeof v === 'number' && Number.isFinite(v) ? Math.round(v * 100) / 100 : v
+}
+
+function joinRemarks(values) {
+  const parts = values
+    .flatMap(v => String(v || '').split(/[；;]/))
+    .map(v => v.trim())
+    .filter(Boolean)
+  return [...new Set(parts)].join('；')
+}
+
+/** 当前维度备注：周度取周记录备注，月度取月汇总备注 */
+const activeRemark = computed(() => {
+  const r = current.value
+  return r ? joinRemarks([r.remark]) : ''
 })
 
 function numberOrNull(v) {
@@ -299,9 +311,40 @@ function metricClass(v) {
   return {}
 }
 
+/** 加减分：正数为加分（up），负数为减分（down），零为持平（flat） */
+function deltaInfo(v) {
+  const n = numberOrNull(v)
+  if (n == null) return null
+  if (n > 0) return { text: `+${n}`, tone: 'up' }
+  if (n < 0) return { text: `${n}`, tone: 'down' }
+  return { text: '±0', tone: 'flat' }
+}
+
+/** 徽标展示：持平（±0）不展示，只保留实际加分/减分 */
+function deltaBadge(v) {
+  const d = deltaInfo(v)
+  return d && d.tone !== 'flat' ? d : null
+}
+
+/** 指标单元格悬浮提示：基础分 → 实得分（加减分） */
+function metricTitle(r, m) {
+  const base = r.bases?.[m] ?? props.metricBase?.[m]
+  const raw = r.metrics?.[m]
+  const d = deltaInfo(r.deltas?.[m])
+  if (isNotProduced(raw)) return `${m}：未生产`
+  if (base == null) return `${m}：${displayValue(raw)}`
+  return `${m}：基础 ${base} → 实得 ${displayValue(raw)}${d ? `（${d.tone === 'up' ? '加' : d.tone === 'down' ? '减' : '持平'} ${Math.abs(numberOrNull(r.deltas[m]))} 分）` : ''}`
+}
+
 function setFilter(w) {
   activeWorkshop.value = w
   activeIndex.value = 0
+}
+
+function toggleScoreSort() {
+  scoreSort.value = scoreSort.value === '' ? 'desc' : scoreSort.value === 'desc' ? 'asc' : ''
+  activeIndex.value = 0
+  scrollActiveIntoView()
 }
 
 function selectRow(i) { activeIndex.value = i }
@@ -336,6 +379,7 @@ watch(() => props.modelValue, v => {
   if (v) {
     selectedPeriod.value = defaultPeriodKey()
     activeWorkshop.value = ''
+    scoreSort.value = ''
     activeIndex.value = 0
     document.body.style.overflow = 'hidden'
     scrollActiveIntoView()
@@ -449,6 +493,7 @@ onBeforeUnmount(() => {
     font-size: 12px; font-weight: 600; color: var(--color-text-secondary); text-align: center; white-space: nowrap;
   }
   td {
+    position: relative;
     padding: 9px 5px; border-bottom: 1px solid var(--color-border-light);
     font-size: 12px; line-height: 1.4; color: var(--color-text-primary); text-align: center; word-break: break-all;
   }
@@ -457,6 +502,9 @@ onBeforeUnmount(() => {
   td.is-score { font-weight: 700; color: var(--color-primary); font-variant-numeric: tabular-nums; }
   td.is-fail { color: var(--color-danger); font-weight: 700; }
   td.is-warn { color: var(--color-warning); font-weight: 600; }
+  td.is-not-produced { color: var(--color-text-muted); font-weight: 700; letter-spacing: .2px; }
+  td.is-has-not-produced { text-decoration: underline dotted var(--color-text-muted); text-underline-offset: 3px; }
+  td .tpd-cell-main { display: inline; }
   tbody tr {
     cursor: pointer; transition: background .15s;
     &:hover td { background: var(--color-bg-hover); }
@@ -465,6 +513,25 @@ onBeforeUnmount(() => {
       &.is-idx { box-shadow: inset 3px 0 0 var(--color-primary); color: var(--color-primary); }
     }
   }
+}
+.tpd-sort {
+  display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+  padding: 2px 6px; border: 1px solid transparent; border-radius: 10px;
+  background: transparent; color: inherit; font: inherit; cursor: pointer;
+  transition: color .15s, background .15s, border-color .15s;
+  &:hover { color: var(--color-text-primary); background: var(--color-bg-hover); }
+  &.is-active { color: var(--color-on-primary); background: var(--color-primary); border-color: var(--color-primary); }
+  &:focus-visible { outline: 2px solid var(--color-primary-light); outline-offset: 2px; }
+  &__icon { font-size: 12px; line-height: 1; }
+}
+.tpd-delta {
+  position: absolute; right: 3px; top: 50%; transform: translateY(-50%);
+  min-width: 26px; padding: 0 4px;
+  border-radius: 8px; font-size: 10px; line-height: 1.6; font-weight: 700;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+  &.is-up { color: var(--color-success); background: var(--color-success-bg); }
+  &.is-down { color: var(--color-danger); background: var(--color-danger-bg); }
+  &.is-flat { color: var(--color-text-muted); background: var(--color-bg-soft); font-weight: 500; }
 }
 .tpd-empty { padding: 40px 0 !important; color: var(--color-text-muted) !important; }
 .tpd-status {
@@ -475,98 +542,58 @@ onBeforeUnmount(() => {
   &.is-ok { color: var(--color-text-secondary); background: var(--color-bg-soft); }
 }
 
-.tpd-detail {
-  flex: 0 0 42%; min-height: 220px; display: flex; flex-direction: column;
-  padding: 12px 22px; border-top: 1px solid var(--color-border-light); background: var(--color-bg-soft); overflow: hidden;
-}
-.tpd-detail-head {
-  flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 18px;
-  padding-bottom: 10px; border-bottom: 1px solid var(--color-border-light);
-}
-.tpd-detail-title { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.tpd-detail-no {
-  flex: 0 0 auto; min-width: 36px; height: 26px; padding: 0 8px;
-  display: inline-flex; align-items: center; justify-content: center; border-radius: 13px;
-  background: linear-gradient(90deg, var(--color-primary), var(--color-accent));
-  color: var(--color-on-primary); font-size: 12px; font-weight: 700;
-}
-.tpd-detail-title-main { min-width: 0; }
-.tpd-detail-title-main h3 {
-  margin: 0; font-size: 15px; font-weight: 700; color: var(--color-text-primary);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-.tpd-detail-title-main p { margin: 2px 0 0; font-size: 11px; color: var(--color-text-muted); }
-.tpd-detail-meta { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.tpd-chip {
-  padding: 3px 10px; border: 1px solid var(--color-border-light); border-radius: 12px;
-  color: var(--color-text-secondary); background: var(--color-bg-card); font-size: 11.5px;
-  &--score { color: var(--color-on-primary); background: var(--color-primary); border-color: var(--color-primary); font-weight: 700; }
-  &--warn { color: var(--color-danger); background: var(--color-danger-bg); border-color: color-mix(in srgb, var(--color-danger) 30%, transparent); }
-  &--ok { color: var(--color-success); background: var(--color-success-bg); }
-}
-
-.tpd-detail-body { flex: 1 1 auto; min-height: 0; display: flex; gap: 14px; padding-top: 12px; }
-.tpd-col {
-  flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; overflow: hidden;
-  padding: 10px 12px; border: 1px solid var(--color-border-light); border-radius: 10px;
-  background: var(--color-bg-card); box-shadow: var(--shadow-card);
-}
-.tpd-profile { flex: 0 0 28%; }
-.tpd-block-head {
-  flex: 0 0 auto; display: flex; align-items: center; gap: 7px; padding-bottom: 8px;
-  font-size: 13px; font-weight: 600; color: var(--color-text-primary);
-}
-.tpd-bar { width: 3px; height: 14px; border-radius: 2px; background: var(--color-primary); }
-.tpd-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; @include thin-scrollbar; }
-
-.tpd-metric-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.tpd-metric-cell {
-  min-width: 0; padding: 7px 9px; border: 1px solid var(--color-border-light); border-radius: 7px;
+.tpd-summary {
+  flex: 0 0 auto; display: flex; flex-direction: column; gap: 8px;
+  padding: 12px 22px; border-top: 1px solid var(--color-border-light);
   background: var(--color-bg-soft);
 }
-.tpd-metric-label { display: block; font-size: 10.5px; color: var(--color-text-muted); }
-.tpd-metric-value {
-  display: block; margin-top: 3px; font-size: 13px; font-weight: 700; color: var(--color-text-primary);
-  font-variant-numeric: tabular-nums;
-  &.is-warn { color: var(--color-warning); }
+.tpd-breakdown {
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 9px 12px; border: 1px solid var(--color-border-light);
+  border-radius: 8px; background: var(--color-bg-card);
 }
-.tpd-none { padding: 16px 0; text-align: center; font-size: 12px; color: var(--color-text-muted); grid-column: 1 / -1; }
-
-.tpd-ded-list { display: flex; flex-direction: column; gap: 9px; }
-.tpd-ded-row { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; font-size: 11.5px; }
-.tpd-ded-name { color: var(--color-text-primary); font-weight: 600; }
-.tpd-ded-value { color: var(--color-danger); font-weight: 700; font-variant-numeric: tabular-nums; }
-.tpd-ded-bar {
-  grid-column: 1 / -1; height: 5px; border-radius: 3px; overflow: hidden; background: var(--color-bg-soft);
-  i { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--color-warning), var(--color-danger)); }
+.tpd-breakdown-flow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.tpd-flow-node, .tpd-flow-result { display: inline-flex; align-items: baseline; gap: 5px; }
+.tpd-flow-label { font-size: 11px; color: var(--color-text-muted); }
+.tpd-flow-value { font-size: 17px; font-weight: 800; color: var(--color-text-primary); font-variant-numeric: tabular-nums; }
+.tpd-flow-value.is-actual { color: var(--color-primary); }
+.tpd-flow-arrow { font-size: 14px; color: var(--color-text-muted); font-weight: 700; }
+.tpd-flow-result {
+  padding: 2px 10px; border-radius: 8px;
+  &.is-up { .tpd-flow-value { color: var(--color-success); } background: var(--color-success-bg); }
+  &.is-down { .tpd-flow-value { color: var(--color-danger); } background: var(--color-danger-bg); }
+  &.is-flat { .tpd-flow-value { color: var(--color-text-muted); } background: var(--color-bg-soft); }
 }
-.tpd-remark {
-  margin-top: 10px; padding: 8px 10px; border-left: 3px solid var(--color-info);
-  border-radius: 6px; background: var(--color-info-bg);
+.tpd-breakdown-legend {
+  margin-left: auto; display: inline-flex; align-items: center; gap: 5px;
+  font-size: 11px; color: var(--color-text-secondary);
 }
-.tpd-remark-head { font-size: 11px; font-weight: 700; color: var(--color-text-primary); }
-.tpd-remark p { margin: 4px 0 0; font-size: 11.5px; line-height: 1.5; color: var(--color-text-secondary); }
-
-.tpd-profile-body { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 14px; }
-.tpd-ring {
-  flex: 0 0 92px; width: 92px; height: 92px; border-radius: 50%;
-  background: conic-gradient(var(--ring-color) var(--score), var(--color-bg-soft) 0);
-  display: flex; align-items: center; justify-content: center;
+.tpd-legend-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block;
+  &.is-up { background: var(--color-success); }
+  &.is-down { background: var(--color-danger); }
 }
-.tpd-ring-inner {
-  width: 74px; height: 74px; border-radius: 50%; background: var(--color-bg-card);
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  box-shadow: inset 0 0 0 1px var(--color-border-light);
-  b { font-size: 21px; font-weight: 800; line-height: 1; color: var(--ring-color); font-variant-numeric: tabular-nums; }
-  span { margin-top: 4px; font-size: 10.5px; color: var(--color-text-muted); }
+.tpd-breakdown-none { font-size: 11px; color: var(--color-text-muted); }
+.tpd-breakdown-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.tpd-breakdown-chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px;
+  border: 1px solid var(--color-border-light); border-radius: 12px;
+  background: var(--color-bg-soft); font-size: 11px;
+  .tpd-bd-name { color: var(--color-text-secondary); }
+  .tpd-bd-delta { font-weight: 700; font-variant-numeric: tabular-nums; }
+  &.is-up { border-color: color-mix(in srgb, var(--color-success) 35%, transparent); .tpd-bd-delta { color: var(--color-success); } }
+  &.is-down { border-color: color-mix(in srgb, var(--color-danger) 35%, transparent); .tpd-bd-delta { color: var(--color-danger); } }
+  &.is-flat { .tpd-bd-delta { color: var(--color-text-muted); font-weight: 500; } }
 }
-.tpd-profile-info { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
-.tpd-info-cell {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  padding: 5px 8px; border-radius: 6px; background: var(--color-bg-soft); font-size: 11px;
-  span { color: var(--color-text-muted); }
-  b { color: var(--color-text-primary); text-align: right; word-break: break-all; }
-  b.is-warn { color: var(--color-warning); }
+.tpd-summary-remarks { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.tpd-remark-card {
+  min-width: 0; padding: 8px 10px; border: 1px solid var(--color-border-light);
+  border-radius: 8px; background: var(--color-bg-card);
+}
+.tpd-remark-title { display: block; margin-bottom: 4px; font-size: 11px; font-weight: 700; color: var(--color-text-primary); }
+.tpd-remark-card p {
+  margin: 0; max-height: 48px; overflow-y: auto;
+  font-size: 11.5px; line-height: 1.5; color: var(--color-text-secondary);
+  @include thin-scrollbar;
 }
 
 .tpd-foot {

@@ -30,6 +30,7 @@ const ALIAS = {
   total: ['总得分', '总分', '合计得分', '得分合计'],
   veto: ['一票否决', '否决'],
   confirm: ['是否确认', '确认'],
+  base: ['基础分数', '基础分', '基准分', '基准分数'],
 }
 
 function cellValue(sheet, ref) {
@@ -87,6 +88,11 @@ function numberOrNull(v) {
   return m ? Number(m[0]) : null
 }
 
+/** 是否未生产（保留标记用于展示，不改变原按 0 分计入的统计口径） */
+export function isNotProduced(v) {
+  return /未生产/.test(text(v))
+}
+
 /** 得分口径：数字直接用；未生产 / "/" / "0(互抵)" 视为 0；其他文本不算分 */
 function scoreOrNull(v) {
   const n = numberOrNull(v)
@@ -124,6 +130,12 @@ function detectLayout(sheet) {
     }
     if (!monthCol || !weekCol || !metricCol) continue
 
+    // 基础分列：表头第三行的「基础分数」，位于周度列与指标列之间
+    let baseCol = 0
+    for (let c = 1; c < metricCol; c += 1) {
+      if (hitAlias(colText(sheet, c, r + 2), ALIAS.base)) { baseCol = c; break }
+    }
+
     let remarkCol = 0
     for (let c = metricCol + 1; c <= maxCol; c += 1) {
       if (hitAlias(colText(sheet, c, r), ALIAS.remark)) { remarkCol = c; break }
@@ -145,7 +157,9 @@ function detectLayout(sheet) {
       const memberList = members.split(/\r?\n|[\/、,，]/).map(x => text(x)).filter(Boolean)
       const teamName = [workshop, line].filter(Boolean).join('-') + (members ? ` ${members.replace(/\r?\n/g, '/')}` : '')
       teams.push({
-        id: `${workshop}|${line}|${members}|${colLetter(c)}`,
+        // 班组身份用「车间|线体|成员」而非列字母：两张 sheet 班组列位置不同，
+        // 带列字母会把同一班组拆成两条，导致台账重复行、排名重复。
+        id: `${workshop}|${line}|${members}`,
         col: c,
         workshop: workshop || '未分类',
         line: line || '未分类',
@@ -161,6 +175,7 @@ function detectLayout(sheet) {
       maxRow,
       monthCol,
       weekCol,
+      baseCol,
       metricCol,
       remarkCol,
       teams,
@@ -168,6 +183,7 @@ function detectLayout(sheet) {
       labels: {
         month: colText(sheet, monthCol, r),
         week: colText(sheet, weekCol, r),
+        base: baseCol ? colText(sheet, baseCol, r + 2) : '',
         workshop: colText(sheet, metricCol, r),
         line: colText(sheet, metricCol, r + 1),
         team: colText(sheet, metricCol, r + 2),
@@ -218,28 +234,31 @@ export function aggregate(records = [], meta = {}) {
 
   const teamMap = new Map(teams.map(t => [t.id, {
     id: t.id, name: t.name, workshop: t.workshop, line: t.line,
-    count: 0, scoreSum: 0, vetoCount: 0,
+    count: 0, scoreSum: 0, vetoCount: 0, notProducedCount: 0,
   }]))
-  const workshopMap = new Map(workshops.map(w => [w, { name: w, count: 0, scoreSum: 0, vetoCount: 0 }]))
-  const lineMap = new Map(lines.map(l => [l, { name: l, count: 0, scoreSum: 0, vetoCount: 0 }]))
+  const workshopMap = new Map(workshops.map(w => [w, { name: w, count: 0, scoreSum: 0, vetoCount: 0, notProducedCount: 0 }]))
+  const lineMap = new Map(lines.map(l => [l, { name: l, count: 0, scoreSum: 0, vetoCount: 0, notProducedCount: 0 }]))
   const deductionMap = new Map()
 
   for (const r of records) {
     const score = typeof r.score === 'number' ? r.score : 0
     const t = teamMap.get(r.teamId) || {
       id: r.teamId, name: r.teamName || '未分类班组', workshop: r.workshop, line: r.line,
-      count: 0, scoreSum: 0, vetoCount: 0,
+      count: 0, scoreSum: 0, vetoCount: 0, notProducedCount: 0,
     }
     t.count += 1; t.scoreSum += score; t.vetoCount += r.veto ? 1 : 0
+    t.notProducedCount += r.notProduced || (r.notProducedWeeks?.length || 0) > 0 ? 1 : 0
     teamMap.set(r.teamId, t)
 
-    const w = workshopMap.get(r.workshop) || { name: r.workshop, count: 0, scoreSum: 0, vetoCount: 0 }
+    const w = workshopMap.get(r.workshop) || { name: r.workshop, count: 0, scoreSum: 0, vetoCount: 0, notProducedCount: 0 }
     w.count += 1; w.scoreSum += score; w.vetoCount += r.veto ? 1 : 0
+    w.notProducedCount += r.notProduced || (r.notProducedWeeks?.length || 0) > 0 ? 1 : 0
     workshopMap.set(r.workshop, w)
 
     const lineKey = `${r.workshop}·${r.line}`
-    const l = lineMap.get(lineKey) || { name: lineKey, count: 0, scoreSum: 0, vetoCount: 0 }
+    const l = lineMap.get(lineKey) || { name: lineKey, count: 0, scoreSum: 0, vetoCount: 0, notProducedCount: 0 }
     l.count += 1; l.scoreSum += score; l.vetoCount += r.veto ? 1 : 0
+    l.notProducedCount += r.notProduced || (r.notProducedWeeks?.length || 0) > 0 ? 1 : 0
     lineMap.set(lineKey, l)
 
     for (const [name, value] of Object.entries(r.deductions || {})) {
@@ -285,6 +304,7 @@ export function aggregate(records = [], meta = {}) {
         line: r.line,
         score: r.score,
         veto: r.veto,
+        notProduced: !!r.notProduced || (r.notProducedWeeks?.length || 0) > 0,
         deduction: topDeduction?.name || '',
         remark: r.remark || '',
       }
@@ -298,6 +318,7 @@ export function aggregate(records = [], meta = {}) {
     avgScore: average(scores),
     minScore: scores.length ? Math.min(...scores) : 0,
     badCount: scores.filter(v => v < 80).length,
+    notProducedCount: records.filter(r => r.notProduced || (r.notProducedWeeks?.length || 0) > 0).length,
     vetoCount,
     confirmedCount,
     confirmRate: records.length ? round(confirmedCount / records.length * 100) : 0,
@@ -327,6 +348,9 @@ export function parseTeamPerformance(rawSheets = []) {
   let vetoMetric = ''
   let confirmMetric = ''
   let metricMax = {}
+  // 基础分按指标名投票取众数，兼容个别行基础分与指标错位的情况
+  const metricBaseVotes = new Map()
+  const totalBaseVotes = new Map()
 
   for (const raw of rawSheets || []) {
     const layout = detectLayout(raw)
@@ -340,7 +364,7 @@ export function parseTeamPerformance(rawSheets = []) {
       linesSet.add(t.line)
     }
 
-    const { dataStart, maxRow, monthCol, weekCol, metricCol, remarkCol, teams } = layout
+    const { dataStart, maxRow, monthCol, weekCol, baseCol, metricCol, remarkCol, teams } = layout
     let lastMonth = null
     let lastWeek = null
 
@@ -371,6 +395,16 @@ export function parseTeamPerformance(rawSheets = []) {
       if (type === 'veto' && !vetoMetric) vetoMetric = metricName
       if (type === 'confirm' && !confirmMetric) confirmMetric = metricName
 
+      // 读取该行基础分（按指标维度）
+      const baseRaw = baseCol ? cellValue(raw, `${colLetter(baseCol)}${r}`) : null
+      const baseNum = numberOrNull(baseRaw)
+      if (baseNum != null && (type === 'dimension' || type === 'total')) {
+        const votes = type === 'total' ? totalBaseVotes
+          : (metricBaseVotes.get(metricName) || new Map())
+        votes.set(baseNum, (votes.get(baseNum) || 0) + 1)
+        if (type === 'dimension') metricBaseVotes.set(metricName, votes)
+      }
+
       for (const t of teams) {
         const rawValue = cellValue(raw, `${colLetter(t.col)}${r}`)
         const key = `${month.key}|${week.key}|${t.id}`
@@ -394,6 +428,7 @@ export function parseTeamPerformance(rawSheets = []) {
             deductions: {},
             remark: '',
             totalScore: null,
+            notProduced: false,
             veto: false,
             confirmed: false,
             sheets: [],
@@ -408,6 +443,7 @@ export function parseTeamPerformance(rawSheets = []) {
         if (type === 'total') {
           const n = scoreOrNull(rawValue)
           if (n != null) rec.totalScore = n
+          if (isNotProduced(rawValue)) rec.notProduced = true
         } else if (type === 'veto') {
           rec.veto = boolValue(rawValue)
         } else if (type === 'confirm') {
@@ -421,6 +457,19 @@ export function parseTeamPerformance(rawSheets = []) {
     }
   }
 
+  /** 取投票众数作为该维度/总分的基础分 */
+  const modeOf = votes => {
+    let best = null
+    let bestCount = 0
+    for (const [val, count] of votes) {
+      if (count > bestCount) { best = val; bestCount = count }
+    }
+    return best
+  }
+  const metricBase = {}
+  for (const [m, votes] of metricBaseVotes) metricBase[m] = modeOf(votes)
+  const totalBase = totalBaseVotes.size ? modeOf(totalBaseVotes) : null
+
   const weeklyRecords = [...weeklyMap.values()]
     .filter(r => r.totalScore != null || Object.values(r.metrics).some(v => v != null || text(v)))
     .map(r => {
@@ -428,14 +477,33 @@ export function parseTeamPerformance(rawSheets = []) {
       const rawScore = r.totalScore != null ? r.totalScore : metricSum
       const score = r.veto ? 0 : rawScore
       const deductions = {}
+      // 基础分与加减分：实得分 - 基础分，正数加分、负数减分
+      const bases = {}
+      const deltas = {}
+      const hasMetrics = Object.keys(r.metrics).length > 0
       for (const m of metricOrder) {
+        const raw = r.metrics[m]
+        if (isNotProduced(raw)) continue
+        const n = numberOrNull(raw)
+        const base = metricBase[m]
+        if (base != null) bases[m] = base
+        if (n != null && base != null) {
+          deltas[m] = round(n - base)
+        } else if (hasMetrics && raw == null && base != null) {
+          // 该周有明细但漏填此指标（如 W3 缺客户审核）：按 0 分计，差额 = -基础分
+          deltas[m] = round(-base)
+        }
         if (/举手|加分/.test(m)) continue
-        const n = numberOrNull(r.metrics[m])
         if (n == null) continue
         const d = round(Math.max(0, (metricMax[m] ?? n) - n))
         if (d > 0) deductions[m] = d
       }
-      return { ...r, rawScore, score, deductions }
+      const baseTotal = totalBase != null ? totalBase
+        : (Object.keys(bases).length ? round(Object.values(bases).reduce((s, v) => s + v, 0)) : null)
+      const totalDelta = (baseTotal != null && numberOrNull(r.totalScore) != null)
+        ? round(numberOrNull(r.totalScore) - baseTotal)
+        : (Object.keys(deltas).length ? round(Object.values(deltas).reduce((s, v) => s + v, 0)) : null)
+      return { ...r, rawScore, score, deductions, bases, deltas, baseTotal, totalDelta }
     })
 
   weeklyRecords.sort((a, b) =>
@@ -457,6 +525,7 @@ export function parseTeamPerformance(rawSheets = []) {
         monthKey: r.monthKey,
         monthLabel: r.monthLabel,
         weekScores: {},
+        notProducedWeeks: [],
         total: 0,
         weeksWithScore: 0,
         score: 0,
@@ -465,10 +534,13 @@ export function parseTeamPerformance(rawSheets = []) {
         remark: '',
         metrics: {},
         deductions: {},
+        bases: {},
+        deltas: {},
       }
       monthTeamMap.set(key, m)
     }
     m.weekScores[r.weekShort] = r.score
+    if (r.notProduced && !m.notProducedWeeks.includes(r.weekShort)) m.notProducedWeeks.push(r.weekShort)
     m.total = round(m.total + r.score)
     m.weeksWithScore += 1
     m.veto = m.veto || r.veto
@@ -483,11 +555,20 @@ export function parseTeamPerformance(rawSheets = []) {
       const n = numberOrNull(value)
       if (n != null) m.metrics[name] = round((m.metrics[name] || 0) + n)
     }
+    for (const [name, value] of Object.entries(r.bases || {})) m.bases[name] = value
+    for (const [name, value] of Object.entries(r.deltas || {})) {
+      m.deltas[name] = round((m.deltas[name] || 0) + value)
+    }
+    if (r.baseTotal != null) m.baseTotal = r.baseTotal
   }
-  const monthlyRecords = [...monthTeamMap.values()].map(m => ({
-    ...m,
-    score: m.veto ? 0 : (m.weeksWithScore ? round(m.total / m.weeksWithScore) : 0),
-  }))
+  const monthlyRecords = [...monthTeamMap.values()].map(m => {
+    const score = m.veto ? 0 : (m.weeksWithScore ? round(m.total / m.weeksWithScore) : 0)
+    return {
+      ...m,
+      score,
+      totalDelta: m.baseTotal != null ? round(score - m.baseTotal) : null,
+    }
+  })
 
   const meta = {
     teams: [...teamsMap.values()].sort((a, b) => a.name.localeCompare(b.name, 'zh-CN')),
@@ -497,6 +578,8 @@ export function parseTeamPerformance(rawSheets = []) {
     totalMetric,
     vetoMetric,
     confirmMetric,
+    metricBase,
+    totalBase,
     weekSlots: [...new Set(weeklyRecords.map(r => r.weekShort))].sort((a, b) =>
       Number(a.replace(/\D/g, '')) - Number(b.replace(/\D/g, ''))),
     sheets: seenSheetNames,
