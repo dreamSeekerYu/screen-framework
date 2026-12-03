@@ -1,6 +1,6 @@
 <template>
   <div class="tpf-screen">
-    <ScreenHeader title="班组质量绩效" subtitle="Team Performance">
+    <ScreenHeader title="班组质量绩效" subtitle="">
       <template #right>
         <div class="tpf-dim-switch">
           <button :class="{ active: dimension === 'month' }" @click="setDimension('month')">月度</button>
@@ -25,7 +25,8 @@
         <StatCardRow :gap="12" :min-card-width="210" :max-card-width="480">
           <StatCard v-for="(c, i) in kpiCards" :key="i"
                     :theme="c.theme" :status="c.status" :title="c.title" :value="c.value"
-                    :unit="c.unit" :sub-title="c.subTitle" :count-up="true" animated
+                    :unit="c.unit" :sub-title="c.subTitle" :icon-type="c.iconType" :trend="c.trend"
+                    :trend-type="c.trendType" :trend-label="c.trendLabel" :count-up="true" animated
                     :animation-delay="i * 70" />
         </StatCardRow>
 
@@ -42,42 +43,39 @@
             <template #title><div class="tpf-title">{{ rankTitle }}</div></template>
             <!-- <template #subTitle><div class="tpf-sub">{{ periodLabel }} · 前三 / 后三高亮</div></template> -->
             <template #extra>
-              <div class="tpf-rank-extra">
-                <div class="tpf-sort" role="group" aria-label="得分排序" :title="`当前：得分${rankSortLabel}`">
-                  <button type="button" :class="{ active: rankSort === 'desc' }" :aria-pressed="rankSort === 'desc'"
-                          @click="rankSort = 'desc'">得分↓</button>
-                  <button type="button" :class="{ active: rankSort === 'asc' }" :aria-pressed="rankSort === 'asc'"
-                          @click="rankSort = 'asc'">得分↑</button>
-                </div>
-                <StatusTag type="primary" effect="light" size="small" :text="`${stats.teamCount} 个班组`" round />
+              <div class="tpf-sort" role="group" aria-label="得分排序" :title="`当前：得分${rankSortLabel}`">
+                <button type="button" :class="{ active: rankSort === 'desc' }" :aria-pressed="rankSort === 'desc'"
+                        @click="rankSort = 'desc'">得分↓</button>
+                <button type="button" :class="{ active: rankSort === 'asc' }" :aria-pressed="rankSort === 'asc'"
+                        @click="rankSort = 'asc'">得分↑</button>
               </div>
             </template>
             <div class="tpf-rank-body">
-              <!-- <div class="tpf-rank-highlights">
-                <section class="tpf-rank-highlight is-top">
-                  <div class="tpf-rank-highlight__head"><span class="tpf-bar"></span>领跑前三</div>
-                  <div class="tpf-rank-highlight__list">
-                    <span v-for="(t, i) in topThree" :key="t.id || t.name" class="tpf-rank-chip is-top"
-                          :title="t.name">
-                      <b>{{ i + 1 }}</b>
-                      <span class="tpf-rank-chip__name">{{ t.name }}</span>
-                      <em>{{ t.score }}</em>
-                    </span>
-                    <span v-if="!topThree.length" class="tpf-rank-none">暂无数据</span>
+              <!-- <div class="tpf-podium">
+                <div class="tpf-podium-group is-top">
+                  <div class="tpf-podium-label"><span class="tpf-podium-icon">▲</span>领跑前三</div>
+                  <div class="tpf-podium-list">
+                    <div v-for="(t, i) in topThree" :key="t.id || t.name" class="tpf-medal is-top"
+                         :class="`is-rank-${i + 1}`" :title="t.name">
+                      <span class="tpf-medal__no">{{ i + 1 }}</span>
+                      <span class="tpf-medal__name">{{ shortTeamName(t.name) }}</span>
+                      <span class="tpf-medal__score">{{ t.score }}</span>
+                    </div>
+                    <span v-if="!topThree.length" class="tpf-podium-none">暂无数据</span>
                   </div>
-                </section>
-                <section class="tpf-rank-highlight is-bottom">
-                  <div class="tpf-rank-highlight__head"><span class="tpf-bar"></span>待提升后三</div>
-                  <div class="tpf-rank-highlight__list">
-                    <span v-for="(t, i) in bottomThree" :key="t.id || t.name" class="tpf-rank-chip is-bottom"
-                          :title="t.name">
-                      <b>{{ stats.teamCount - i }}</b>
-                      <span class="tpf-rank-chip__name">{{ t.name }}</span>
-                      <em>{{ t.score }}</em>
-                    </span>
-                    <span v-if="!bottomThree.length" class="tpf-rank-none">暂无数据</span>
+                </div>
+                <div class="tpf-podium-group is-bottom">
+                  <div class="tpf-podium-label"><span class="tpf-podium-icon">▼</span>待提升后三</div>
+                  <div class="tpf-podium-list">
+                    <div v-for="(t, i) in bottomThree" :key="t.id || t.name" class="tpf-medal is-bottom"
+                         :title="t.name">
+                      <span class="tpf-medal__no">{{ stats.teamCount - i }}</span>
+                      <span class="tpf-medal__name">{{ shortTeamName(t.name) }}</span>
+                      <span class="tpf-medal__score">{{ t.score }}</span>
+                    </div>
+                    <span v-if="!bottomThree.length" class="tpf-podium-none">暂无数据</span>
                   </div>
-                </section>
+                </div>
               </div> -->
               <BaseChart :option="rankOpt" class="tpf-chart" />
             </div>
@@ -96,10 +94,11 @@
               <StatusTag type="info" effect="light" size="small" :text="`${facts.length} 条`" round />
             </template>
             <div class="tpf-facts-list">
-              <p v-for="(f, i) in facts" :key="i" class="tpf-fact">
-                <span class="tpf-fact__dot" :style="{ background: factColors[i % factColors.length] }"></span>
-                <span v-html="f"></span>
-              </p>
+              <div v-for="(f, i) in facts" :key="i" class="tpf-fact"
+                   :style="{ '--fact-color': factColors[i % factColors.length] }">
+                <span class="tpf-fact__no">{{ String(i + 1).padStart(2, '0') }}</span>
+                <span class="tpf-fact__text" v-html="f"></span>
+              </div>
             </div>
           </ScreenCard>
 
@@ -210,18 +209,25 @@ const stats = computed(() => statsForPeriod(model.value, dimension.value, select
   teamDist: [], workshopDist: [], lineDist: [], deductionDist: [], cases: [],
 })
 
+const baseLine = 80
+function trendOf(v) {
+  const d = Math.round((v - baseLine) * 100) / 100
+  return { trend: `${d > 0 ? '+' : ''}${d}`, trendType: d > 0 ? 'up' : d < 0 ? 'down' : 'flat', trendLabel: '较基准' }
+}
+
 const kpiCards = computed(() => {
   const s = stats.value
   const top = s.topTeam
   return [
-    { theme: 'kpi-side', status: 'success', title: `${shortPeriodLabel.value}最高得分`, value: s.maxScore, unit: '分',
-      subTitle: top ? `${top.name} 居首` : '暂无数据' },
-    { theme: 'kpi-side', status: 'primary', title: '参评班组', value: s.teamCount, unit: '个',
-      subTitle: `${s.workshopDist.length} 个车间 · ${s.lineDist.length} 条线体` },
-    { theme: 'kpi-side', status: s.avgScore >= 80 ? 'info' : 'warning', title: `${shortPeriodLabel.value}平均得分`,
-      value: s.avgScore, unit: '分', subTitle: `确认率 ${s.confirmRate}%` },
-    { theme: 'kpi-side', status: s.badCount ? 'danger' : 'success', title: '不达标班组', value: s.badCount, unit: '个',
-      subTitle: `${s.vetoCount} 个触发一票否决` },
+    { theme: 'kpi-side', status: 'success', iconType: 'x_y_up', title: `${shortPeriodLabel.value}最高得分`,
+      value: s.maxScore, unit: '分', subTitle: top ? `${top.name} 居首` : '暂无数据', ...trendOf(s.maxScore) },
+    { theme: 'kpi-side', status: 'primary', iconType: 'text_card', title: '参评班组',
+      value: s.teamCount, unit: '个', subTitle: `${s.workshopDist.length} 个车间 · ${s.lineDist.length} 条线体` },
+    { theme: 'kpi-side', status: s.avgScore >= 80 ? 'info' : 'warning', iconType: 'right',
+      title: `${shortPeriodLabel.value}平均得分`, value: s.avgScore, unit: '分',
+      subTitle: `确认率 ${s.confirmRate}%`, ...trendOf(s.avgScore) },
+    { theme: 'kpi-side', status: s.badCount ? 'danger' : 'success', iconType: 'warning',
+      title: '不达标班组', value: s.badCount, unit: '个', subTitle: `${s.vetoCount} 个触发一票否决` },
   ]
 })
 
@@ -333,12 +339,13 @@ const rankOpt = computed(() => {
           const isTop = rank <= 3
           const isBottom = total > 3 && rank > total - 3
           const cls = isTop ? 'top' : isBottom ? 'bottom' : 'normal'
-          return `{${cls}|NO.${rank}} {name|${name}}`
+          return `{${cls}|NO.${rank}} {code|${shortTeamName(name)}}{name|${String(name).slice(shortTeamName(name).length).trim()}}`
         },
         rich: {
           top: { color: chartC.warning, fontWeight: 700, fontSize: 10 },
           bottom: { color: chartC.danger, fontWeight: 700, fontSize: 10 },
-          name: { color: axisLabel.color, fontSize: 10 },
+          code: { color: axisLabel.color, fontWeight: 700, fontSize: 10 },
+          name: { color: chartC.textMuted, fontSize: 9 },
         },
       },
     },
@@ -372,13 +379,25 @@ const rankOpt = computed(() => {
 
 const deductionPieOpt = computed(() => {
   const d = stats.value.deductionDist
+  const total = d.reduce((a, b) => a + b.value, 0)
   return {
     tooltip: tooltipStyle({ trigger: 'item' }),
     legend: legendStyle({ type: 'scroll', data: d.map(x => x.name), bottom: 0 }),
+    graphic: [{
+      type: 'group', left: 'center', top: '40%',
+      children: [
+        { type: 'text', left: 'center', top: 0,
+          style: { text: `${total}`, fill: chartC.text, fontSize: 24, fontWeight: 800, textAlign: 'center' } },
+        { type: 'text', left: 'center', top: 30,
+          style: { text: '扣分合计', fill: chartC.textMuted, fontSize: 11, textAlign: 'center' } },
+      ],
+    }],
     series: [{
-      name: '扣分', type: 'pie', radius: ['38%', '66%'], center: ['50%', '46%'],
+      name: '扣分', type: 'pie', radius: ['42%', '68%'], center: ['50%', '46%'],
       avoidLabelOverlap: false, itemStyle: pieItemStyle(),
-      label: { show: true, formatter: '{b}\n{d}%', color: chartC.text, fontSize: 10 },
+      label: { show: true, formatter: '{d}%', color: chartC.text, fontSize: 10 },
+      labelLine: { length: 6, length2: 8 },
+      emphasis: { scaleSize: 6, label: { fontSize: 12, fontWeight: 700 } },
       data: d.map((x, i) => ({ ...x, itemStyle: { color: paletteAt(i) } })),
     }],
   }
@@ -440,7 +459,6 @@ function openDetail() { detailVisible.value = true }
 .tpf-state { flex: 1; display: flex; align-items: center; justify-content: center; color: var(--color-text-secondary); }
 .tpf-state--err { color: var(--color-danger); }
 
-.tpf-rank-extra { display: inline-flex; align-items: center; gap: 8px; }
 .tpf-dim-switch, .tpf-sort {
   display: flex; padding: 2px; gap: 2px;
   border: 1px solid var(--color-border-light); border-radius: 20px; background: var(--color-bg-soft);
@@ -468,7 +486,7 @@ function openDetail() { detailVisible.value = true }
 .tpf-body { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0 $spacing-md 12px; gap: 12px; }
 .tpf-grid {
   flex: 1; min-height: 0; display: grid;
-  grid-template-columns: 5fr 3fr 4fr; grid-template-rows: 1fr 1fr; gap: 12px;
+  grid-template-columns: 5fr 3.2fr 4fr; grid-template-rows: minmax(0, 1fr) minmax(0, 1.15fr); gap: 12px;
   .tpf-rank   { grid-column: 1; grid-row: 1 / span 2; }
   .tpf-deduct { grid-column: 2; grid-row: 1; }
   .tpf-facts  { grid-column: 3; grid-row: 1; }
@@ -477,67 +495,93 @@ function openDetail() { detailVisible.value = true }
 .tpf {
   min-height: 0; display: flex; flex-direction: column;
   :deep(.screen-card__body) { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-  :deep(.screen-card__header) { margin-bottom: 12px; }
+  :deep(.screen-card__header) { margin-bottom: 10px; }
 }
 .tpf-title { font-size: 14px; font-weight: 600; letter-spacing: .2px; line-height: 1.35; color: var(--color-text-primary); }
 .tpf-sub { font-size: 11px; letter-spacing: .1px; color: var(--color-text-muted); }
 .tpf-chart { flex: 1; min-height: 100px; width: 100%; }
 
-/* 排名卡：前三 / 后三强化展示 */
-.tpf-rank-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-.tpf-rank-highlights {
-  flex: 0 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px;
+/* 排名卡：领跑前三 / 待提升后三 荣誉榜 */
+.tpf-rank-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+.tpf-podium { flex: 0 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tpf-podium-group {
+  min-width: 0; padding: 9px 11px 10px; border: 1px solid var(--color-border-light);
+  border-radius: 10px; background: var(--color-bg-soft); position: relative; overflow: hidden;
+  &::after {
+    content: ''; position: absolute; inset: 0 auto 0 0; width: 3px;
+    background: var(--color-warning);
+  }
+  &.is-bottom::after { background: var(--color-danger); }
 }
-.tpf-rank-highlight {
-  min-width: 0; padding: 8px 10px; border: 1px solid var(--color-border-light);
-  border-radius: 10px; background: var(--color-bg-soft);
-  &.is-top { border-left: 3px solid var(--color-warning); }
-  &.is-bottom { border-left: 3px solid var(--color-danger); }
-}
-.tpf-rank-highlight__head {
-  display: flex; align-items: center; gap: 6px; margin-bottom: 7px;
+.tpf-podium-label {
+  display: flex; align-items: center; gap: 6px; margin-bottom: 8px;
   font-size: 12px; font-weight: 700; color: var(--color-text-primary);
 }
-.tpf-bar { width: 3px; height: 12px; border-radius: 2px; background: var(--color-warning); }
-.tpf-rank-highlight.is-bottom .tpf-bar { background: var(--color-danger); }
-.tpf-rank-highlight__list { display: flex; flex-wrap: wrap; gap: 6px; }
-.tpf-rank-chip {
-  display: inline-flex; align-items: center; gap: 5px; max-width: 100%;
-  padding: 3px 7px; border: 1px solid var(--color-border-light); border-radius: 6px;
-  background: var(--color-bg-card); font-size: 11px; color: var(--color-text-secondary);
-  b {
-    flex: 0 0 auto; min-width: 16px; height: 16px; display: inline-flex;
-    align-items: center; justify-content: center; border-radius: 8px;
-    background: var(--color-primary); color: var(--color-on-primary); font-size: 10px;
-  }
-  &.is-top b { background: var(--color-warning); color: var(--color-on-warning); }
-  &.is-bottom b { background: var(--color-danger); color: var(--color-on-danger); }
+.tpf-podium-icon { font-size: 10px; color: var(--color-warning); }
+.tpf-podium-group.is-bottom .tpf-podium-icon { color: var(--color-danger); }
+.tpf-podium-list { display: flex; flex-direction: column; gap: 5px; }
+.tpf-medal {
+  display: flex; align-items: center; gap: 7px; min-width: 0;
+  padding: 4px 8px 4px 5px; border-radius: 7px;
+  background: var(--color-bg-card); border: 1px solid var(--color-border-light);
+  font-size: 11px;
+  &.is-top { border-color: color-mix(in srgb, var(--color-warning) 32%, transparent); }
+  &.is-bottom { border-color: color-mix(in srgb, var(--color-danger) 26%, transparent); }
 }
-.tpf-rank-chip__name { min-width: 0; white-space: normal; overflow-wrap: anywhere; line-height: 1.3; }
-.tpf-rank-chip em {
-  font-style: normal; font-weight: 700; color: var(--color-text-primary);
-  font-variant-numeric: tabular-nums;
+.tpf-medal__no {
+  flex: 0 0 auto; width: 19px; height: 19px; display: inline-flex;
+  align-items: center; justify-content: center; border-radius: 6px;
+  font-size: 10px; font-weight: 800; color: var(--color-on-warning);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--color-warning) 95%, white 5%), var(--color-warning));
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--color-warning) 32%, transparent);
 }
-.tpf-rank-none { font-size: 11px; color: var(--color-text-muted); }
+.tpf-medal.is-top.is-rank-2 .tpf-medal__no {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--color-info) 90%, white 10%), var(--color-info));
+  color: var(--color-on-info); box-shadow: 0 2px 6px color-mix(in srgb, var(--color-info) 32%, transparent);
+}
+.tpf-medal.is-top.is-rank-3 .tpf-medal__no {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--color-accent) 90%, white 10%), var(--color-accent));
+  color: var(--color-on-accent); box-shadow: 0 2px 6px color-mix(in srgb, var(--color-accent) 32%, transparent);
+}
+.tpf-medal.is-bottom .tpf-medal__no {
+  color: var(--color-on-danger);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--color-danger) 88%, white 12%), var(--color-danger));
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--color-danger) 28%, transparent);
+}
+.tpf-medal__name {
+  flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  color: var(--color-text-primary); font-weight: 600;
+}
+.tpf-medal__score {
+  flex: 0 0 auto; font-weight: 800; font-variant-numeric: tabular-nums;
+  color: var(--color-warning);
+}
+.tpf-medal.is-bottom .tpf-medal__score { color: var(--color-danger); }
+.tpf-podium-none { font-size: 11px; color: var(--color-text-muted); }
 
 .tpf-facts-list {
   flex: 1; min-height: 0; overflow-y: auto; padding-right: 6px;
-  display: flex; flex-direction: column; gap: 10px;
+  display: flex; flex-direction: column; gap: 9px;
   scrollbar-width: thin; scrollbar-color: var(--color-border) transparent;
   &::-webkit-scrollbar { width: 5px; }
   &::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 3px; }
   &::-webkit-scrollbar-track { background: transparent; }
 }
 .tpf-fact {
-  display: flex; gap: 10px; padding: 9px 11px;
-  border: 1px solid var(--color-border-light); border-left: 3px solid var(--color-primary); border-radius: 8px;
-  background: var(--color-bg-soft); font-size: 12px; line-height: 1.55; color: var(--color-text-secondary);
-  transition: background .2s, border-color .2s;
+  display: flex; align-items: flex-start; gap: 10px; padding: 9px 11px;
+  border: 1px solid var(--color-border-light); border-left: 3px solid var(--fact-color, var(--color-primary));
+  border-radius: 8px; background: var(--color-bg-soft);
+  font-size: 12px; line-height: 1.55; color: var(--color-text-secondary);
+  transition: background .2s, border-color .2s, transform .2s;
   :deep(b) { color: var(--color-text-primary); font-weight: 700; }
-  &:hover { background: var(--color-bg-hover); border-color: var(--color-border); }
+  &:hover { background: var(--color-bg-hover); transform: translateX(2px); }
 }
-.tpf-fact__dot {
-  flex-shrink: 0; width: 6px; height: 6px; border-radius: 50%; margin-top: 7px;
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 12%, transparent);
+.tpf-fact__no {
+  flex: 0 0 auto; min-width: 22px; height: 20px; padding: 0 4px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 5px; font-size: 11px; font-weight: 800; font-variant-numeric: tabular-nums;
+  color: var(--fact-color, var(--color-primary));
+  background: color-mix(in srgb, var(--fact-color, var(--color-primary)) 14%, transparent);
 }
+.tpf-fact__text { flex: 1; min-width: 0; }
 </style>
