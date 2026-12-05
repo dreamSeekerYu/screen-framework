@@ -190,11 +190,11 @@
         <template v-else-if="activeTab === 'cell'">
           <div class="inc-subbar">
             <div class="inc-subtabs">
-              <button :class="{ active: activeCell === 'all' }" @click="activeCell = 'all'">全部电芯<em>{{ cellSummaryAll.length }}</em></button>
+              <button :class="{ active: activeCell === 'all' }" @click="activeCell = 'all'" title="本期不良数">全部电芯<em>{{ cellPeriodQty }}</em></button>
               <button v-for="c in cellTabOptions" :key="c.key" :class="{ active: activeCell === c.key }"
-                      @click="activeCell = c.key">{{ c.label }}<em>{{ c.count }}</em></button>
+                      @click="activeCell = c.key" title="本期不良数">{{ c.label }}<em>{{ c.count }}</em></button>
             </div>
-            <span class="inc-subhint">{{ periodLabel }} · 电芯来料汇总（全量口径）</span>
+            <span class="inc-subhint">{{ periodLabel }} · 电芯来料汇总（全量口径）· 子 Tab 数字为本期不良数</span>
           </div>
           <StatCardRow :gap="12" :min-card-width="180" :max-card-width="420">
             <StatCard v-for="(c, i) in cellKpis" :key="i"
@@ -556,15 +556,29 @@ const wsKpis = computed(() => {
 
 /* ============ 电芯专题 ============ */
 const cellSummaryAll = computed(() => model.value?.cellSummary || [])
+// 子 Tab 的数值必须跟随当前维度 / 周期，不能拿全量行当常量
+// 这里用「本期不良数」而不是行数：行数在部分周次恰好相同，看起来仍像写死
+const cellSummaryPeriod = computed(() => {
+  if (selectedPeriod.value === 'all') return cellSummaryAll.value
+  const f = dimension.value === 'week' ? 'weekKey' : 'monthKey'
+  return cellSummaryAll.value.filter(r => r[f] === selectedPeriod.value)
+})
+const cellPeriodQty = computed(() => cellSummaryPeriod.value.reduce((s, r) => s + (Number(r.qty) || 0), 0))
 const cellTabOptions = computed(() => {
   const map = new Map()
-  for (const r of cellSummaryAll.value) {
+  for (const r of cellSummaryPeriod.value) {
     if (!r.cellModel) continue
     const cur = map.get(r.cellModel) || { key: r.cellModel, label: `${r.cellModel} 电芯`, count: 0 }
-    cur.count += 1
+    cur.count += Number(r.qty) || 0
     map.set(r.cellModel, cur)
   }
   return [...map.values()].sort((a, b) => a.key.localeCompare(b.key, 'zh-CN', { numeric: true }))
+})
+// 切换周期后，若原选型号在当期没有汇总数据，回落到「全部电芯」
+watch([dimension, selectedPeriod], () => {
+  if (activeCell.value !== 'all' && !cellTabOptions.value.some(c => c.key === activeCell.value)) {
+    activeCell.value = 'all'
+  }
 })
 const cellOption = computed(() => activeCell.value === 'all' ? null : { cellModel: activeCell.value })
 const cellBoard = computed(() => cellBaseBoard(model.value, dimension.value, selectedPeriod.value, cellOption.value))
