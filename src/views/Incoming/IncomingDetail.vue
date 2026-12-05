@@ -1,12 +1,7 @@
 <template>
   <Dialog v-model="visible" width="96%" top="2vh" title="来料问题明细台账" :show-close="true" :show-fullscreen="false">
     <template #header-extra>
-      <span class="idt-head-count">TOP 重点问题口径 · {{ tabLabel }} · {{ periodLabel }} · {{ tableRows.length }} 条记录</span>
-    </template>
-
-    <div class="idt">
-      <!-- 控制栏 -->
-      <div class="idt-bar">
+     <div class="idt-bar">
         <div class="idt-tabs">
           <button :class="{ active: tab === 'cell' }" @click="switchTab('cell')">
             电芯来料 <em>{{ cellCount }}</em>
@@ -39,6 +34,44 @@
           </label>
         </div>
       </div>
+      <!-- <span class="idt-head-count">TOP 重点问题口径 · {{ tabLabel }} · {{ periodLabel }} · {{ tableRows.length }} 条记录</span> -->
+    </template>
+
+    <div class="idt">
+      <!-- 控制栏 -->
+      <!-- <div class="idt-bar">
+        <div class="idt-tabs">
+          <button :class="{ active: tab === 'cell' }" @click="switchTab('cell')">
+            电芯来料 <em>{{ cellCount }}</em>
+          </button>
+          <button :class="{ active: tab === 'other' }" @click="switchTab('other')">
+            其他来料 <em>{{ otherCount }}</em>
+          </button>
+          <button :class="{ active: tab === 'claim' }" @click="switchTab('claim')">
+            索赔台账 <em>{{ claimCount }}</em>
+          </button>
+        </div>
+        <div class="idt-filters">
+          <label class="idt-filter">
+            <span>{{ dimension === 'week' ? '周次' : '月份' }}</span>
+            <select v-model="selectedPeriod">
+              <option value="all">全部{{ dimension === 'week' ? '周次' : '月份' }}</option>
+              <option v-for="p in periods" :key="p.key" :value="p.key">{{ p.label }}</option>
+            </select>
+          </label>
+          <label class="idt-filter">
+            <span>{{ tab === 'claim' ? '供应商' : '车间' }}</span>
+            <select v-model="activeWorkshop">
+              <option value="all">全部</option>
+              <option v-for="w in workshopList" :key="w" :value="w">{{ w }}</option>
+            </select>
+          </label>
+          <label class="idt-filter idt-filter--search">
+            <span>搜索</span>
+            <input v-model="keyword" type="text" :placeholder="tab === 'cell' ? '型号 / 基地 / 问题描述' : '物料 / 供应商 / 问题描述'" />
+          </label>
+        </div>
+      </div> -->
 
       <!-- 主体：左侧表格 + 右侧详情 -->
       <div class="idt-main">
