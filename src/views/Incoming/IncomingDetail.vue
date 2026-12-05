@@ -73,7 +73,7 @@
         </div>
       </div> -->
 
-      <!-- 主体：左侧表格 + 右侧详情 -->
+      <!-- 主体：上部表格 + 下部详情 -->
       <div class="idt-main">
         <!-- 上部主表 -->
       <div class="idt-table-wrap">
@@ -277,7 +277,7 @@
                   <ImagePreviewGroup>
                     <Image v-for="(img, i) in grp.items" :key="img.full + i" :src="img.full"
                            :alt="img.alt || grp.kind" :preview="galleryUrls"
-                           :lazy="false" width="100%" height="76px" fit="cover" shape="rounded">
+                           :lazy="false" width="100%" height="88px" fit="cover" shape="rounded">
                       <template #error><span class="idt-gallery-err">图片加载失败</span></template>
                     </Image>
                   </ImagePreviewGroup>
@@ -521,9 +521,10 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
 /* 固定弹窗高度，页面级不滚动；只让表格与详情内部滚动
    注意：Dialog 使用 Teleport 到 body，scoped :deep() 匹配不到，需用全局样式 + idt-dialog 限定作用域 */
 
-/* 整体：控制栏固定，主体左右分栏铺满剩余高度，杜绝页面级滚动 */
+/* 整体：控制栏固定，主体上下分栏铺满剩余高度，杜绝页面级滚动 */
 .idt { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; overflow: hidden; }
-.idt-main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 12px; }
+/* 上下布局：上部表格固定高度（内部滚动），下部详情占满剩余高度 */
+.idt-main { flex: 1; min-height: 0; display: grid; grid-template-rows: minmax(0, 40fr) minmax(0, 60fr); gap: 10px; }
 
 .idt-bar { flex: 0 0 auto; width: 100%; min-height: 34px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .idt-tabs { display: flex; gap: 4px; padding: 3px; border: 1px solid var(--color-border-light); border-radius: 10px; background: var(--color-bg-soft);
@@ -548,7 +549,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
   &:hover { border-color: var(--color-danger); color: var(--color-danger); }
 }
 
-.idt-table-wrap { min-height: 0; height: 100%; overflow: auto; border: 1px solid var(--color-border-light); border-radius: 10px;
+.idt-table-wrap { min-height: 0; overflow: auto; border: 1px solid var(--color-border-light); border-radius: 10px;
   scrollbar-width: thin; scrollbar-color: var(--color-border) transparent;
   &::-webkit-scrollbar { width: 6px; height: 6px; } &::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 3px; }
 }
@@ -598,7 +599,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
   color: var(--color-text-secondary); font-size: 11px;
   &--danger { color: var(--color-danger); background: var(--color-danger-bg); border-color: transparent; font-weight: 700; }
 }
-.idt-detail-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 9px; padding: 10px 12px; overflow-y: auto;
+.idt-detail-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 1.05fr 1fr 1fr; grid-auto-rows: min-content; gap: 10px; padding: 10px 12px; overflow-y: auto;
   scrollbar-width: thin; scrollbar-color: var(--color-border) transparent;
   &::-webkit-scrollbar { width: 6px; } &::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 3px; }
 }
@@ -638,7 +639,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
   &.is-fix { background: color-mix(in srgb, #2fbf71 18%, transparent); color: #2fbf71; }
 }
 .idt-gallery-group :deep(.sc-image-preview-group) { display: flex; flex-wrap: wrap; gap: 6px; }
-.idt-gallery-group :deep(.sc-image) { width: 88px !important; height: 62px !important; border: 1px solid var(--color-border-light); }
+.idt-gallery-group :deep(.sc-image) { width: 124px !important; height: 88px !important; border: 1px solid var(--color-border-light); }
 .idt-gallery-err { font-size: 10px; color: var(--color-text-muted); }
 .idt-gallery-empty { padding: 12px; border: 1px dashed var(--color-border-light); border-radius: 8px;
   color: var(--color-text-muted); font-size: 11px; text-align: center; }
