@@ -283,7 +283,7 @@ function parseProblemRow(row, colMap, sheet, type) {
     status: text(row[colMap.status]),
     progress: toNum(row[colMap.progress]),
     remark: text(row[colMap.remark]),
-    images: resolveImages(row, colMap, sheet, null),
+    images: resolveImages(row, colMap, sheet, colMap.description || '问题描述'),
   }
 }
 

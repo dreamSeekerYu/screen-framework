@@ -1,18 +1,21 @@
 <template>
-  <Dialog v-model="visible" width="94%" top="4vh" title="集成来料问题明细台账" :show-close="false">
+  <Dialog v-model="visible" width="96%" top="2vh" title="集成来料问题明细台账" :show-close="false">
     <template #header-extra>
-      <span class="idt-head-count">TOP 重点问题口径 · {{ periodLabel }} · {{ tableRows.length }} 条记录</span>
+      <span class="idt-head-count">TOP 重点问题口径 · {{ tabLabel }} · {{ periodLabel }} · {{ tableRows.length }} 条记录</span>
     </template>
 
     <div class="idt">
       <!-- 控制栏 -->
       <div class="idt-bar">
         <div class="idt-tabs">
-          <button :class="{ active: tab === 'problem' }" @click="switchTab('problem')">
-            来料问题 <em>{{ model?.problems?.length || 0 }}</em>
+          <button :class="{ active: tab === 'cell' }" @click="switchTab('cell')">
+            电芯来料 <em>{{ cellCount }}</em>
+          </button>
+          <button :class="{ active: tab === 'other' }" @click="switchTab('other')">
+            其他来料 <em>{{ otherCount }}</em>
           </button>
           <button :class="{ active: tab === 'claim' }" @click="switchTab('claim')">
-            索赔台账 <em>{{ model?.claims?.length || 0 }}</em>
+            索赔台账 <em>{{ claimCount }}</em>
           </button>
         </div>
         <div class="idt-filters">
@@ -23,7 +26,7 @@
               <option v-for="p in periods" :key="p.key" :value="p.key">{{ p.label }}</option>
             </select>
           </label>
-          <label v-if="tab === 'problem'" class="idt-filter">
+          <label v-if="tab !== 'claim'" class="idt-filter">
             <span>类别</span>
             <select v-model="activeCategory">
               <option value="all">全部类别</option>
@@ -31,15 +34,15 @@
             </select>
           </label>
           <label class="idt-filter">
-            <span>车间</span>
+            <span>{{ tab === 'claim' ? '供应商' : '车间' }}</span>
             <select v-model="activeWorkshop">
-              <option value="all">全部车间</option>
+              <option value="all">全部</option>
               <option v-for="w in workshopList" :key="w" :value="w">{{ w }}</option>
             </select>
           </label>
           <label class="idt-filter idt-filter--search">
             <span>搜索</span>
-            <input v-model="keyword" type="text" placeholder="物料 / 供应商 / 问题描述" />
+            <input v-model="keyword" type="text" :placeholder="tab === 'cell' ? '型号 / 基地 / 问题描述' : '物料 / 供应商 / 问题描述'" />
           </label>
           <button class="idt-close" @click="close">返回大屏</button>
         </div>
@@ -47,37 +50,77 @@
 
       <!-- 上部主表 -->
       <div class="idt-table-wrap">
-        <table v-if="tab === 'problem'" class="idt-table">
+        <table v-if="tab === 'cell'" class="idt-table">
           <thead>
             <tr>
               <th style="width:4%">#</th>
               <th style="width:7%">周期</th>
-              <th style="width:6%">类别</th>
               <th style="width:7%">车间</th>
               <th style="width:6%">线体</th>
-              <th style="width:12%">物料/型号</th>
-              <th style="width:9%">供应商</th>
+              <th style="width:8%">电芯型号</th>
+              <th style="width:10%">基地 / 供应商</th>
+              <th style="width:10%">不良类型</th>
               <th style="width:6%">不良数</th>
               <th style="width:8%">发生日期</th>
               <th style="width:8%">状态</th>
-              <th style="width:27%">问题描述</th>
+              <th style="width:24%">问题描述</th>
+              <th style="width:6%">图片</th>
             </tr>
           </thead>
           <tbody>
             <tr v-for="(r, i) in tableRows" :key="r.id" :class="{ 'is-active': i === activeIndex }" @click="selectRow(i)">
               <td class="is-idx">{{ i + 1 }}</td>
               <td>{{ r.weekLabel || r.monthLabel || '—' }}</td>
-              <td><span class="idt-cat" :class="r.source === 'cell' ? 'is-cell' : 'is-other'">{{ r.category }}</span></td>
               <td>{{ r.workshop }}</td>
               <td>{{ r.line }}</td>
-              <td class="is-left" :title="r.material || r.cellModel">{{ r.material || r.cellModel || '—' }}</td>
+              <td class="is-code">{{ r.cellModel || '—' }}</td>
+              <td :title="r.supplier || r.base">{{ r.supplier || r.base || '—' }}</td>
+              <td>{{ r.defectType || '—' }}</td>
+              <td class="is-qty">{{ r.qty }}</td>
+              <td>{{ r.dateLabel }}</td>
+              <td><span class="idt-status" :class="statusClass(r.status)">{{ r.status || '—' }}</span></td>
+              <td class="is-left" :title="r.description">{{ r.description || '—' }}</td>
+              <td class="is-images">{{ (r.images || []).length || '—' }}</td>
+            </tr>
+            <tr v-if="!tableRows.length"><td class="idt-empty" colspan="12">暂无匹配电芯来料记录</td></tr>
+          </tbody>
+        </table>
+
+        <table v-else-if="tab === 'other'" class="idt-table">
+          <thead>
+            <tr>
+              <th style="width:4%">#</th>
+              <th style="width:7%">周期</th>
+              <th style="width:7%">车间</th>
+              <th style="width:6%">线体</th>
+              <th style="width:10%">项目 / 工序</th>
+              <th style="width:11%">物料名称</th>
+              <th style="width:9%">物料编号</th>
+              <th style="width:9%">供应商</th>
+              <th style="width:6%">不良数</th>
+              <th style="width:8%">发生日期</th>
+              <th style="width:8%">状态</th>
+              <th style="width:15%">问题描述</th>
+              <th style="width:6%">图片</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="(r, i) in tableRows" :key="r.id" :class="{ 'is-active': i === activeIndex }" @click="selectRow(i)">
+              <td class="is-idx">{{ i + 1 }}</td>
+              <td>{{ r.weekLabel || r.monthLabel || '—' }}</td>
+              <td>{{ r.workshop }}</td>
+              <td>{{ r.line }}</td>
+              <td>{{ [r.project, r.process].filter(Boolean).join(' · ') || '—' }}</td>
+              <td class="is-left" :title="r.material">{{ r.material || '—' }}</td>
+              <td :title="r.materialNo">{{ r.materialNo || '—' }}</td>
               <td :title="r.supplier">{{ r.supplier || '—' }}</td>
               <td class="is-qty">{{ r.qty }}</td>
               <td>{{ r.dateLabel }}</td>
               <td><span class="idt-status" :class="statusClass(r.status)">{{ r.status || '—' }}</span></td>
               <td class="is-left" :title="r.description">{{ r.description || '—' }}</td>
+              <td class="is-images">{{ (r.images || []).length || '—' }}</td>
             </tr>
-            <tr v-if="!tableRows.length"><td class="idt-empty" colspan="11">暂无匹配记录</td></tr>
+            <tr v-if="!tableRows.length"><td class="idt-empty" colspan="13">暂无匹配其他来料记录</td></tr>
           </tbody>
         </table>
 
@@ -123,9 +166,9 @@
             <span class="idt-detail-no">#{{ activeIndex + 1 }}</span>
             <div class="idt-detail-title-main">
               <h3 :title="current.description || current.claimNo">
-                {{ tab === 'problem' ? (current.defectType || current.material || current.category) : current.claimNo }}
+                {{ tab !== 'claim' ? (current.defectType || current.material || current.category) : current.claimNo }}
               </h3>
-              <p v-if="tab === 'problem'">
+              <p v-if="tab !== 'claim'">
                 {{ current.workshop }} · {{ current.line }} · {{ current.dateLabel }} · {{ current.weekLabel }}
                 <span v-if="current.monthLabel"> · {{ current.monthLabel }}</span>
               </p>
@@ -135,7 +178,7 @@
             </div>
           </div>
           <div class="idt-detail-meta">
-            <template v-if="tab === 'problem'">
+            <template v-if="tab !== 'claim'">
               <span class="idt-chip">{{ current.category }}</span>
               <span class="idt-chip idt-chip--danger">不良 {{ current.qty }} 件</span>
               <span class="idt-chip">进度 {{ current.progress }}%</span>
@@ -161,7 +204,7 @@
             </div>
           </section>
 
-          <template v-if="tab === 'problem'">
+          <template v-if="tab !== 'claim'">
             <!-- 问题描述 + 原因 -->
             <section class="idt-col idt-desc">
               <div class="idt-block-head"><span class="idt-block-bar"></span>问题描述与原因</div>
@@ -190,6 +233,22 @@
                 <b>备注</b>
                 <p>{{ current.remark }}</p>
               </div>
+            </section>
+
+            <!-- 现场 / 整改图片 -->
+            <section class="idt-col idt-gallery">
+              <div class="idt-block-head">
+                <span class="idt-block-bar"></span>现场与整改图片
+                <span class="idt-gallery-count">{{ galleryImages.length }} 张</span>
+              </div>
+              <div v-if="galleryImages.length" class="idt-gallery-list">
+                <button v-for="(img, i) in galleryImages" :key="img.full + i" class="idt-gallery-item"
+                        :title="img.alt || '点击查看大图'" @click="openImage(img)">
+                  <img :src="img.thumb" :alt="img.alt || '现场图片'" />
+                  <span>{{ i + 1 }}</span>
+                </button>
+              </div>
+              <div v-else class="idt-gallery-empty">该记录暂无现场图片</div>
             </section>
           </template>
 
@@ -234,6 +293,13 @@
         </span>
         <span class="idt-page">{{ tableRows.length ? activeIndex + 1 : 0 }} / {{ tableRows.length }}</span>
       </div>
+
+      <!-- 图片大图预览 -->
+      <div v-if="previewImage" class="idt-lightbox" @click="previewImage = null">
+        <img :src="previewImage.full" :alt="previewImage.alt || '现场图片'" @click.stop />
+        <button class="idt-lightbox-close" @click="previewImage = null">×</button>
+        <span class="idt-lightbox-tip">点击空白处或按 Esc 关闭</span>
+      </div>
     </div>
   </Dialog>
 </template>
@@ -260,12 +326,13 @@ const visible = computed({
   set: v => emit('update:modelValue', v),
 })
 
-const tab = ref('problem')
+const tab = ref('cell')
 const activeIndex = ref(0)
 const selectedPeriod = ref('all')
 const activeCategory = ref('all')
 const activeWorkshop = ref('all')
 const keyword = ref('')
+const previewImage = ref(null)
 
 function defaultPeriodKey() {
   const keys = props.periods.map(p => p.key)
@@ -280,10 +347,18 @@ watch(() => props.modelValue, v => {
     activeCategory.value = 'all'
     activeWorkshop.value = 'all'
     keyword.value = ''
-    tab.value = props.focusTab === 'claim' ? 'claim' : 'problem'
+    previewImage.value = null
+    const focusRecord = props.focusId
+      ? (props.model?.problems || []).find(r => r.id === props.focusId)
+      : null
+    tab.value = props.focusTab === 'claim'
+      ? 'claim'
+      : (focusRecord?.source === 'other' ? 'other' : 'cell')
+    activeCategory.value = 'all'
     if (props.focusId) {
       // 聚焦模式下放开周期限制，确保目标记录一定在列表内
       selectedPeriod.value = 'all'
+      activeWorkshop.value = 'all'
       nextTick(() => {
         const idx = tableRows.value.findIndex(r => r.id === props.focusId)
         if (idx >= 0) activeIndex.value = idx
@@ -297,11 +372,24 @@ const periodLabel = computed(() => {
   return props.periods.find(p => p.key === selectedPeriod.value)?.label || selectedPeriod.value
 })
 
-const categories = computed(() => [...new Set((props.model?.problems || []).map(r => r.category).filter(Boolean))])
+const problemRecords = computed(() => props.model?.problems || [])
+const claimRecords = computed(() => props.model?.claims || [])
+const cellCount = computed(() => problemRecords.value.filter(r => r.source === 'cell').length)
+const otherCount = computed(() => problemRecords.value.filter(r => r.source === 'other').length)
+const claimCount = computed(() => claimRecords.value.length)
+const tabLabel = computed(() => ({
+  cell: '电芯来料', other: '其他来料', claim: '索赔台账'
+}[tab.value] || ''))
+
+const categories = computed(() => [...new Set(problemRecords.value
+  .filter(r => r.source === tab.value)
+  .map(r => r.category)
+  .filter(Boolean))])
 
 const workshopList = computed(() => {
-  const base = tab.value === 'problem' ? (props.model?.problems || []) : (props.model?.claims || [])
-  return [...new Set(base.map(r => r.workshop || r.supplier).filter(Boolean))]
+  const base = tab.value === 'claim' ? claimRecords.value : problemRecords.value.filter(r => r.source === tab.value)
+  const pick = tab.value === 'claim' ? r => r.supplier : r => r.workshop
+  return [...new Set(base.map(pick).filter(Boolean))]
     .sort((a, b) => a.localeCompare(b, 'zh-CN', { numeric: true }))
 })
 
@@ -309,13 +397,13 @@ const tableRows = computed(() => {
   const key = selectedPeriod.value
   const field = props.dimension === 'week' ? 'weekKey' : 'monthKey'
   const kw = keyword.value.trim().toLowerCase()
-  const source = tab.value === 'problem'
-    ? (props.model?.problems || [])
-    : (props.model?.claims || [])
+  const source = tab.value === 'claim'
+    ? claimRecords.value
+    : problemRecords.value.filter(r => r.source === tab.value)
   return source.filter(r => {
     if (key !== 'all' && r[field] !== key) return false
-    if (tab.value === 'problem' && activeCategory.value !== 'all' && r.category !== activeCategory.value) return false
-    const ws = tab.value === 'problem' ? r.workshop : r.supplier
+    if (tab.value !== 'claim' && activeCategory.value !== 'all' && r.category !== activeCategory.value) return false
+    const ws = tab.value === 'claim' ? r.supplier : r.workshop
     if (activeWorkshop.value !== 'all' && ws !== activeWorkshop.value) return false
     if (kw) {
       const hay = [r.material, r.cellModel, r.supplier, r.description, r.claimNo, r.defectType, r.process, r.project]
@@ -327,6 +415,7 @@ const tableRows = computed(() => {
 })
 
 const current = computed(() => tableRows.value[activeIndex.value] || null)
+const galleryImages = computed(() => (tab.value === 'claim' ? [] : (current.value?.images || [])))
 
 const infoCells = computed(() => {
   const r = current.value
@@ -343,22 +432,31 @@ const infoCells = computed(() => {
       { label: '备注', value: r.remark },
     ].filter(c => c.value)
   }
-  return [
+  const base = [
     { label: '问题类别', value: r.category },
     { label: '车间', value: r.workshop },
     { label: '线体', value: r.line },
-    { label: '项目/工序', value: [r.project, r.process].filter(Boolean).join(' · ') },
-    { label: '物料名称', value: r.material },
-    { label: '物料编号', value: r.materialNo },
-    { label: '电芯型号', value: r.cellModel },
-    { label: '基地', value: r.base },
-    { label: '供应商', value: r.supplier },
-    { label: '不良类型', value: r.defectType },
+    { label: '不良数', value: r.qty ? `${r.qty} 件` : '' },
     { label: '责任人', value: r.owner },
     { label: '计划节点', value: r.dueDate },
     { label: '发生日期', value: r.dateLabel },
     { label: '备注', value: r.remark },
-  ].filter(c => c.value)
+  ]
+  const detail = tab.value === 'cell'
+    ? [
+      { label: '电芯型号', value: r.cellModel },
+      { label: '基地', value: r.base },
+      { label: '供应商', value: r.supplier },
+      { label: '不良类型', value: r.defectType },
+      { label: '项目', value: r.project },
+    ]
+    : [
+      { label: '物料名称', value: r.material },
+      { label: '物料编号', value: r.materialNo },
+      { label: '供应商', value: r.supplier },
+      { label: '项目/工序', value: [r.project, r.process].filter(Boolean).join(' · ') },
+    ]
+  return [...base, ...detail].filter(c => c.value)
 })
 
 function statusClass(s) {
@@ -370,14 +468,20 @@ function statusClass(s) {
 function switchTab(t) {
   tab.value = t
   activeIndex.value = 0
+  activeCategory.value = 'all'
   activeWorkshop.value = 'all'
+  previewImage.value = null
 }
-function selectRow(i) { activeIndex.value = i }
+function selectRow(i) { activeIndex.value = i; previewImage.value = null }
+function openImage(img) { previewImage.value = img }
 function close() { visible.value = false }
 
 function onKeydown(e) {
   if (!props.modelValue) return
-  if (e.key === 'Escape') { close(); return }
+  if (e.key === 'Escape') {
+    if (previewImage.value) { previewImage.value = null; return }
+    close(); return
+  }
   if (e.key === 'ArrowDown') { e.preventDefault(); if (activeIndex.value < tableRows.value.length - 1) activeIndex.value++ }
   if (e.key === 'ArrowUp') { e.preventDefault(); if (activeIndex.value > 0) activeIndex.value-- }
 }
@@ -388,7 +492,13 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
 
 <style lang="scss" scoped>
 .idt-head-count { font-size: 12px; color: var(--color-text-muted); margin-left: 12px; }
-.idt { display: flex; flex-direction: column; gap: 12px; min-height: 60vh; }
+
+/* 固定弹窗高度，页面级不滚动；只让表格与详情内部滚动 */
+.ui-dialog-mask { overflow: hidden; }
+:deep(.ui-dialog) { height: 88vh; max-height: 88vh; }
+:deep(.ui-dialog__body) { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; padding: 14px 18px; }
+
+.idt { flex: 1; min-height: 0; height: 100%; display: flex; flex-direction: column; gap: 10px; overflow: hidden; }
 
 .idt-bar { flex: 0 0 auto; width: 100%; min-height: 34px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .idt-tabs { display: flex; gap: 4px; padding: 3px; border: 1px solid var(--color-border-light); border-radius: 10px; background: var(--color-bg-soft);
@@ -413,7 +523,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
   &:hover { border-color: var(--color-danger); color: var(--color-danger); }
 }
 
-.idt-table-wrap { flex: 0 0 auto; max-height: 40vh; overflow: auto; border: 1px solid var(--color-border-light); border-radius: 10px;
+.idt-table-wrap { flex: 0 1 auto; min-height: 120px; max-height: 34vh; overflow: auto; border: 1px solid var(--color-border-light); border-radius: 10px;
   scrollbar-width: thin; scrollbar-color: var(--color-border) transparent;
   &::-webkit-scrollbar { width: 6px; height: 6px; } &::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 3px; }
 }
@@ -433,6 +543,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
   .is-qty, .is-amount { font-weight: 700; color: var(--color-text-primary); font-variant-numeric: tabular-nums; }
   .is-amount { color: var(--color-danger); }
   .is-code { color: var(--color-primary); font-weight: 600; }
+  .is-images { color: var(--color-info); font-variant-numeric: tabular-nums; }
   .idt-empty { padding: 24px; color: var(--color-text-muted); }
 }
 .idt-cat { display: inline-block; padding: 2px 7px; border-radius: 10px; font-size: 10px; font-weight: 600;
@@ -462,7 +573,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
   color: var(--color-text-secondary); font-size: 11px;
   &--danger { color: var(--color-danger); background: var(--color-danger-bg); border-color: transparent; font-weight: 700; }
 }
-.idt-detail-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; padding: 16px; overflow-y: auto; }
+.idt-detail-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 1.05fr 1fr 1fr; grid-auto-rows: min-content; gap: 14px; padding: 14px; overflow-y: auto; }
 .idt-col { min-width: 0; }
 .idt-block-head { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; font-size: 12px; font-weight: 700; color: var(--color-text-primary); }
 .idt-block-bar { width: 3px; height: 13px; border-radius: 2px; background: var(--color-primary); }
@@ -486,4 +597,28 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
 .idt-key { padding: 1px 6px; border: 1px solid var(--color-border); border-radius: 4px; background: var(--color-bg-soft);
   font-family: inherit; font-size: 10px; color: var(--color-text-secondary); }
 .idt-page { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--color-text-secondary); }
+
+/* 图片区：横跨详情三列，避免把详情挤成多屏 */
+.idt-gallery { grid-column: 1 / -1; }
+.idt-gallery-count { margin-left: auto; font-size: 10px; font-weight: 500; color: var(--color-text-muted); }
+.idt-gallery-list { display: flex; gap: 10px; flex-wrap: wrap; }
+.idt-gallery-item { position: relative; width: 96px; height: 72px; padding: 0; cursor: pointer; overflow: hidden;
+  border: 1px solid var(--color-border-light); border-radius: 8px; background: var(--color-bg-card);
+  transition: border-color .2s, transform .2s;
+  &:hover { border-color: var(--color-primary); transform: translateY(-2px); }
+  img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  span { position: absolute; right: 4px; bottom: 4px; min-width: 16px; height: 16px; padding: 0 4px;
+    display: inline-flex; align-items: center; justify-content: center; border-radius: 8px;
+    background: rgba(0, 0, 0, .6); color: #fff; font-size: 10px; }
+}
+.idt-gallery-empty { padding: 12px; border: 1px dashed var(--color-border-light); border-radius: 8px;
+  color: var(--color-text-muted); font-size: 11px; text-align: center; }
+
+.idt-lightbox { position: fixed; inset: 0; z-index: 3000; display: flex; align-items: center; justify-content: center;
+  background: rgba(0, 0, 0, .82); cursor: zoom-out;
+  img { max-width: 88vw; max-height: 82vh; object-fit: contain; border-radius: 8px; cursor: default; }
+}
+.idt-lightbox-close { position: absolute; top: 24px; right: 32px; width: 36px; height: 36px; border: none; border-radius: 50%;
+  background: rgba(255, 255, 255, .14); color: #fff; font-size: 24px; line-height: 1; cursor: pointer; }
+.idt-lightbox-tip { position: absolute; bottom: 24px; color: rgba(255, 255, 255, .7); font-size: 11px; }
 </style>
