@@ -23,7 +23,7 @@
             <div class="ui-dialog__actions">
               <slot name="header-extra" />
               <span
-                v-if="fullscreen !== undefined"
+                v-if="showFullscreen"
                 class="ui-dialog__action-btn"
                 :title="fullscreen ? '还原' : '最大化'"
                 @click.stop="toggleFullscreen"
@@ -71,6 +71,7 @@ const props = defineProps({
     validator: (v) => ['small', 'default', 'large'].includes(v)
   },
   fullscreen: { type: Boolean, default: false },
+  showFullscreen: { type: Boolean, default: true }, // 是否显示右上角全屏化按钮
   showClose: { type: Boolean, default: true },
   closeOnClickModal: { type: Boolean, default: true },
   closeOnPressEscape: { type: Boolean, default: true },

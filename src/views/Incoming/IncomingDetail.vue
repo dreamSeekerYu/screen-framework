@@ -1,5 +1,5 @@
 <template>
-  <Dialog v-model="visible" width="96%" top="2vh" title="集成来料问题明细台账" :show-close="false">
+  <Dialog v-model="visible" width="96%" top="2vh" title="集成来料问题明细台账" :show-close="true" :show-fullscreen="false">
     <template #header-extra>
       <span class="idt-head-count">TOP 重点问题口径 · {{ tabLabel }} · {{ periodLabel }} · {{ tableRows.length }} 条记录</span>
     </template>
@@ -26,13 +26,13 @@
               <option v-for="p in periods" :key="p.key" :value="p.key">{{ p.label }}</option>
             </select>
           </label>
-          <label v-if="tab !== 'claim'" class="idt-filter">
+          <!-- <label v-if="tab !== 'claim'" class="idt-filter">
             <span>类别</span>
             <select v-model="activeCategory">
               <option value="all">全部类别</option>
               <option v-for="c in categories" :key="c" :value="c">{{ c }}</option>
             </select>
-          </label>
+          </label> -->
           <label class="idt-filter">
             <span>{{ tab === 'claim' ? '供应商' : '车间' }}</span>
             <select v-model="activeWorkshop">
@@ -44,7 +44,7 @@
             <span>搜索</span>
             <input v-model="keyword" type="text" :placeholder="tab === 'cell' ? '型号 / 基地 / 问题描述' : '物料 / 供应商 / 问题描述'" />
           </label>
-          <button class="idt-close" @click="close">返回大屏</button>
+          <!-- <button class="idt-close" @click="close">返回大屏</button> -->
         </div>
       </div>
 
