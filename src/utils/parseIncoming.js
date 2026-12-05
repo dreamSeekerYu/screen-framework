@@ -859,30 +859,43 @@ export function cellModelOptions(model) {
   return [...map.values()].sort((a, b) => a.label.localeCompare(b.label, 'zh-CN', { numeric: true }))
 }
 
-/** 各基地/车间最新 PPM 达标看板；可按型号或型号+基地过滤 */
+/** 各基地/车间 PPM 达标看板；按选定周期聚合，而不是取某一行
+ *  - 周度：汇总该周内所有型号/基地行
+ *  - 月度：汇总该月内所有周次、型号、基地行
+ *  - 全部：汇总整个周期
+ */
 export function cellBaseBoard(model, dimension = 'week', periodKey = 'all', option = null) {
   if (!model?.cellSummary?.length) return []
   const field = dimension === 'month' ? 'monthKey' : 'weekKey'
   const labelField = dimension === 'month' ? 'monthLabel' : 'weekLabel'
-  const noField = dimension === 'month' ? 'monthNo' : 'weekNo'
-  const latest = new Map()
+  const periodText = periodKey === 'all'
+    ? (dimension === 'month' ? '全部月份' : '全部周次')
+    : ''
+  const buckets = new Map()
   for (const r of model.cellSummary) {
     if (periodKey !== 'all' && r[field] !== periodKey) continue
     if (option?.cellModel && r.cellModel !== option.cellModel) continue
     if (option?.base && r.base !== option.base) continue
     if (option?.workshop && r.workshop !== option.workshop) continue
     const key = [r.base, r.workshop].filter(Boolean).join(' · ') || '未填写'
-    const cur = latest.get(key)
-    if (!cur || r[noField] > cur.no) {
-      latest.set(key, {
-        key, name: key,
-        periodLabel: r[labelField], no: r[noField],
-        ppm: r.ppm, input: r.input, qty: r.qty, pass: r.pass,
-        cellModel: r.cellModel, base: r.base, workshop: r.workshop,
-      })
+    const cur = buckets.get(key) || {
+      key, name: key, periodLabel: periodText || r[labelField],
+      qty: 0, input: 0, judged: 0, passCount: 0,
+      base: r.base, workshop: r.workshop, cellModel: r.cellModel,
     }
+    cur.qty += r.qty || 0
+    cur.input += r.input || 0
+    cur.judged += 1
+    if (/合格/.test(r.pass || '') && !/不合格/.test(r.pass || '')) cur.passCount += 1
+    buckets.set(key, cur)
   }
-  return [...latest.values()].sort((a, b) => b.ppm - a.ppm)
+  return [...buckets.values()]
+    .map(b => ({
+      ...b,
+      ppm: b.input ? +(b.qty / b.input * 1e6).toFixed(1) : 0,
+      passRate: b.judged ? Math.round(b.passCount / b.judged * 100) : 0,
+    }))
+    .sort((a, b) => b.ppm - a.ppm)
 }
 
 /** 供应商闭环率分布（按 TOP 问题台账记录聚合） */

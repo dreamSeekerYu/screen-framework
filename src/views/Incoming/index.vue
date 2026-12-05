@@ -214,8 +214,8 @@
               <BaseChart :option="cellTypeOpt" class="inc-chart" />
             </ScreenCard>
             <ScreenCard class="inc inc-cell-board" :show-corners="false">
-              <template #title><div class="inc-title">各基地最新 PPM 达标看板</div></template>
-              <template #subTitle><div class="inc-sub">按型号 / 基地动态汇总</div></template>
+              <template #title><div class="inc-title">各基地 PPM 达标看板</div></template>
+              <template #subTitle><div class="inc-sub">{{ periodLabel }} · 按型号 / 基地动态汇总</div></template>
               <div class="inc-board">
                 <div v-for="b in cellBoard" :key="b.key" class="inc-board-item" :class="ppmLevel(b.ppm)">
                   <span class="inc-board-tag">{{ b.ppm > 5 ? '超标' : '达标' }}</span>
@@ -234,10 +234,10 @@
               </template>
               <div class="inc-table-wrap">
                 <table class="inc-table">
-                  <thead><tr><th>周次</th><th>线体 / 基地</th><th>电芯型号</th><th>不良类型</th><th>不良数</th><th>问题描述</th><th>责任人</th><th>节点</th><th>状态</th></tr></thead>
+                  <thead><tr><th>周期</th><th>线体 / 基地</th><th>电芯型号</th><th>不良类型</th><th>不良数</th><th>问题描述</th><th>责任人</th><th>节点</th><th>状态</th></tr></thead>
                   <tbody>
                     <tr v-for="r in cellRecords" :key="r.id" @click="openDetail('problem', r.id)">
-                      <td>{{ r.weekLabel }}</td><td>{{ r.line }}</td><td>{{ r.cellModel || '—' }}</td>
+                      <td>{{ dimension === 'week' ? r.weekLabel : r.monthLabel }}</td><td>{{ r.line }}</td><td>{{ r.cellModel || '—' }}</td>
                       <td>{{ r.defectType || '—' }}</td><td class="num">{{ r.qty }}</td>
                       <td class="desc" :title="r.description">{{ r.description || '—' }}</td>
                       <td>{{ r.owner || '—' }}</td><td>{{ r.dueDate || '—' }}</td>
@@ -329,7 +329,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, nextTick } from 'vue'
+import { ref, computed, watch, onMounted, nextTick } from 'vue'
 import ScreenHeader from '@/components/layout/ScreenHeader.vue'
 import ScreenCard from '@/components/common/ScreenCard.vue'
 import StatCard from '@/components/common/StatCard.vue'
@@ -425,6 +425,11 @@ const stats = computed(() => statsForPeriod(model.value, dimension.value, select
 const claimStats = computed(() => stats.value.claims || { count: 0, amount: 0, pendingCount: 0, closeRate: 0, statusDist: [] })
 const volume = computed(() => stats.value.volume || {
   totalQty: 0, totalInput: 0, ppm: 0, cellQty: 0, otherQty: 0, workshopDist: [], workshopCount: 0,
+})
+// 周/月切换或改周期后，车间子 Tab 可能变化；及时把选中项落到新周期有数据的车间
+watch([dimension, selectedPeriod], () => {
+  const names = (volume.value.workshopDist || []).filter(w => w.qty > 0).map(w => w.name)
+  if (names.length && !names.includes(activeWorkshop.value)) activeWorkshop.value = names[0]
 })
 const defectTypeDist = computed(() => stats.value.defectTypeDist || [])
 const periodRecords = computed(() => {
@@ -566,32 +571,55 @@ const cellBoard = computed(() => cellBaseBoard(model.value, dimension.value, sel
 const cellRows = computed(() => cellSummaryAll.value.filter(r =>
   !cellOption.value || r.cellModel === cellOption.value.cellModel))
 // 当前周期的电芯汇总行（KPI 用）；推移图用全周期 cellRows
-const cellPeriodRows = computed(() => cellRows.value.filter(r => {
-  const f = dimension.value === 'week' ? 'weekKey' : 'monthKey'
-  return selectedPeriod.value === 'all' || r[f] === selectedPeriod.value
-}))
-const cellLatest = computed(() => [...cellPeriodRows.value].sort((a, b) => b.weekNo - a.weekNo)[0] || null)
-const cellPrev = computed(() => [...cellPeriodRows.value].sort((a, b) => b.weekNo - a.weekNo)[1] || null)
+// 关键：必须按当前维度的字段筛选并「聚合」，不能再按 weekNo 取某一行，
+// 否则月度会落到当月最后一个周次，看起来和周度完全一样。
+const cellPeriodField = computed(() => dimension.value === 'week' ? 'weekKey' : 'monthKey')
+function aggregateCellPeriod(rows, label) {
+  const qty = rows.reduce((s, r) => s + (Number(r.qty) || 0), 0)
+  const input = rows.reduce((s, r) => s + (Number(r.input) || 0), 0)
+  const judged = rows.length
+  const pass = rows.filter(r => /合格/.test(r.pass || '') && !/不合格/.test(r.pass || '')).length
+  return {
+    qty, input, judged, pass, label,
+    ppm: input ? +(qty / input * 1e6).toFixed(1) : 0,
+    passRate: judged ? Math.round(pass / judged * 100) : 0,
+  }
+}
+const cellPeriodRows = computed(() => cellRows.value.filter(r =>
+  selectedPeriod.value === 'all' || r[cellPeriodField.value] === selectedPeriod.value))
+const cellCurrent = computed(() => aggregateCellPeriod(cellPeriodRows.value, periodLabel.value))
+// periods 已按倒序排列，当前项的后一项就是上一个周期
+const cellPrevPeriod = computed(() => {
+  if (selectedPeriod.value === 'all') return null
+  const idx = periods.value.findIndex(p => p.key === selectedPeriod.value)
+  return idx >= 0 ? (periods.value[idx + 1] || null) : null
+})
+const cellPrev = computed(() => {
+  const p = cellPrevPeriod.value
+  if (!p) return null
+  const rows = cellRows.value.filter(r => r[cellPeriodField.value] === p.key)
+  return aggregateCellPeriod(rows, p.label)
+})
 const cellRecords = computed(() => periodRecords.value.filter(r => r.source === 'cell' &&
   (!cellOption.value || r.cellModel === cellOption.value.cellModel)))
 const cellKpis = computed(() => {
-  const latest = cellLatest.value
+  const current = cellCurrent.value
   const prev = cellPrev.value
   // 上期 PPM 极小（如占位周）时环比率会失真，超过 500% 用「>500%」表达避免误导
-  const ratio = latest?.ppm && prev?.ppm ? ((latest.ppm - prev.ppm) / prev.ppm) * 100 : null
+  const ratio = prev?.ppm ? ((current.ppm - prev.ppm) / prev.ppm) * 100 : null
   const delta = ratio == null ? '—' : (Math.abs(ratio) > 500 ? (ratio > 0 ? '>500%' : '<-500%') : ratio.toFixed(1) + '%')
-  const ok = latest ? /合格/.test(latest.pass) && !/不合格/.test(latest.pass) : false
+  const ok = current.judged > 0 && current.ppm <= 5
   return [
     { theme: 'kpi-side', status: 'cyan', title: '登记问题数', value: cellRecords.value.length, unit: '项',
       subTitle: activeCell.value === 'all' ? '全部电芯' : `${activeCell.value} 电芯 · TOP 台账`, iconType: 'text_card' },
-    { theme: 'kpi-side', status: 'info', title: '本期投入电芯', value: latest?.input || '—', unit: '',
-      subTitle: latest?.weekLabel || latest?.monthLabel || '—', iconType: 'text_card' },
-    { theme: 'kpi-side', status: latest?.ppm > 5 ? 'danger' : 'success', title: '最新 PPM', value: latest ? fmtPpm(latest.ppm) : '—', unit: '',
-      subTitle: latest?.ppm > 5 ? '超标（目标 ≤ 5）' : '达标', iconType: 'x_y_up' },
-    { theme: 'kpi-side', status: latest?.ppm <= prev?.ppm ? 'success' : 'danger', title: '环比上期', value: delta, unit: '',
-      subTitle: prev ? `${prev.weekLabel || prev.monthLabel} PPM ${fmtPpm(prev.ppm)}` : '—', iconType: 'x_y_up' },
-    { theme: 'kpi-side', status: ok ? 'success' : 'warning', title: '达标情况', value: ok ? '达标' : '不达标', unit: '',
-      subTitle: '目标 PPM ≤ 5', iconType: 'right' },
+    { theme: 'kpi-side', status: 'info', title: '本期投入电芯', value: current.input ? fmt(current.input) : '—', unit: '',
+      subTitle: current.label, iconType: 'text_card' },
+    { theme: 'kpi-side', status: current.ppm > 5 ? 'danger' : 'success', title: '本期 PPM', value: fmtPpm(current.ppm), unit: '',
+      subTitle: current.ppm > 5 ? '超标（目标 ≤ 5）' : '达标（目标 ≤ 5）', iconType: 'x_y_up' },
+    { theme: 'kpi-side', status: ratio == null ? 'info' : (ratio <= 0 ? 'success' : 'danger'), title: '环比上期', value: delta, unit: '',
+      subTitle: prev ? `${prev.label} PPM ${fmtPpm(prev.ppm)}` : '—', iconType: 'x_y_up' },
+    { theme: 'kpi-side', status: ok ? 'success' : 'warning', title: '达标情况', value: current.judged ? (ok ? '达标' : '不达标') : '—', unit: '',
+      subTitle: `目标 PPM ≤ 5 · 达标行 ${current.pass}/${current.judged}`, iconType: 'right' },
   ]
 })
 
