@@ -235,18 +235,26 @@
               </div>
             </section>
 
-            <!-- 现场 / 整改图片 -->
+            <!-- 现场 / 整改图片（统一 ImagePreviewGroup + Image） -->
             <section class="idt-col idt-gallery">
               <div class="idt-block-head">
                 <span class="idt-block-bar"></span>现场与整改图片
                 <span class="idt-gallery-count">{{ galleryImages.length }} 张</span>
               </div>
-              <div v-if="galleryImages.length" class="idt-gallery-list">
-                <button v-for="(img, i) in galleryImages" :key="img.full + i" class="idt-gallery-item"
-                        :title="img.alt || '点击查看大图'" @click="openImage(img)">
-                  <img :src="img.thumb" :alt="img.alt || '现场图片'" />
-                  <span>{{ i + 1 }}</span>
-                </button>
+              <div v-if="galleryImages.length" class="idt-gallery-groups">
+                <div v-for="grp in galleryGroups" :key="grp.kind" class="idt-gallery-group">
+                  <div class="idt-gallery-group-title">
+                    <span class="idt-gallery-kind" :class="grp.kind === '整改' ? 'is-fix' : 'is-scene'">{{ grp.kind }}</span>
+                    <span>图片 {{ grp.items.length }} 张</span>
+                  </div>
+                  <ImagePreviewGroup>
+                    <Image v-for="(img, i) in grp.items" :key="img.full + i" :src="img.full"
+                           :alt="img.alt || grp.kind" :preview="galleryUrls"
+                           :lazy="false" width="100%" height="76px" fit="cover" shape="rounded">
+                      <template #error><span class="idt-gallery-err">图片加载失败</span></template>
+                    </Image>
+                  </ImagePreviewGroup>
+                </div>
               </div>
               <div v-else class="idt-gallery-empty">该记录暂无现场图片</div>
             </section>
@@ -294,12 +302,6 @@
         <span class="idt-page">{{ tableRows.length ? activeIndex + 1 : 0 }} / {{ tableRows.length }}</span>
       </div>
 
-      <!-- 图片大图预览 -->
-      <div v-if="previewImage" class="idt-lightbox" @click="previewImage = null">
-        <img :src="previewImage.full" :alt="previewImage.alt || '现场图片'" @click.stop />
-        <button class="idt-lightbox-close" @click="previewImage = null">×</button>
-        <span class="idt-lightbox-tip">点击空白处或按 Esc 关闭</span>
-      </div>
     </div>
   </Dialog>
 </template>
@@ -307,6 +309,8 @@
 <script setup>
 import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import Dialog from '@/components/common/Dialog.vue'
+import Image from '@/components/common/Image.vue'
+import ImagePreviewGroup from '@/components/common/ImagePreviewGroup.vue'
 
 const props = defineProps({
   modelValue: { type: Boolean, default: false },
@@ -332,7 +336,6 @@ const selectedPeriod = ref('all')
 const activeCategory = ref('all')
 const activeWorkshop = ref('all')
 const keyword = ref('')
-const previewImage = ref(null)
 
 function defaultPeriodKey() {
   const keys = props.periods.map(p => p.key)
@@ -347,7 +350,6 @@ watch(() => props.modelValue, v => {
     activeCategory.value = 'all'
     activeWorkshop.value = 'all'
     keyword.value = ''
-    previewImage.value = null
     const focusRecord = props.focusId
       ? (props.model?.problems || []).find(r => r.id === props.focusId)
       : null
@@ -416,6 +418,18 @@ const tableRows = computed(() => {
 
 const current = computed(() => tableRows.value[activeIndex.value] || null)
 const galleryImages = computed(() => (tab.value === 'claim' ? [] : (current.value?.images || [])))
+const galleryUrls = computed(() => galleryImages.value.map(i => i.full))
+const galleryGroups = computed(() => {
+  const groups = []
+  for (const img of galleryImages.value) {
+    const kind = img.kind === '整改' ? '整改' : '现场'
+    let grp = groups.find(g => g.kind === kind)
+    if (!grp) { grp = { kind, items: [] }; groups.push(grp) }
+    grp.items.push(img)
+  }
+  // 现场在前、整改在后
+  return groups.sort((a, b) => (a.kind === '现场' ? 0 : 1) - (b.kind === '现场' ? 0 : 1))
+})
 
 const infoCells = computed(() => {
   const r = current.value
@@ -470,18 +484,13 @@ function switchTab(t) {
   activeIndex.value = 0
   activeCategory.value = 'all'
   activeWorkshop.value = 'all'
-  previewImage.value = null
 }
-function selectRow(i) { activeIndex.value = i; previewImage.value = null }
-function openImage(img) { previewImage.value = img }
+function selectRow(i) { activeIndex.value = i }
 function close() { visible.value = false }
 
 function onKeydown(e) {
   if (!props.modelValue) return
-  if (e.key === 'Escape') {
-    if (previewImage.value) { previewImage.value = null; return }
-    close(); return
-  }
+  if (e.key === 'Escape') { close(); return }
   if (e.key === 'ArrowDown') { e.preventDefault(); if (activeIndex.value < tableRows.value.length - 1) activeIndex.value++ }
   if (e.key === 'ArrowUp') { e.preventDefault(); if (activeIndex.value > 0) activeIndex.value-- }
 }
@@ -601,24 +610,16 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
 /* 图片区：横跨详情三列，避免把详情挤成多屏 */
 .idt-gallery { grid-column: 1 / -1; }
 .idt-gallery-count { margin-left: auto; font-size: 10px; font-weight: 500; color: var(--color-text-muted); }
-.idt-gallery-list { display: flex; gap: 10px; flex-wrap: wrap; }
-.idt-gallery-item { position: relative; width: 96px; height: 72px; padding: 0; cursor: pointer; overflow: hidden;
-  border: 1px solid var(--color-border-light); border-radius: 8px; background: var(--color-bg-card);
-  transition: border-color .2s, transform .2s;
-  &:hover { border-color: var(--color-primary); transform: translateY(-2px); }
-  img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  span { position: absolute; right: 4px; bottom: 4px; min-width: 16px; height: 16px; padding: 0 4px;
-    display: inline-flex; align-items: center; justify-content: center; border-radius: 8px;
-    background: rgba(0, 0, 0, .6); color: #fff; font-size: 10px; }
+.idt-gallery-groups { display: flex; flex-direction: column; gap: 10px; }
+.idt-gallery-group-title { display: flex; align-items: center; gap: 8px; margin-bottom: 6px;
+  font-size: 11px; color: var(--color-text-secondary); }
+.idt-gallery-kind { padding: 1px 7px; border-radius: 8px; font-size: 10px; font-weight: 600;
+  &.is-scene { background: color-mix(in srgb, var(--color-primary) 16%, transparent); color: var(--color-primary); }
+  &.is-fix { background: color-mix(in srgb, #2fbf71 18%, transparent); color: #2fbf71; }
 }
+.idt-gallery-group :deep(.sc-image-preview-group) { display: flex; flex-wrap: wrap; gap: 10px; }
+.idt-gallery-group :deep(.sc-image) { width: 116px !important; border: 1px solid var(--color-border-light); }
+.idt-gallery-err { font-size: 10px; color: var(--color-text-muted); }
 .idt-gallery-empty { padding: 12px; border: 1px dashed var(--color-border-light); border-radius: 8px;
   color: var(--color-text-muted); font-size: 11px; text-align: center; }
-
-.idt-lightbox { position: fixed; inset: 0; z-index: 3000; display: flex; align-items: center; justify-content: center;
-  background: rgba(0, 0, 0, .82); cursor: zoom-out;
-  img { max-width: 88vw; max-height: 82vh; object-fit: contain; border-radius: 8px; cursor: default; }
-}
-.idt-lightbox-close { position: absolute; top: 24px; right: 32px; width: 36px; height: 36px; border: none; border-radius: 50%;
-  background: rgba(255, 255, 255, .14); color: #fff; font-size: 24px; line-height: 1; cursor: pointer; }
-.idt-lightbox-tip { position: absolute; bottom: 24px; color: rgba(255, 255, 255, .7); font-size: 11px; }
 </style>

@@ -206,29 +206,34 @@ function detectSheetType(sheet) {
 }
 
 /* ============================================================
- * 图片解析（兼容 cell.images / dispimg；当前数据 totalImages=0 时返回空）
+ * 图片解析：按图片列（现场图片1-3 / 整改图片1-3）逐列取引用，保留现场/整改分类
+ * 兼容三种来源：行内 `${表头}_images`、单元格 cell.images、sheet.images 兜底
  * ============================================================ */
-function resolveImages(row, colMap, sheet, header) {
+function resolveImages(row, colMap, sheet) {
   const out = []
   const seen = new Set()
-  const prefixes = ['现场图片', '问题图片', '整改图片']
-  if (!header) return out
-  const colLetters = []
-  for (const [letter, h] of Object.entries(sheet.headers || {})) {
-    if (h && prefixes.some(p => norm(h).startsWith(p))) colLetters.push(letter)
+  const prefixes = ['现场图片', '问题图片', '整改图片', '不良图片']
+  const imgPool = Array.isArray(sheet?.images) ? sheet.images : []
+  const findImg = (ref) => {
+    if (!ref) return null
+    if (sheet?.imgById?.get) return sheet.imgById.get(ref) || imgPool.find(i => i.id === ref) || null
+    return imgPool.find(i => i.id === ref) || null
   }
-  const refs = []
-  if (Array.isArray(row[`${header}_images`])) refs.push(...row[`${header}_images`])
-  for (const L of colLetters) {
-    const cell = sheet.cells?.[`${L}${row._row}`]
+  for (const [letter, h] of Object.entries(sheet?.headers || {})) {
+    const header = text(h)
+    if (!header || !prefixes.some(p => norm(header).startsWith(p))) continue
+    const kind = /整改|改善/.test(header) ? '整改' : '现场'
+    const refs = []
+    if (Array.isArray(row[`${header}_images`])) refs.push(...row[`${header}_images`])
+    const cell = sheet?.cells?.[`${letter}${row._row}`]
     if (Array.isArray(cell?.images)) refs.push(...cell.images)
-  }
-  for (const ref of refs) {
-    const img = sheet.imgById?.get(ref) || sheet.images?.find(i => i.id === ref)
-    const src = text(img?.src || img?.path || '').replace(/^\/+/, '')
-    if (!src || seen.has(src)) continue
-    seen.add(src)
-    out.push({ thumb: `${BASE}/${src}`, full: `${BASE}/${src}`, alt: text(img?.descr) || '现场图片' })
+    for (const ref of refs) {
+      const img = findImg(ref)
+      const src = text(img?.src || img?.path || '').replace(/^\/+/, '')
+      if (!src || seen.has(src)) continue
+      seen.add(src)
+      out.push({ thumb: `${BASE}/${src}`, full: `${BASE}/${src}`, alt: text(img?.descr) || header, kind })
+    }
   }
   return out
 }
@@ -283,7 +288,7 @@ function parseProblemRow(row, colMap, sheet, type) {
     status: text(row[colMap.status]),
     progress: toNum(row[colMap.progress]),
     remark: text(row[colMap.remark]),
-    images: resolveImages(row, colMap, sheet, colMap.description || '问题描述'),
+    images: resolveImages(row, colMap, sheet),
   }
 }
 
