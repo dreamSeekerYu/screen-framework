@@ -28,7 +28,7 @@ const ROOT = process.cwd();
 const PORT = parseInt(process.argv[2], 10) || 8080;
 const LOG_FILE = path.join(ROOT, 'run_log.txt'); // 请求日志与转换日志同一个文件，按时间排序
 // 工具导航首页：刻意不叫 index.html，避免 Vite 构建时 public/index.html 覆盖应用入口
-const TOOL_INDEX = 'tool-index.html';
+const TOOL_INDEX = 'index.html';
 
 // 写日志：屏幕 + run_log.txt
 function nowStr() {
@@ -93,7 +93,7 @@ function listPage(dirPath, urlPath, res) {
     '</body></html>');
 }
 
-// 自动生成工具导航首页 tool-index.html（仅当不存在时）
+// 自动生成工具导航首页 index.html（仅当不存在时）
 function ensureIndexHtml() {
   const idx = path.join(ROOT, TOOL_INDEX);
   if (fs.existsSync(idx)) return;
@@ -144,7 +144,7 @@ const server = http.createServer((req, res) => {
   }
   if (st.isDirectory()) {
     if (!urlPath.endsWith('/')) { res.writeHead(301, { Location: urlPath + '/' }); res.end(); finish(301); return; }
-    // 根路径：固定返回工具导航首页（tool-index.html）
+    // 根路径：固定返回工具导航首页（index.html）
     if (urlPath === '/' && fs.existsSync(path.join(fp, TOOL_INDEX))) {
       const tf = path.join(fp, TOOL_INDEX);
       if (fs.statSync(tf).isFile()) {
