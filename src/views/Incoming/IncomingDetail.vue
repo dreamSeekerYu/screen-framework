@@ -1,5 +1,5 @@
 <template>
-  <Dialog v-model="visible" width="96%" top="2vh" title="集成来料问题明细台账" :show-close="true" :show-fullscreen="false">
+  <Dialog v-model="visible" width="96%" top="2vh" title="来料问题明细台账" :show-close="true" :show-fullscreen="false">
     <template #header-extra>
       <span class="idt-head-count">TOP 重点问题口径 · {{ tabLabel }} · {{ periodLabel }} · {{ tableRows.length }} 条记录</span>
     </template>
@@ -26,13 +26,6 @@
               <option v-for="p in periods" :key="p.key" :value="p.key">{{ p.label }}</option>
             </select>
           </label>
-          <!-- <label v-if="tab !== 'claim'" class="idt-filter">
-            <span>类别</span>
-            <select v-model="activeCategory">
-              <option value="all">全部类别</option>
-              <option v-for="c in categories" :key="c" :value="c">{{ c }}</option>
-            </select>
-          </label> -->
           <label class="idt-filter">
             <span>{{ tab === 'claim' ? '供应商' : '车间' }}</span>
             <select v-model="activeWorkshop">
@@ -44,11 +37,12 @@
             <span>搜索</span>
             <input v-model="keyword" type="text" :placeholder="tab === 'cell' ? '型号 / 基地 / 问题描述' : '物料 / 供应商 / 问题描述'" />
           </label>
-          <!-- <button class="idt-close" @click="close">返回大屏</button> -->
         </div>
       </div>
 
-      <!-- 上部主表 -->
+      <!-- 主体：左侧表格 + 右侧详情 -->
+      <div class="idt-main">
+        <!-- 上部主表 -->
       <div class="idt-table-wrap">
         <table v-if="tab === 'cell'" class="idt-table">
           <thead>
@@ -290,18 +284,7 @@
         </div>
       </div>
 
-      <!-- 底部提示 -->
-      <div class="idt-foot">
-        <span class="idt-tips">
-          点击表格行切换详情
-          <i class="idt-tip-sep"></i>
-          <kbd class="idt-key">↑</kbd><kbd class="idt-key">↓</kbd> 翻行
-          <i class="idt-tip-sep"></i>
-          <kbd class="idt-key">Esc</kbd> 返回大屏
-        </span>
-        <span class="idt-page">{{ tableRows.length ? activeIndex + 1 : 0 }} / {{ tableRows.length }}</span>
       </div>
-
     </div>
   </Dialog>
 </template>
@@ -502,12 +485,12 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
 <style lang="scss" scoped>
 .idt-head-count { font-size: 12px; color: var(--color-text-muted); margin-left: 12px; }
 
-/* 固定弹窗高度，页面级不滚动；只让表格与详情内部滚动 */
-.ui-dialog-mask { overflow: hidden; }
-:deep(.ui-dialog) { height: 88vh; max-height: 88vh; }
-:deep(.ui-dialog__body) { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; padding: 14px 18px; }
+/* 固定弹窗高度，页面级不滚动；只让表格与详情内部滚动
+   注意：Dialog 使用 Teleport 到 body，scoped :deep() 匹配不到，需用全局样式 + idt-dialog 限定作用域 */
 
-.idt { flex: 1; min-height: 0; height: 100%; display: flex; flex-direction: column; gap: 10px; overflow: hidden; }
+/* 整体：控制栏固定，主体左右分栏铺满剩余高度，杜绝页面级滚动 */
+.idt { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; overflow: hidden; }
+.idt-main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 12px; }
 
 .idt-bar { flex: 0 0 auto; width: 100%; min-height: 34px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .idt-tabs { display: flex; gap: 4px; padding: 3px; border: 1px solid var(--color-border-light); border-radius: 10px; background: var(--color-bg-soft);
@@ -532,7 +515,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
   &:hover { border-color: var(--color-danger); color: var(--color-danger); }
 }
 
-.idt-table-wrap { flex: 0 1 auto; min-height: 120px; max-height: 34vh; overflow: auto; border: 1px solid var(--color-border-light); border-radius: 10px;
+.idt-table-wrap { min-height: 0; height: 100%; overflow: auto; border: 1px solid var(--color-border-light); border-radius: 10px;
   scrollbar-width: thin; scrollbar-color: var(--color-border) transparent;
   &::-webkit-scrollbar { width: 6px; height: 6px; } &::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 3px; }
 }
@@ -565,10 +548,10 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
   &.is-warn { color: var(--color-warning); background: color-mix(in srgb, var(--color-warning) 14%, transparent); }
 }
 
-.idt-detail { flex: 1; min-height: 0; border: 1px solid var(--color-border-light); border-radius: 10px;
+.idt-detail { min-height: 0; height: 100%; border: 1px solid var(--color-border-light); border-radius: 10px;
   background: var(--color-bg-soft); overflow: hidden; display: flex; flex-direction: column; }
-.idt-detail-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px;
-  border-bottom: 1px solid var(--color-border-light); flex-wrap: wrap; }
+.idt-detail-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px;
+  border-bottom: 1px solid var(--color-border-light); flex-wrap: wrap; flex: 0 0 auto; }
 .idt-detail-title { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .idt-detail-no { flex: 0 0 auto; min-width: 30px; height: 24px; padding: 0 8px; display: inline-flex; align-items: center; justify-content: center;
   border-radius: 12px; background: linear-gradient(90deg, var(--color-primary), var(--color-accent));
@@ -582,21 +565,24 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
   color: var(--color-text-secondary); font-size: 11px;
   &--danger { color: var(--color-danger); background: var(--color-danger-bg); border-color: transparent; font-weight: 700; }
 }
-.idt-detail-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 1.05fr 1fr 1fr; grid-auto-rows: min-content; gap: 14px; padding: 14px; overflow-y: auto; }
+.idt-detail-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 9px; padding: 10px 12px; overflow-y: auto;
+  scrollbar-width: thin; scrollbar-color: var(--color-border) transparent;
+  &::-webkit-scrollbar { width: 6px; } &::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 3px; }
+}
 .idt-col { min-width: 0; }
-.idt-block-head { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; font-size: 12px; font-weight: 700; color: var(--color-text-primary); }
+.idt-block-head { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; font-size: 12px; font-weight: 700; color: var(--color-text-primary); flex: 0 0 auto; }
 .idt-block-bar { width: 3px; height: 13px; border-radius: 2px; background: var(--color-primary); }
-.idt-info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.idt-info-cell { padding: 7px 9px; border: 1px solid var(--color-border-light); border-radius: 8px; background: var(--color-bg-card);
-  display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.idt-info-label { font-size: 10px; color: var(--color-text-muted); }
-.idt-info-value { font-size: 11.5px; font-weight: 600; color: var(--color-text-primary); word-break: break-all;
+.idt-info-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.idt-info-cell { padding: 5px 8px; border: 1px solid var(--color-border-light); border-radius: 7px; background: var(--color-bg-card);
+  display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.idt-info-label { font-size: 9.5px; color: var(--color-text-muted); white-space: nowrap; }
+.idt-info-value { font-size: 11px; font-weight: 600; color: var(--color-text-primary); word-break: break-all;
   &.is-warn { color: var(--color-warning); }
 }
-.idt-text-block { margin-bottom: 10px; padding: 9px 11px; border: 1px solid var(--color-border-light); border-left: 3px solid var(--color-primary);
-  border-radius: 8px; background: var(--color-bg-card);
-  b { display: block; font-size: 11px; color: var(--color-primary); margin-bottom: 4px; }
-  p { margin: 0; font-size: 11.5px; line-height: 1.6; color: var(--color-text-secondary); word-break: break-all; }
+.idt-text-block { margin-bottom: 7px; padding: 7px 9px; border: 1px solid var(--color-border-light); border-left: 3px solid var(--color-primary);
+  border-radius: 7px; background: var(--color-bg-card);
+  b { display: block; font-size: 10.5px; color: var(--color-primary); margin-bottom: 3px; }
+  p { margin: 0; font-size: 11px; line-height: 1.5; color: var(--color-text-secondary); word-break: break-all; }
 }
 
 .idt-foot { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 4px;
@@ -610,16 +596,27 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
 /* 图片区：横跨详情三列，避免把详情挤成多屏 */
 .idt-gallery { grid-column: 1 / -1; }
 .idt-gallery-count { margin-left: auto; font-size: 10px; font-weight: 500; color: var(--color-text-muted); }
-.idt-gallery-groups { display: flex; flex-direction: column; gap: 10px; }
-.idt-gallery-group-title { display: flex; align-items: center; gap: 8px; margin-bottom: 6px;
+.idt-gallery-groups { display: flex; gap: 12px; flex-wrap: wrap; }
+.idt-gallery-group { flex: 1 1 200px; min-width: 0; }
+.idt-gallery-group-title { display: flex; align-items: center; gap: 6px; margin-bottom: 6px;
   font-size: 11px; color: var(--color-text-secondary); }
 .idt-gallery-kind { padding: 1px 7px; border-radius: 8px; font-size: 10px; font-weight: 600;
   &.is-scene { background: color-mix(in srgb, var(--color-primary) 16%, transparent); color: var(--color-primary); }
   &.is-fix { background: color-mix(in srgb, #2fbf71 18%, transparent); color: #2fbf71; }
 }
-.idt-gallery-group :deep(.sc-image-preview-group) { display: flex; flex-wrap: wrap; gap: 10px; }
-.idt-gallery-group :deep(.sc-image) { width: 116px !important; border: 1px solid var(--color-border-light); }
+.idt-gallery-group :deep(.sc-image-preview-group) { display: flex; flex-wrap: wrap; gap: 6px; }
+.idt-gallery-group :deep(.sc-image) { width: 88px !important; height: 62px !important; border: 1px solid var(--color-border-light); }
 .idt-gallery-err { font-size: 10px; color: var(--color-text-muted); }
 .idt-gallery-empty { padding: 12px; border: 1px dashed var(--color-border-light); border-radius: 8px;
   color: var(--color-text-muted); font-size: 11px; text-align: center; }
+</style>
+
+<!-- Dialog 经 Teleport 渲染到 body，scoped 样式无法穿透；用 :has(.idt) 精准命中本弹窗 -->
+<style lang="scss">
+.ui-dialog-mask:has(.idt) { overflow: hidden; }
+.ui-dialog-mask:has(.idt) .ui-dialog { height: 94vh; max-height: 94vh; }
+.ui-dialog-mask:has(.idt) .ui-dialog__body {
+  flex: 1; min-height: 0; display: flex; flex-direction: column;
+  overflow: hidden; padding: 12px 16px;
+}
 </style>
