@@ -88,6 +88,13 @@ export const PAGE_REGISTRY = [
     carousel: null, layout: 'kpi-grid',
   },
   {
+    view: 'Incoming', path: '/incoming', key: 'Incoming',
+    title: '集成来料问题', subtitle: 'Incoming Quality',
+    icon: 'incoming', business: true, nav: true,
+    badge: '集成 · 来料', desc: '电芯/其他来料问题、索赔台账与良率监控，月度/周度动态统计与明细下钻',
+    carousel: null, layout: 'kpi-grid',
+  },
+  {
     // 未完成页：注册保留路由，但不进翻页白名单与首页环形（上线前置 nav: true）
     view: 'LPA', path: '/LPA', key: 'LPA', title: 'LPA', subtitle: 'LPA',
     icon: 'default', business: true, nav: false,
@@ -118,6 +125,7 @@ export const PAGE_ICONS = {
   train: '<path d="M4 5h16v14H4z"/><path d="M4 9h16"/><path d="M8 13h8M8 16h5"/><path d="M2 9h2M2 13h2M20 9h2M20 13h2"/>',
   defect: '<path d="M12 3l9 16H3z"/><path d="M12 9v5M12 17h.01"/>',
   team: '<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-5 6-5s6 1.7 6 5"/><path d="M15 15c3-.4 5 1.2 5 4"/>',
+  incoming: '<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/><path d="M7.5 9l9 4"/>',
   default: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18"/>',
 }
 
