@@ -38,41 +38,6 @@
     </template>
 
     <div class="idt">
-      <!-- 控制栏 -->
-      <!-- <div class="idt-bar">
-        <div class="idt-tabs">
-          <button :class="{ active: tab === 'cell' }" @click="switchTab('cell')">
-            电芯来料 <em>{{ cellCount }}</em>
-          </button>
-          <button :class="{ active: tab === 'other' }" @click="switchTab('other')">
-            其他来料 <em>{{ otherCount }}</em>
-          </button>
-          <button :class="{ active: tab === 'claim' }" @click="switchTab('claim')">
-            索赔台账 <em>{{ claimCount }}</em>
-          </button>
-        </div>
-        <div class="idt-filters">
-          <label class="idt-filter">
-            <span>{{ dimension === 'week' ? '周次' : '月份' }}</span>
-            <select v-model="selectedPeriod">
-              <option value="all">全部{{ dimension === 'week' ? '周次' : '月份' }}</option>
-              <option v-for="p in periods" :key="p.key" :value="p.key">{{ p.label }}</option>
-            </select>
-          </label>
-          <label class="idt-filter">
-            <span>{{ tab === 'claim' ? '供应商' : '车间' }}</span>
-            <select v-model="activeWorkshop">
-              <option value="all">全部</option>
-              <option v-for="w in workshopList" :key="w" :value="w">{{ w }}</option>
-            </select>
-          </label>
-          <label class="idt-filter idt-filter--search">
-            <span>搜索</span>
-            <input v-model="keyword" type="text" :placeholder="tab === 'cell' ? '型号 / 基地 / 问题描述' : '物料 / 供应商 / 问题描述'" />
-          </label>
-        </div>
-      </div> -->
-
       <!-- 主体：上部表格 + 下部详情 -->
       <div class="idt-main">
         <!-- 上部主表 -->
@@ -305,7 +270,7 @@
                 <div class="idt-info-cell"><span class="idt-info-label">数量</span><span class="idt-info-value">{{ current.qty || '—' }}</span></div>
                 <div class="idt-info-cell"><span class="idt-info-label">单价</span><span class="idt-info-value">{{ current.price ? '¥' + current.price : '—' }}</span></div>
                 <div class="idt-info-cell"><span class="idt-info-label">金额</span><span class="idt-info-value is-warn">{{ current.amount ? '¥' + current.amount.toLocaleString('zh-CN') : '待统计' }}</span></div>
-                <div class="idt-info-cell"><span class="idt-info-label">发起人</span><span class="idt-info-value">{{ current.owner || '—' }}</span></div>
+                <!-- <div class="idt-info-cell"><span class="idt-info-label">发起人</span><span class="idt-info-value">{{ current.owner || '—' }}</span></div> -->
                 <div class="idt-info-cell"><span class="idt-info-label">目标日期</span><span class="idt-info-value">{{ current.dueDate || '—' }}</span></div>
                 <div class="idt-info-cell"><span class="idt-info-label">责任判定</span><span class="idt-info-value">{{ current.responsibility || '—' }}</span></div>
               </div>
@@ -454,37 +419,37 @@ const infoCells = computed(() => {
     return [
       { label: '索赔编号', value: r.claimNo },
       { label: '发生日期', value: r.dateLabel },
-      { label: '需求周期', value: r.weekLabel },
-      { label: '月份', value: r.monthLabel },
-      { label: '物料编号', value: r.materialNo },
-      { label: '发起人', value: r.owner },
       { label: '目标日期', value: r.dueDate },
-      { label: '备注', value: r.remark },
+      { label: '物料编号', value: r.materialNo },
+      { label: '月份', value: r.monthLabel },
+      { label: '需求周期', value: r.weekLabel },
+      { label: '发起人', value: r.owner },
+      // { label: '备注', value: r.remark },
     ].filter(c => c.value)
   }
   const base = [
-    { label: '问题类别', value: r.category },
-    { label: '车间', value: r.workshop },
-    { label: '线体', value: r.line },
+    // { label: '问题类别', value: r.category },
+    { label: '车间/线体', value: [r.workshop,r.line].filter(Boolean).join(' · ')  },
+    // { label: '线体', value: r.line },
     { label: '不良数', value: r.qty ? `${r.qty} 件` : '' },
     { label: '责任人', value: r.owner },
-    { label: '计划节点', value: r.dueDate },
     { label: '发生日期', value: r.dateLabel },
-    { label: '备注', value: r.remark },
+    { label: '计划节点', value: r.dueDate },
+    // { label: '备注', value: r.remark },
   ]
   const detail = tab.value === 'cell'
     ? [
+      { label: '项目', value: r.project },
+      { label: '不良类型', value: r.defectType },
+      { label: '供应商', value: r.supplier },
       { label: '电芯型号', value: r.cellModel },
       { label: '基地', value: r.base },
-      { label: '供应商', value: r.supplier },
-      { label: '不良类型', value: r.defectType },
-      { label: '项目', value: r.project },
     ]
     : [
-      { label: '物料名称', value: r.material },
-      { label: '物料编号', value: r.materialNo },
-      { label: '供应商', value: r.supplier },
       { label: '项目/工序', value: [r.project, r.process].filter(Boolean).join(' · ') },
+      { label: '物料名称', value: r.material },
+      { label: '供应商', value: r.supplier },
+      { label: '物料编号', value: r.materialNo },
     ]
   return [...base, ...detail].filter(c => c.value)
 })
