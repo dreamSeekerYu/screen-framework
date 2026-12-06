@@ -150,9 +150,9 @@
             </ScreenCard>
 
             <ScreenCard class="fi fi-workshop" :show-corners="false">
-              <template #title><div class="fi-title">各车间问题分布</div></template>
-              <template #subTitle><div class="fi-sub">{{ topLabel }} · 问题数</div></template>
-              <BaseChart :option="workshopBarOpt" class="fi-chart" />
+              <template #title><div class="fi-title">集成工厂一次交检率趋势</div></template>
+              <template #subTitle><div class="fi-sub">全量口径 · {{ dimension === 'week' ? '周度' : '月度' }} · 合格 / 检验</div></template>
+              <BaseChart :option="factoryTrendOpt" class="fi-chart" />
             </ScreenCard>
 
             <ScreenCard class="fi fi-tagpie" :show-corners="false">
@@ -168,9 +168,9 @@
             </ScreenCard>
 
             <ScreenCard class="fi fi-owner" :show-corners="false">
-              <template #title><div class="fi-title">责任人 TOP</div></template>
-              <template #subTitle><div class="fi-sub">{{ topLabel }} · 问题 / 措施</div></template>
-              <BaseChart :option="ownerBarOpt" class="fi-chart" />
+              <template #title><div class="fi-title">各车间一次交检率达成率</div></template>
+              <template #subTitle><div class="fi-sub">全量口径 · {{ fullLabel }} · 目标 {{ targetRateText }}%</div></template>
+              <BaseChart :option="workshopAchieveOpt" class="fi-chart" />
             </ScreenCard>
 
             <ScreenCard class="fi fi-line" :show-corners="false">
@@ -202,7 +202,7 @@ import { loadData } from '@/utils/dataLoader.js'
 import { escapeHtml } from '@/utils/html.js'
 import {
   parseFirstInspection, statsForPeriod, trendSeries,
-  workshopPeriodMatrix, ownerRanking, tagWorkshopMatrix,
+  workshopPeriodMatrix, tagWorkshopMatrix,
 } from '@/utils/parseFirstInspection.js'
 import {
   parseWeeklyInspection, weeklyPeriods, weeklyStats, weeklyTrend, weeklyWorkshopMatrix,
@@ -226,6 +226,9 @@ const fmt = v => (v == null || isNaN(+v)) ? '—' : (+v).toLocaleString('zh-CN')
 const pct = (v, total) => (total > 0 ? Math.round(v / total * 100) : 0)
 const factColors = [chartC.primary, chartC.info, chartC.warning, chartC.success, chartC.danger, chartC.accent]
 const rateText = v => `${(v * 100).toFixed(2)}`
+/** 一次交检率目标（周报源数据未给出该指标目标值，按制造常见 99% 设定，可按需调整） */
+const TARGET_RATE = 0.99
+const targetRateText = (TARGET_RATE * 100).toFixed(0)
 
 function defaultFullPeriod() {
   const list = weeklyPeriods(fullModel.value, dimension.value)
@@ -494,16 +497,74 @@ const topSummary = computed(() => {
   }
 })
 
-const workshopBarOpt = computed(() => {
-  const d = [...topStats.value.workshopDist].reverse()
+/* 集成工厂一次交检率趋势（全量口径：周报源数据合计行） */
+const factoryTrendOpt = computed(() => {
+  const rows = fullTrend.value
   return {
-    tooltip: { ...tooltipStyle(), trigger: 'axis', axisPointer: { type: 'shadow' } },
-    grid: gridStyle({ left: 46, right: 22, top: 20, bottom: 28 }),
-    xAxis: { type: 'value', ...valueAxisStyle() },
+    color: [chartC.primary, chartC.warning],
+    tooltip: {
+      ...tooltipStyle(), trigger: 'axis',
+      formatter: params => {
+        const p = params.find(x => x.seriesName === '一次交检率')
+        if (!p) return ''
+        const item = rows[p.dataIndex]
+        return `${item.label}<br/>一次交检率 <b>${rateText(item.rate)}%</b><br/>合格 ${fmt(item.pass)} / 检验 ${fmt(item.inspections)} 件`
+      },
+    },
+    legend: { ...legendStyle(), data: ['一次交检率', '目标'] },
+    grid: gridStyle({ left: 46, right: 20, top: 38, bottom: 32 }),
+    xAxis: { type: 'category', data: rows.map(r => r.label), ...axisStyle(), axisLabel: { ...axisStyle().axisLabel, interval: 'auto' } },
+    yAxis: { type: 'value', min: 90, max: 100, ...valueAxisStyle(), axisLabel: { ...valueAxisStyle().axisLabel, formatter: '{value}%' } },
+    series: [
+      {
+        name: '一次交检率', type: 'line', smooth: true, symbolSize: 5,
+        data: rows.map(r => +(r.rate * 100).toFixed(2)),
+        lineStyle: lineStyle(chartC.primary), itemStyle: { color: chartC.primary },
+        areaStyle: areaGradient(chartC.primary, 26, 2),
+      },
+      {
+        name: '目标', type: 'line', symbol: 'none', silent: true,
+        data: rows.map(() => +(TARGET_RATE * 100).toFixed(2)),
+        lineStyle: { color: chartC.warning, type: 'dashed', width: 1.5 },
+      },
+    ],
+  }
+})
+
+/* 各车间一次交检率达成率（全量口径：实际合格率 / 目标） */
+const workshopAchieveOpt = computed(() => {
+  const d = fullStats.value.workshopDist
+    .filter(w => w.inspections > 0)
+    .map(w => ({ name: w.name, rate: w.rate, achieve: +(w.rate / TARGET_RATE * 100).toFixed(2), fail: w.fail }))
+    .sort((a, b) => a.achieve - b.achieve)
+  return {
+    tooltip: {
+      ...tooltipStyle(), trigger: 'axis', axisPointer: { type: 'shadow' },
+      formatter: params => {
+        const p = params[0]
+        const item = d[p.dataIndex]
+        return `${item.name}<br/>一次交检率 ${rateText(item.rate)}%<br/>达成率 <b>${item.achieve}%</b><br/>不良 ${fmt(item.fail)} 件`
+      },
+    },
+    legend: { ...legendStyle(), data: ['达成率', '目标线'] },
+    grid: gridStyle({ left: 50, right: 22, top: 38, bottom: 28 }),
+    xAxis: { type: 'value', max: 104, ...valueAxisStyle(), axisLabel: { ...valueAxisStyle().axisLabel, formatter: '{value}%' } },
     yAxis: { type: 'category', data: d.map(x => x.name), ...axisStyle() },
-    series: [{ type: 'bar', barWidth: '52%', data: d.map(x => x.count),
-      itemStyle: { color: barGradient(chartC.primary), borderRadius: [0, 5, 5, 0] },
-      label: { show: true, position: 'right', color: chartC.textSecondary, fontSize: 10 } }],
+    series: [{
+      name: '达成率', type: 'bar', barWidth: '52%',
+      data: d.map(x => ({
+        value: x.achieve,
+        itemStyle: { color: barGradient(x.achieve >= 100 ? chartC.success : chartC.warning) },
+      })),
+      itemStyle: { borderRadius: [0, 5, 5, 0] },
+      label: { show: true, position: 'right', fontSize: 10, color: chartC.textSecondary, formatter: '{c}%' },
+      markLine: {
+        symbol: 'none', silent: true,
+        data: [{ xAxis: 100 }],
+        lineStyle: { color: chartC.warning, type: 'dashed', width: 1.5 },
+        label: { formatter: '目标', color: chartC.warning, fontSize: 9 },
+      },
+    }],
   }
 })
 
@@ -528,21 +589,6 @@ const monthBarOpt = computed(() => {
     series: [{ type: 'bar', barWidth: '50%', data: rows.map(r => r.count),
       itemStyle: { color: barGradient(chartC.success), borderRadius: [5, 5, 0, 0] },
       label: { show: true, position: 'top', color: chartC.textSecondary, fontSize: 10 } }],
-  }
-})
-
-const ownerBarOpt = computed(() => {
-  const d = ownerRanking(topModel.value, dimension.value, topPeriod.value).slice(0, 8).reverse()
-  return {
-    tooltip: { ...tooltipStyle(), trigger: 'axis', axisPointer: { type: 'shadow' } },
-    legend: { ...legendStyle(), data: ['问题', '措施'] },
-    grid: gridStyle({ left: 50, right: 22, top: 34, bottom: 26 }),
-    xAxis: { type: 'value', ...valueAxisStyle() },
-    yAxis: { type: 'category', data: d.map(x => x.name), ...axisStyle() },
-    series: [
-      { name: '问题', type: 'bar', stack: 't', barWidth: '56%', data: d.map(x => x.count), itemStyle: { color: barGradient(chartC.primary) } },
-      { name: '措施', type: 'bar', stack: 't', data: d.map(x => x.measures - x.count), itemStyle: { color: barGradient(chartC.info), borderRadius: [0, 5, 5, 0] } },
-    ],
   }
 })
 
