@@ -596,7 +596,8 @@ function openDetail() {
 .fi-screen { display: flex; flex-direction: column; height: 100%; min-height: 0; }
 .fi-state { flex: 1; display: flex; align-items: center; justify-content: center; color: var(--color-text-muted); font-size: 14px;
   &--err { color: var(--color-danger); } }
-.fi-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; }
+/* 与其他业务页（来料/错漏检/培训）保持一致的大屏安全边距，避免卡片贴边 */
+.fi-body { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0 $spacing-md 12px; gap: 12px; }
 
 .fi-dim-switch { display: inline-flex; padding: 3px; border: 1px solid var(--color-border-light); border-radius: 9px; background: var(--color-bg-soft);
   button { padding: 5px 14px; font-size: 12px; font-family: inherit; cursor: pointer; color: var(--color-text-secondary);
