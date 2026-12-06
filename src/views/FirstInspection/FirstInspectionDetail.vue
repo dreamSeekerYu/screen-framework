@@ -96,22 +96,16 @@
             </div>
           </section>
 
-          <!-- 措施明细（合并单元格的从行） -->
+          <!-- 措施明细：同字段合并，按措施序号 1/2/3 逐条列出 -->
           <section class="fid-col fid-measures">
-            <div class="fid-block-head"><span class="fid-block-bar"></span>措施明细（{{ current.measures.length }} 条）</div>
-            <div class="fid-measure-list">
-              <div v-for="m in current.measures" :key="m.idx" class="fid-measure">
-                <div class="fid-measure-head">
-                  <span class="fid-measure-no">{{ m.idx }}</span>
-                  <span v-if="m.tag" class="fid-measure-tag">{{ m.tag }}</span>
+            <div class="fid-block-head"><span class="fid-block-bar"></span>措施明细（{{ current.measureCount }} 条）</div>
+            <div class="fid-merge-list">
+              <div v-for="f in mergedMeasureFields" :key="f.key" class="fid-merge-item">
+                <div class="fid-merge-label">{{ f.label }}<span class="fid-merge-count">{{ f.values.length }}</span></div>
+                <div v-for="v in f.values" :key="f.key + '-' + v.idx" class="fid-merge-line">
+                  <span v-if="f.values.length > 1" class="fid-merge-no">{{ v.idx }}</span>
+                  <span class="fid-merge-text">{{ v.text }}</span>
                 </div>
-                <div class="fid-measure-grid">
-                  <div class="fid-mcell"><b>原因分析</b><p>{{ m.cause || '—' }}</p></div>
-                  <div class="fid-mcell"><b>流出原因</b><p>{{ m.outflow || '—' }}</p></div>
-                  <div class="fid-mcell"><b>临时措施</b><p>{{ m.tempAction || '—' }}</p></div>
-                  <div class="fid-mcell"><b>长期措施</b><p>{{ m.longAction || '—' }}</p></div>
-                </div>
-                <div v-if="m.remark" class="fid-measure-remark"><b>备注</b>{{ m.remark }}</div>
               </div>
             </div>
           </section>
@@ -213,6 +207,24 @@ const tableRows = computed(() => {
 })
 
 const current = computed(() => tableRows.value[activeIndex.value] || null)
+
+/* 措施明细按字段合并：同字段的多条值归为一组，保留措施序号便于跨字段对照 */
+const MEASURE_FIELDS = [
+  { key: 'cause', label: '原因分析' },
+  { key: 'outflow', label: '流出原因' },
+  { key: 'tempAction', label: '临时措施' },
+  { key: 'longAction', label: '长期措施' },
+  { key: 'remark', label: '备注' },
+]
+const mergedMeasureFields = computed(() => {
+  if (!current.value) return []
+  return MEASURE_FIELDS.map(f => {
+    const values = (current.value.measures || [])
+      .map(m => ({ idx: m.idx, text: String(m[f.key] || '').trim() }))
+      .filter(v => v.text)
+    return { ...f, values }
+  }).filter(f => f.values.length)
+})
 
 watch(tableRows, () => { if (activeIndex.value >= tableRows.value.length) activeIndex.value = 0 })
 
@@ -322,19 +334,18 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
   scrollbar-width: thin; scrollbar-color: var(--color-border) transparent;
   &::-webkit-scrollbar { width: 6px; } &::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 3px; }
 }
-.fid-measure-list { display: flex; flex-direction: column; gap: 7px; }
-.fid-measure { padding: 7px 9px; border: 1px solid var(--color-border-light); border-left: 3px solid var(--color-primary);
+.fid-merge-list { display: flex; flex-direction: column; gap: 8px; }
+.fid-merge-item { padding: 6px 9px; border: 1px solid var(--color-border-light); border-left: 3px solid var(--color-primary);
   border-radius: 8px; background: var(--color-bg-card); }
-.fid-measure-head { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
-.fid-measure-no { min-width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center;
-  border-radius: 6px; font-size: 10px; font-weight: 700; color: var(--color-on-primary); background: var(--color-primary); }
-.fid-measure-tag { padding: 1px 7px; border-radius: 8px; font-size: 10px; color: var(--color-info);
-  background: color-mix(in srgb, var(--color-info) 12%, transparent); }
-.fid-measure-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 10px; }
-.fid-mcell { min-width: 0; b { display: block; font-size: 9.5px; color: var(--color-primary); }
-  p { margin: 1px 0 0; font-size: 10.5px; line-height: 1.45; color: var(--color-text-secondary); word-break: break-all; } }
-.fid-measure-remark { margin-top: 5px; font-size: 10.5px; color: var(--color-text-muted);
-  b { color: var(--color-warning); margin-right: 6px; } }
+.fid-merge-label { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; font-size: 11px; font-weight: 700; color: var(--color-primary); }
+.fid-merge-count { padding: 0 6px; border-radius: 8px; font-size: 9.5px; font-weight: 600;
+  background: color-mix(in srgb, var(--color-primary) 14%, transparent); }
+.fid-merge-line { display: flex; align-items: flex-start; gap: 6px; font-size: 10.5px; line-height: 1.5;
+  color: var(--color-text-secondary); word-break: break-all;
+  & + & { margin-top: 3px; } }
+.fid-merge-no { flex: 0 0 auto; min-width: 16px; height: 16px; display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 5px; font-size: 9.5px; font-weight: 700; color: var(--color-on-primary); background: var(--color-primary); }
+.fid-merge-text { flex: 1; min-width: 0; }
 
 .fid-gallery { grid-column: 3; }
 .fid-gallery-count { margin-left: auto; font-size: 10px; color: var(--color-text-muted); }
