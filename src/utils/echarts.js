@@ -2,7 +2,7 @@
 import * as echarts from 'echarts/core'
 
 // 引入图表类型（仅注册项目实际使用的类型，避免打包未用模块）
-import { BarChart, LineChart, PieChart, GaugeChart, RadarChart } from 'echarts/charts'
+import { BarChart, LineChart, PieChart, GaugeChart, RadarChart, HeatmapChart } from 'echarts/charts'
 
 // 引入组件
 import {
@@ -12,7 +12,8 @@ import {
   GridComponent,
   GraphicComponent,
   MarkPointComponent,
-  MarkLineComponent
+  MarkLineComponent,
+  VisualMapComponent
 } from 'echarts/components'
 
 // 引入渲染器
@@ -26,6 +27,7 @@ echarts.use([
   PieChart,
   GaugeChart,
   RadarChart,
+  HeatmapChart,
   // 组件
   TitleComponent,
   TooltipComponent,
@@ -34,6 +36,7 @@ echarts.use([
   GraphicComponent,
   MarkPointComponent,
   MarkLineComponent,
+  VisualMapComponent,
   // 渲染器
   CanvasRenderer
 ])
