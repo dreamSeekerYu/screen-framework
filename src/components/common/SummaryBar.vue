@@ -136,24 +136,31 @@ const onToneVar = computed(() => {
 }
 
 /* 背景渐变色系：语义色驱动，随主题切换 */
+/* 背景色拆成 background-color 兜底 + background-image 渐变：
+   旧浏览器不支持 color-mix 时渐变声明失效，仍有对应语义色底，不会出现白字透明底 */
 .summary-bar--primary {
-  background: linear-gradient(90deg, color-mix(in srgb, var(--color-primary) 55%, #0a1428) 0%, var(--color-primary) 100%);
+  background-color: var(--color-primary);
+  background-image: linear-gradient(90deg, color-mix(in srgb, var(--color-primary) 55%, #0a1428) 0%, var(--color-primary) 100%);
 }
 
 .summary-bar--success {
-  background: linear-gradient(90deg, color-mix(in srgb, var(--color-success) 55%, #0a1428) 0%, var(--color-success) 100%);
+  background-color: var(--color-success);
+  background-image: linear-gradient(90deg, color-mix(in srgb, var(--color-success) 55%, #0a1428) 0%, var(--color-success) 100%);
 }
 
 .summary-bar--info {
-  background: linear-gradient(90deg, color-mix(in srgb, var(--color-info) 55%, #0a1428) 0%, var(--color-info) 100%);
+  background-color: var(--color-info);
+  background-image: linear-gradient(90deg, color-mix(in srgb, var(--color-info) 55%, #0a1428) 0%, var(--color-info) 100%);
 }
 
 .summary-bar--warning {
-  background: linear-gradient(90deg, color-mix(in srgb, var(--color-warning) 55%, #0a1428) 0%, var(--color-warning) 100%);
+  background-color: var(--color-warning);
+  background-image: linear-gradient(90deg, color-mix(in srgb, var(--color-warning) 55%, #0a1428) 0%, var(--color-warning) 100%);
 }
 
 .summary-bar--danger {
-  background: linear-gradient(90deg, color-mix(in srgb, var(--color-danger) 55%, #0a1428) 0%, var(--color-danger) 100%);
+  background-color: var(--color-danger);
+  background-image: linear-gradient(90deg, color-mix(in srgb, var(--color-danger) 55%, #0a1428) 0%, var(--color-danger) 100%);
 }
 
 /* 左侧图标容器 */
