@@ -135,10 +135,18 @@
           </SummaryBar>
 
           <div class="fi-grid fi-grid--top">
-            <ScreenCard class="fi fi-trend" :show-corners="false">
-              <template #title><div class="fi-title">问题 / 措施推移</div></template>
-              <template #subTitle><div class="fi-sub">全周期 · TOP 问题与措施明细</div></template>
-              <BaseChart :option="trendOpt" class="fi-chart" />
+            <ScreenCard class="fi fi-facts" :show-corners="false">
+              <template #title><div class="fi-title">TOP 关键事实</div></template>
+              <template #subTitle><div class="fi-sub">{{ topLabel }} · 自动提炼</div></template>
+              <div class="fi-facts-body">
+                <div v-for="(f, i) in topFacts" :key="i" class="fi-fact" :class="`is-${f.tone}`">
+                  <span class="fi-fact-ico">{{ f.icon }}</span>
+                  <div class="fi-fact-main">
+                    <b>{{ f.label }}</b>
+                    <p>{{ f.text }}</p>
+                  </div>
+                </div>
+              </div>
             </ScreenCard>
 
             <ScreenCard class="fi fi-workshop" :show-corners="false">
@@ -169,20 +177,6 @@
               <template #title><div class="fi-title">线体问题分布</div></template>
               <template #subTitle><div class="fi-sub">{{ topLabel }} · TOP 线体</div></template>
               <BaseChart :option="linePieOpt" class="fi-chart" />
-            </ScreenCard>
-
-            <ScreenCard class="fi fi-facts" :show-corners="false">
-              <template #title><div class="fi-title">TOP 关键事实</div></template>
-              <template #subTitle><div class="fi-sub">{{ topLabel }} · 自动提炼</div></template>
-              <div class="fi-facts-body">
-                <div v-for="(f, i) in topFacts" :key="i" class="fi-fact" :class="`is-${f.tone}`">
-                  <span class="fi-fact-ico">{{ f.icon }}</span>
-                  <div class="fi-fact-main">
-                    <b>{{ f.label }}</b>
-                    <p>{{ f.text }}</p>
-                  </div>
-                </div>
-              </div>
             </ScreenCard>
           </div>
         </template>
@@ -494,24 +488,6 @@ const topSummary = computed(() => {
   }
 })
 
-const trendOpt = computed(() => {
-  const rows = trendSeries(topModel.value, dimension.value)
-  return {
-    color: [chartC.primary, chartC.info],
-    tooltip: { ...tooltipStyle(), trigger: 'axis', axisPointer: { type: 'shadow' } },
-    legend: { ...legendStyle(), data: ['问题数', '措施明细'] },
-    grid: gridStyle({ left: 46, right: 20, top: 38, bottom: 32 }),
-    xAxis: { type: 'category', data: rows.map(r => r.label), ...axisStyle(), axisLabel: { ...axisStyle().axisLabel, interval: 'auto' } },
-    yAxis: { type: 'value', ...valueAxisStyle() },
-    series: [
-      { name: '问题数', type: 'line', smooth: true, symbolSize: 5, data: rows.map(r => r.count),
-        lineStyle: lineStyle(chartC.primary), itemStyle: { color: chartC.primary }, areaStyle: areaGradient(chartC.primary, 28, 2) },
-      { name: '措施明细', type: 'line', smooth: true, symbolSize: 5, data: rows.map(r => r.measureRows),
-        lineStyle: lineStyle(chartC.info), itemStyle: { color: chartC.info } },
-    ],
-  }
-})
-
 const workshopBarOpt = computed(() => {
   const d = [...topStats.value.workshopDist].reverse()
   return {
@@ -639,14 +615,15 @@ function openDetail() {
 }
 .fi-grid--top {
   grid-template-columns: 5fr 3.4fr 3.6fr;
-  grid-template-rows: 1fr 1fr .6fr;
-  .fi-trend { grid-column: 1; grid-row: 1; }
+  grid-template-rows: 1fr 1fr;
+  .fi-facts { grid-column: 1; grid-row: 1; }
   .fi-workshop { grid-column: 2; grid-row: 1; }
   .fi-tagpie { grid-column: 3; grid-row: 1; }
   .fi-month { grid-column: 1; grid-row: 2; }
   .fi-owner { grid-column: 2; grid-row: 2; }
   .fi-line { grid-column: 3; grid-row: 2; }
-  .fi-facts { grid-column: 1 / 4; grid-row: 3; }
+  .fi-facts-body { grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: stretch;
+    .fi-fact:last-child:nth-child(odd) { grid-column: 1 / -1; } }
 }
 .fi { min-height: 0; display: flex; flex-direction: column;
   :deep(.screen-card__body) { flex: 1; min-height: 0; display: flex; flex-direction: column; }
