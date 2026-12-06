@@ -20,171 +20,84 @@
     <div v-else-if="error" class="fi-state fi-state--err">数据加载失败：{{ error }}</div>
     <template v-else>
       <div class="fi-body">
-        <!-- 专题导航 -->
-        <div class="fi-nav">
-          <div class="fi-nav-tabs">
-            <button v-for="t in tabDefs" :key="t.key" :class="{ active: activeTab === t.key }" @click="activeTab = t.key">
-              <span class="fi-nav-icon">{{ t.icon }}</span>{{ t.label }}<em>{{ t.count }}</em>
-            </button>
+        <div class="fi-period-bar">
+          <div class="fi-source-group">
+            <span class="fi-source"><i></i>汇总数据：周报源数据 · 八、一次交检率</span>
+            <span class="fi-source fi-source--top"><i></i>TOP 问题台账 · 不参与合格率</span>
           </div>
-          <div class="fi-cover">
-            <span><i>监控车间</i><b>{{ cover.workshops }}</b></span>
-            <span><i>责任人</i><b>{{ cover.owners }}</b></span>
-            <span><i>TOP 问题</i><b>{{ cover.problems }}</b></span>
-            <span><i>措施明细</i><b>{{ cover.measures }}</b></span>
-          </div>
+          <select v-model="period" class="fi-period-select">
+            <option value="all">全部周期</option>
+            <option v-for="p in periodOptions" :key="p.key" :value="p.key">{{ p.label }}</option>
+          </select>
+          <StatusTag type="info" effect="light" size="small"
+                     :text="`${currentLabel} · ${dimension === 'week' ? '周度' : '月度'}`" round />
         </div>
 
-        <!-- ============ 全量交检表现（周报源数据口径） ============ -->
-        <template v-if="activeTab === 'full'">
-          <div class="fi-period-bar">
-            <span class="fi-source"><i></i>数据源：周报源数据 · 八、一次交检率（全量检验口径）</span>
-            <select v-model="fullPeriod" class="fi-period-select">
-              <option v-for="p in fullPeriods" :key="p.key" :value="p.key">{{ p.label }}</option>
-            </select>
-            <StatusTag type="info" effect="light" size="small" :text="`${fullPeriods.length} 个周期`" round />
-          </div>
-          <StatCardRow :gap="12" :min-card-width="180" :max-card-width="420">
-            <StatCard v-for="(c, i) in fullKpis" :key="i"
-                      :theme="c.theme" :status="c.status" :title="c.title" :value="c.value"
-                      :unit="c.unit" :sub-title="c.subTitle" :icon-type="c.iconType" :trend="c.trend"
-                      :trend-type="c.trendType" :trend-label="c.trendLabel"
-                      :count-up="true" animated :animation-delay="i * 70" />
-          </StatCardRow>
+        <StatCardRow :gap="12" :min-card-width="180" :max-card-width="420">
+          <StatCard v-for="(c, i) in mergedKpis" :key="i"
+                    :theme="c.theme" :status="c.status" :title="c.title" :value="c.value"
+                    :unit="c.unit" :sub-title="c.subTitle" :icon-type="c.iconType"
+                    :count-up="true" animated :animation-delay="i * 70" />
+        </StatCardRow>
 
-          <SummaryBar :type="fullSummary.type" :icon="fullSummary.icon">
-            {{ fullSummary.text }}
-            <template #tags>
-              <StatusTag v-for="(t, i) in fullSummary.tags" :key="i" :text="t.text" :type="t.type"
-                         effect="plain" size="small" round />
+        <SummaryBar :type="mergedSummary.type" :icon="mergedSummary.icon">
+          {{ mergedSummary.text }}
+          <template #tags>
+            <StatusTag v-for="(t, i) in mergedSummary.tags" :key="i" :text="t.text" :type="t.type"
+                       effect="plain" size="small" round />
+          </template>
+        </SummaryBar>
+
+        <div class="fi-grid fi-grid--merged">
+          <ScreenCard class="fi fi-trend" :show-corners="false">
+            <template #title><div class="fi-title">一次交检率与 TOP 问题趋势</div></template>
+            <template #subTitle><div class="fi-sub">最近 {{ trendLimit }}{{ trendUnit }} · 全量合格率 + {{ targetRateText }}% 目标 · TOP 问题数（台账）</div></template>
+            <BaseChart :option="mergedTrendOpt" class="fi-chart" />
+          </ScreenCard>
+
+          <ScreenCard class="fi fi-volume" :show-corners="false">
+            <template #title><div class="fi-title">检验量与不良量</div></template>
+            <template #subTitle><div class="fi-sub">最近 {{ trendLimit }}{{ trendUnit }} · 全量口径 · 检验数 / 不良数</div></template>
+            <BaseChart :option="volumeOpt" class="fi-chart" />
+          </ScreenCard>
+
+          <ScreenCard class="fi fi-ws-trend" :show-corners="false">
+            <template #title><div class="fi-title">各车间达标趋势</div></template>
+            <template #subTitle><div class="fi-sub">最近 {{ trendLimit }}{{ trendUnit }} · 全量口径 · 目标 {{ targetRateText }}%</div></template>
+            <BaseChart :option="workshopTrendOpt" class="fi-chart" />
+          </ScreenCard>
+
+          <ScreenCard class="fi fi-ws-compare" :show-corners="false">
+            <template #title><div class="fi-title">车间表现对比</div></template>
+            <template #subTitle><div class="fi-sub">{{ currentLabel }} · 检验数 / 合格率 / TOP 问题数</div></template>
+            <BaseChart :option="workshopCompareOpt" class="fi-chart" />
+          </ScreenCard>
+
+          <ScreenCard class="fi fi-structure" :show-corners="false">
+            <template #title><div class="fi-title">TOP 问题结构</div></template>
+            <template #subTitle><div class="fi-sub">{{ currentLabel }} · 措施标签分布</div></template>
+            <BaseChart :option="topStructureOpt" class="fi-chart" />
+          </ScreenCard>
+
+          <ScreenCard class="fi fi-facts" :show-corners="false">
+            <template #title><div class="fi-title">关键事实</div></template>
+            <template #subTitle><div class="fi-sub">{{ currentLabel }} · 汇总 + TOP 数据要点</div></template>
+            <template #extra>
+              <StatusTag type="info" effect="light" size="small" :text="`${mergedFacts.length} 条`" round />
             </template>
-          </SummaryBar>
-
-          <div class="fi-grid fi-grid--full">
-            <ScreenCard class="fi fi-passrate" :show-corners="false">
-              <template #title><div class="fi-title">一次交检合格率趋势</div></template>
-              <template #subTitle><div class="fi-sub">全周期 · 按检验数 / 合格数计算</div></template>
-              <BaseChart :option="passRateOpt" class="fi-chart" />
-            </ScreenCard>
-
-            <ScreenCard class="fi fi-volume" :show-corners="false">
-              <template #title><div class="fi-title">检验量与不良量</div></template>
-              <template #subTitle><div class="fi-sub">全周期 · 检验数 / 不良数</div></template>
-              <BaseChart :option="volumeOpt" class="fi-chart" />
-            </ScreenCard>
-
-            <ScreenCard class="fi fi-workshop" :show-corners="false">
-              <template #title><div class="fi-title">车间检验表现</div></template>
-              <template #subTitle><div class="fi-sub">{{ fullLabel }} · 检验数与合格率</div></template>
-              <BaseChart :option="fullWorkshopOpt" class="fi-chart" />
-            </ScreenCard>
-
-            <ScreenCard class="fi fi-cross" :show-corners="false">
-              <template #title>
-                <div class="fi-title">{{ dimension === 'week' ? '月度合格率' : '周度合格率' }}</div>
-              </template>
-              <template #subTitle><div class="fi-sub">{{ dimension === 'week' ? '周度数据按月聚合' : `聚焦 ${fullLabel} 内各周` }}</div></template>
-              <BaseChart :option="crossOpt" class="fi-chart" />
-            </ScreenCard>
-
-            <ScreenCard class="fi fi-heat" :show-corners="false">
-              <template #title><div class="fi-title">车间合格率矩阵</div></template>
-              <template #subTitle><div class="fi-sub">最近 12 个{{ dimension === 'week' ? '周次' : '月份' }} · 颜色越深合格率越高</div></template>
-              <BaseChart :option="heatOpt" class="fi-chart" />
-            </ScreenCard>
-
-            <ScreenCard class="fi fi-facts" :show-corners="false">
-              <template #title><div class="fi-title">关键事实</div></template>
-              <template #subTitle><div class="fi-sub">{{ fullLabel }} · 数据要点</div></template>
-              <template #extra>
-                <StatusTag type="info" effect="light" size="small" :text="`${fullFacts.length} 条`" round />
-              </template>
-              <div class="fi-facts-list">
-                <p v-for="(f, i) in fullFacts" :key="i" class="fi-fact">
-                  <span class="fi-fact__dot" :style="{ background: factColors[i % factColors.length] }"></span>
-                  <span v-html="f"></span>
-                </p>
-              </div>
-            </ScreenCard>
-          </div>
-        </template>
-
-        <!-- ============ 重要问题 TOP 专题（一次交检台账口径） ============ -->
-        <template v-else>
-          <div class="fi-period-bar">
-            <span class="fi-source"><i></i>数据源：一次交检台账 · 重要问题 TOP 项（非全量口径）</span>
-            <select v-model="topPeriod" class="fi-period-select">
-              <option value="all">全部{{ dimension === 'week' ? '周次' : '月份' }}</option>
-              <option v-for="p in topPeriods" :key="p.key" :value="p.key">{{ p.label }}</option>
-            </select>
-            <StatusTag type="warning" effect="light" size="small" :text="`${topPeriods.length} 个周期`" round />
-          </div>
-          <StatCardRow :gap="12" :min-card-width="180" :max-card-width="420">
-            <StatCard v-for="(c, i) in topKpis" :key="i"
-                      :theme="c.theme" :status="c.status" :title="c.title" :value="c.value"
-                      :unit="c.unit" :sub-title="c.subTitle" :icon-type="c.iconType"
-                      :count-up="true" animated :animation-delay="i * 70" />
-          </StatCardRow>
-
-          <SummaryBar :type="topSummary.type" :icon="topSummary.icon">
-            {{ topSummary.text }}
-            <template #tags>
-              <StatusTag v-for="(t, i) in topSummary.tags" :key="i" :text="t.text" :type="t.type"
-                         effect="plain" size="small" round />
-            </template>
-          </SummaryBar>
-
-          <div class="fi-grid fi-grid--top">
-            <ScreenCard class="fi fi-facts" :show-corners="false">
-              <template #title><div class="fi-title">TOP 关键事实</div></template>
-              <template #subTitle><div class="fi-sub">{{ topLabel }} · 数据要点</div></template>
-              <template #extra>
-                <StatusTag type="info" effect="light" size="small" :text="`${topFacts.length} 条`" round />
-              </template>
-              <div class="fi-facts-list">
-                <p v-for="(f, i) in topFacts" :key="i" class="fi-fact">
-                  <span class="fi-fact__dot" :style="{ background: factColors[i % factColors.length] }"></span>
-                  <span v-html="f"></span>
-                </p>
-              </div>
-            </ScreenCard>
-
-            <ScreenCard class="fi fi-workshop" :show-corners="false">
-              <template #title><div class="fi-title">集成工厂一次交检率趋势</div></template>
-              <template #subTitle><div class="fi-sub">全量口径 · {{ dimension === 'week' ? '周度' : '月度' }} · 合格 / 检验</div></template>
-              <BaseChart :option="factoryTrendOpt" class="fi-chart" />
-            </ScreenCard>
-
-            <ScreenCard class="fi fi-tagpie" :show-corners="false">
-              <template #title><div class="fi-title">措施标签分布</div></template>
-              <template #subTitle><div class="fi-sub">{{ topLabel }} · {{ topStats.tagDist.length }} 类</div></template>
-              <BaseChart :option="tagPieOpt" class="fi-chart" />
-            </ScreenCard>
-
-            <ScreenCard class="fi fi-month" :show-corners="false">
-              <template #title><div class="fi-title">月度问题分布</div></template>
-              <template #subTitle><div class="fi-sub">按 ISO 周历推导 · TOP 全量</div></template>
-              <BaseChart :option="monthBarOpt" class="fi-chart" />
-            </ScreenCard>
-
-            <ScreenCard class="fi fi-owner" :show-corners="false">
-              <template #title><div class="fi-title">各车间一次交检率达成率</div></template>
-              <template #subTitle><div class="fi-sub">全量口径 · {{ fullLabel }} · 目标 {{ targetRateText }}%</div></template>
-              <BaseChart :option="workshopAchieveOpt" class="fi-chart" />
-            </ScreenCard>
-
-            <ScreenCard class="fi fi-line" :show-corners="false">
-              <template #title><div class="fi-title">线体问题分布</div></template>
-              <template #subTitle><div class="fi-sub">{{ topLabel }} · TOP 线体</div></template>
-              <BaseChart :option="linePieOpt" class="fi-chart" />
-            </ScreenCard>
-          </div>
-        </template>
+            <div class="fi-facts-list">
+              <p v-for="(f, i) in mergedFacts" :key="i" class="fi-fact">
+                <span class="fi-fact__dot" :style="{ background: factColors[i % factColors.length] }"></span>
+                <span v-html="f"></span>
+              </p>
+            </div>
+          </ScreenCard>
+        </div>
       </div>
     </template>
 
     <FirstInspectionDetail v-model="detailVisible" :model="topModel" :dimension="dimension"
-                           :periods="topPeriods" initial-period="all" />
+                           :periods="topPeriodOptions" :initial-period="period" />
   </div>
 </template>
 
@@ -200,16 +113,13 @@ import BaseChart from '@/components/chart/BaseChart.vue'
 import FirstInspectionDetail from './FirstInspectionDetail.vue'
 import { loadData } from '@/utils/dataLoader.js'
 import { escapeHtml } from '@/utils/html.js'
+import { parseFirstInspection, statsForPeriod } from '@/utils/parseFirstInspection.js'
 import {
-  parseFirstInspection, statsForPeriod, trendSeries,
-  workshopPeriodMatrix, tagWorkshopMatrix,
-} from '@/utils/parseFirstInspection.js'
-import {
-  parseWeeklyInspection, weeklyPeriods, weeklyStats, weeklyTrend, weeklyWorkshopMatrix,
+  parseWeeklyInspection, weeklyPeriods, weeklyStats, weeklyTrend,
 } from '@/utils/parseWeeklyInspection.js'
 import {
   chartC, axisStyle, valueAxisStyle, tooltipStyle, legendStyle,
-  gridStyle, barGradient, areaGradient, paletteAt, lineStyle, pieItemStyle,
+  gridStyle, barGradient, areaGradient, paletteAt, lineStyle,
 } from '@/utils/chartTheme.js'
 
 const loading = ref(true)
@@ -217,10 +127,8 @@ const error = ref('')
 const fullModel = ref(null)
 const topModel = ref(null)
 const dimension = ref('week')
-const fullPeriod = ref('all')
-const topPeriod = ref('all')
+const period = ref('all')
 const detailVisible = ref(false)
-const activeTab = ref('full')
 
 const fmt = v => (v == null || isNaN(+v)) ? '—' : (+v).toLocaleString('zh-CN')
 const pct = (v, total) => (total > 0 ? Math.round(v / total * 100) : 0)
@@ -230,14 +138,9 @@ const rateText = v => `${(v * 100).toFixed(2)}`
 const TARGET_RATE = 0.99
 const targetRateText = (TARGET_RATE * 100).toFixed(0)
 
-function defaultFullPeriod() {
+function defaultPeriod() {
   const list = weeklyPeriods(fullModel.value, dimension.value)
   return list.length ? list[list.length - 1].key : 'all'
-}
-function defaultTopPeriod() {
-  const list = dimension.value === 'week' ? topModel.value?.weeks : topModel.value?.months
-  if (!list?.length) return 'all'
-  return [...list].sort((a, b) => b.count - a.count)[0]?.key || list[0].key
 }
 
 onMounted(async () => {
@@ -248,8 +151,7 @@ onMounted(async () => {
     ])
     fullModel.value = parseWeeklyInspection(weeklyRaw.sheets || [])
     topModel.value = parseFirstInspection(topRaw.sheets || [])
-    fullPeriod.value = defaultFullPeriod()
-    topPeriod.value = defaultTopPeriod()
+    period.value = defaultPeriod()
     await nextTick()
     window.dispatchEvent(new Event('resize'))
   } catch (e) {
@@ -262,104 +164,139 @@ onMounted(async () => {
 function setDimension(d) {
   if (dimension.value === d) return
   dimension.value = d
-  fullPeriod.value = defaultFullPeriod()
-  topPeriod.value = defaultTopPeriod()
+  period.value = defaultPeriod()
 }
 
 const fullPeriods = computed(() => weeklyPeriods(fullModel.value, dimension.value))
 const topPeriods = computed(() => dimension.value === 'week' ? (topModel.value?.weeks || []) : (topModel.value?.months || []))
-const fullLabel = computed(() => fullPeriods.value.find(p => p.key === fullPeriod.value)?.label || '全周期')
-const topLabel = computed(() => topPeriod.value === 'all'
-  ? (dimension.value === 'week' ? '全部周次' : '全部月份')
-  : (topPeriods.value.find(p => p.key === topPeriod.value)?.label || topPeriod.value))
+/** 下拉就近原则：近期在上、远期在下（数据源仍保持升序，供默认取最新周期使用） */
+const periodOptions = computed(() => [...fullPeriods.value].reverse())
+const topPeriodOptions = computed(() => [...topPeriods.value].reverse())
+const currentLabel = computed(() => period.value === 'all'
+  ? '全部周期'
+  : (fullPeriods.value.find(p => p.key === period.value)?.label
+    || topPeriods.value.find(p => p.key === period.value)?.label
+    || period.value))
 
-const fullStats = computed(() => weeklyStats(fullModel.value, dimension.value, fullPeriod.value) || {
+const fullStats = computed(() => weeklyStats(fullModel.value, dimension.value, period.value) || {
   inspections: 0, pass: 0, fail: 0, rate: 0, workshopDist: [], prev: null,
 })
 const fullTrend = computed(() => weeklyTrend(fullModel.value, dimension.value))
-const topStats = computed(() => statsForPeriod(topModel.value, dimension.value, topPeriod.value) || {
+/** 趋势图最多展示：周度 24 周 / 月度 12 个月（连续取尾部最新周期） */
+const TREND_LIMIT = { week: 24, month: 12 }
+const trendLimit = computed(() => TREND_LIMIT[dimension.value] || 24)
+const trendUnit = computed(() => (dimension.value === 'week' ? '周' : '个月'))
+/** 合并周期（全量 + TOP）后的最近 N 个周期，作为三张趋势图统一 X 轴 */
+const trendRows = computed(() => {
+  const map = new Map()
+  for (const r of fullTrend.value) map.set(r.key, { ...r, top: 0, hasFull: true })
+  const topList = dimension.value === 'week' ? (topModel.value?.weeks || []) : (topModel.value?.months || [])
+  for (const r of topList) {
+    const cur = map.get(r.key) || {
+      key: r.key, label: r.label, no: r.no, rate: null,
+      pass: 0, inspections: 0, fail: 0, hasFull: false, top: 0,
+    }
+    cur.top = r.count || 0
+    map.set(r.key, cur)
+  }
+  const all = [...map.values()].sort((a, b) =>
+    String(a.key).localeCompare(String(b.key), 'zh-CN', { numeric: true }))
+  return all.slice(-trendLimit.value)
+})
+/** 与 trendRows 同范围的全量周期行（用于检验量 / 车间达标趋势，避免空尾段） */
+const fullTrendRows = computed(() => {
+  const keys = new Set(trendRows.value.map(r => r.key))
+  return fullTrend.value.filter(r => keys.has(r.key))
+})
+const topStats = computed(() => statsForPeriod(topModel.value, dimension.value, period.value) || {
   count: 0, measureRows: 0, avgMeasures: 0, workshopCount: 0, lineCount: 0, ownerCount: 0,
   imageCount: 0, multiMeasureCount: 0, workshopDist: [], lineDist: [], ownerDist: [], tagDist: [],
   topWorkshop: { name: '—', count: 0 },
 })
+const topFactStats = computed(() => (topStats.value.count ? topStats.value : statsForPeriod(topModel.value, dimension.value, 'all')))
 
-const tabDefs = computed(() => [
-  { key: 'full', label: '全量交检表现', icon: '📈', count: fullPeriods.value.length },
-  { key: 'top', label: '重要问题 TOP', icon: '🎯', count: topModel.value?.problems?.length || 0 },
-])
-const cover = computed(() => ({
-  workshops: topModel.value?.workshops?.length || 0,
-  owners: topModel.value?.owners?.length || 0,
-  problems: topModel.value?.problems?.length || 0,
-  measures: topModel.value?.totalMeasureRows || 0,
-}))
-
-/* ---------- 全量 KPI / 摘要 ---------- */
-const fullKpis = computed(() => {
+/* ---------- 合并统计栏 ---------- */
+const mergedKpis = computed(() => {
   const s = fullStats.value
+  const t = topStats.value
   const prev = s.prev
   const delta = prev && prev.rate ? (s.rate - prev.rate) * 100 : null
   return [
     { theme: 'kpi-side', status: 'cyan', title: '检验总数', value: fmt(s.inspections), unit: '件',
-      subTitle: fullLabel.value, iconType: 'text_card' },
-    { theme: 'kpi-side', status: 'info', title: '合格数', value: fmt(s.pass), unit: '件',
-      subTitle: `不良 ${fmt(s.fail)} 件`, iconType: 'x_y_up' },
+      subTitle: `汇总数据 · ${currentLabel.value}`, iconType: 'text_card' },
     { theme: 'kpi-side', status: 'success', title: '一次交检合格率', value: rateText(s.rate), unit: '%',
-      subTitle: `${fullLabel.value} · 合格 / 检验`, iconType: 'ring' },
+      subTitle: `合格 ${fmt(s.pass)} · 不良 ${fmt(s.fail)}`, iconType: 'x_y_up' },
     { theme: 'kpi-side', status: delta == null ? 'info' : (delta >= 0 ? 'success' : 'warning'),
       title: '合格率环比', value: delta == null ? '—' : `${delta > 0 ? '+' : ''}${delta.toFixed(2)}`, unit: 'pp',
       subTitle: prev ? `上期 ${prev.label} ${rateText(prev.rate)}%` : '无上期数据', iconType: 'right' },
     { theme: 'kpi-side', status: 'warning', title: '不良数', value: fmt(s.fail), unit: '件',
       subTitle: `不良率 ${s.inspections ? (s.fail / s.inspections * 100).toFixed(2) : '0.00'}%`, iconType: 'text_card' },
-    { theme: 'kpi-side', status: 'info', title: '覆盖车间', value: s.workshopDist.filter(w => w.inspections > 0).length, unit: '个',
-      subTitle: `TOP 同期问题 ${topInFullPeriod.value.count} 项`, iconType: 'x_y_up' },
+    { theme: 'kpi-side', status: 'info', title: 'TOP 问题数', value: fmt(t.count), unit: '项',
+      subTitle: `TOP 台账 · ${currentLabel.value}`, iconType: 'text_card' },
+    // { theme: 'kpi-side', status: 'cyan', title: '措施明细', value: fmt(t.measureRows), unit: '条',
+    //   subTitle: `多措施问题 ${t.multiMeasureCount} 项`, iconType: 'x_y_up' },
   ]
 })
 
-const topInFullPeriod = computed(() => statsForPeriod(topModel.value, dimension.value, fullPeriod.value))
-
-const fullSummary = computed(() => {
+const mergedSummary = computed(() => {
   const s = fullStats.value
-  const top = topInFullPeriod.value
+  const t = topStats.value
   return {
     type: s.fail > 0 ? 'info' : 'success',
-    icon: 'chart',
-    text: `${fullLabel.value}全量检验 ${fmt(s.inspections)} 件、合格 ${fmt(s.pass)} 件，一次交检合格率 ${rateText(s.rate)}%；同期重要问题台账登记 ${top.count} 项 TOP 问题。`,
+    icon: 'info',
+    text: `${currentLabel.value}全量检验 ${fmt(s.inspections)} 件、合格 ${fmt(s.pass)} 件，一次交检合格率 ${rateText(s.rate)}%；同期 TOP 台账登记 ${t.count} 项重要问题、${t.measureRows} 条措施（不参与合格率计算）。`,
     tags: [
-      { text: '全量口径 · 周报源数据', type: 'info' },
-      { text: `TOP 口径 ${top.count} 项 · 不参与合格率计算`, type: 'warning' },
+      { text: '汇总数据 · 周报源数据', type: 'info' },
+      { text: `TOP 台账 ${t.count} 项 · 口径独立`, type: 'warning' },
     ],
   }
 })
 
-/* ---------- 全量图表 ---------- */
-const passRateOpt = computed(() => {
-  const rows = fullTrend.value
+/* ---------- 卡片 1：全量合格率 + TOP 问题数 ---------- */
+const mergedTrendOpt = computed(() => {
+  const target = +(TARGET_RATE * 100).toFixed(2)
+  const rows = trendRows.value
+  const rates = rows.map(r => (r.hasFull ? +(r.rate * 100).toFixed(2) : null))
+  const values = rates.filter(v => v != null)
+  const min = values.length ? Math.max(80, Math.floor(Math.min(...values)) - 1) : 90
   return {
-    color: [chartC.primary, chartC.info],
-    tooltip: { ...tooltipStyle(), trigger: 'axis', valueFormatter: v => `${v}%` },
-    legend: { ...legendStyle(), data: ['合格率'] },
-    grid: gridStyle({ left: 48, right: 20, top: 38, bottom: 32 }),
-    xAxis: { type: 'category', data: rows.map(r => r.label), ...axisStyle(), axisLabel: { ...axisStyle().axisLabel, interval: 'auto' } },
-    yAxis: { type: 'value', min: 90, max: 100, ...valueAxisStyle(), axisLabel: { ...valueAxisStyle().axisLabel, formatter: '{value}%' } },
-    series: [
-      {
-        name: '合格率', type: 'line', smooth: true, symbolSize: 5,
-        data: rows.map(r => +(r.rate * 100).toFixed(2)),
-        lineStyle: lineStyle(chartC.primary), itemStyle: { color: chartC.primary },
-        areaStyle: areaGradient(chartC.primary, 26, 2),
-        markPoint: {
-          symbolSize: 38,
-          data: [{ type: 'max', name: '最高' }, { type: 'min', name: '最低' }],
-          label: { fontSize: 9, color: chartC.text },
-        },
+    color: [chartC.primary, chartC.warning],
+    tooltip: {
+      ...tooltipStyle(), trigger: 'axis',
+      formatter: params => {
+        const item = rows[params[0]?.dataIndex ?? 0]
+        if (!item) return ''
+        const lines = [item.label]
+        if (item.hasFull) {
+          lines.push(`一次交检率 <b>${rateText(item.rate)}%</b><br/>合格 ${fmt(item.pass)} / 检验 ${fmt(item.inspections)} 件`)
+        }
+        lines.push(`TOP 问题 <b>${fmt(item.top)}</b> 项`)
+        return lines.join('<br/>')
       },
+    },
+    legend: { ...legendStyle(), data: ['一次交检率', 'TOP 问题数', '目标'] },
+    grid: gridStyle({ left: 46, right: 44, top: 38, bottom: 32 }),
+    xAxis: { type: 'category', data: rows.map(r => r.label), ...axisStyle(), axisLabel: { ...axisStyle().axisLabel, interval: 'auto' } },
+    yAxis: [
+      { type: 'value', min, max: 100, ...valueAxisStyle(), axisLabel: { ...valueAxisStyle().axisLabel, formatter: '{value}%' } },
+      { type: 'value', name: 'TOP', min: 0, ...valueAxisStyle(), splitLine: { show: false },
+        axisLabel: { ...valueAxisStyle().axisLabel, fontSize: 9 } },
+    ],
+    series: [
+      { name: 'TOP 问题数', type: 'bar', yAxisIndex: 1, barWidth: '38%', data: rows.map(r => r.top),
+        itemStyle: { color: barGradient(chartC.warning), borderRadius: [4, 4, 0, 0] }, z: 2 },
+      { name: '一次交检率', type: 'line', yAxisIndex: 0, smooth: true, symbolSize: 5,
+        data: rates, connectNulls: false, lineStyle: lineStyle(chartC.primary),
+        itemStyle: { color: chartC.primary }, areaStyle: areaGradient(chartC.primary, 20, 2), z: 4 },
+      { name: '目标', type: 'line', yAxisIndex: 0, symbol: 'none', silent: true,
+        data: rows.map(() => target), lineStyle: { color: chartC.warning, type: 'dashed', width: 1.5 }, z: 3 },
     ],
   }
 })
 
+/* ---------- 卡片 2：检验量与不良量 ---------- */
 const volumeOpt = computed(() => {
-  const rows = fullTrend.value
+  const rows = fullTrendRows.value
   return {
     color: [chartC.primary, chartC.danger],
     tooltip: { ...tooltipStyle(), trigger: 'axis', axisPointer: { type: 'shadow' } },
@@ -379,240 +316,142 @@ const volumeOpt = computed(() => {
   }
 })
 
-const fullWorkshopOpt = computed(() => {
-  const d = [...fullStats.value.workshopDist].filter(w => w.inspections > 0).reverse()
+/* ---------- 卡片 3：各车间达标趋势 ---------- */
+const workshopTrendOpt = computed(() => {
+  const rows = fullTrendRows.value
+  const keys = new Set(rows.map(r => r.key))
+  const periods = weeklyPeriods(fullModel.value, dimension.value).filter(p => keys.has(p.key))
+  const matrix = (fullModel.value?.workshops || []).map(name => ({
+    name,
+    values: periods.map(p => p.workshops?.find(ws => ws.name === name)?.rate || 0),
+  }))
+  const names = matrix.map(m => m.name)
+  const target = +(TARGET_RATE * 100).toFixed(2)
+  const series = matrix.map((m, i) => ({
+    name: m.name,
+    type: 'line',
+    smooth: true,
+    showSymbol: rows.length <= 14,
+    symbolSize: 4,
+    connectNulls: false,
+    data: m.values.map(v => (v > 0 ? +(v * 100).toFixed(2) : null)),
+    lineStyle: lineStyle(paletteAt(i)),
+    itemStyle: { color: paletteAt(i) },
+  }))
+  series.push({
+    name: '目标', type: 'line', symbol: 'none', silent: true,
+    data: rows.map(() => target),
+    lineStyle: { color: chartC.warning, type: 'dashed', width: 1.5 },
+  })
+  const values = series.slice(0, -1).flatMap(s => s.data).filter(v => v != null)
+  const min = values.length ? Math.max(80, Math.floor(Math.min(...values)) - 1) : 90
+  return {
+    color: names.map((_, i) => paletteAt(i)),
+    tooltip: {
+      ...tooltipStyle(), trigger: 'axis',
+      formatter: params => {
+        if (!params.length) return ''
+        const lines = [params[0].axisValue]
+        for (const p of params) {
+          if (p.seriesName === '目标' || p.value == null) continue
+          const v = +p.value
+          lines.push(`${p.marker}${p.seriesName} <b>${v.toFixed(2)}%</b>${v >= target ? ' ✓' : ''}`)
+        }
+        return lines.join('<br/>')
+      },
+    },
+    legend: {
+      ...legendStyle(), type: 'scroll', data: [...names, '目标'],
+      textStyle: { ...legendStyle().textStyle, fontSize: 10 },
+    },
+    grid: gridStyle({ left: 46, right: 20, top: 38, bottom: 32 }),
+    xAxis: { type: 'category', data: rows.map(r => r.label), ...axisStyle(), axisLabel: { ...axisStyle().axisLabel, interval: 'auto' } },
+    yAxis: { type: 'value', min, max: 100, ...valueAxisStyle(), axisLabel: { ...valueAxisStyle().axisLabel, formatter: '{value}%' } },
+    series,
+  }
+})
+
+/* ---------- 卡片 4：车间表现对比（汇总 + TOP） ---------- */
+const workshopCompareOpt = computed(() => {
+  const topMap = new Map(topStats.value.workshopDist.map(w => [w.name, w.count]))
+  const d = fullStats.value.workshopDist
+    .filter(w => w.inspections > 0)
+    .map(w => ({ name: w.name, inspections: w.inspections, rate: w.rate, fail: w.fail, top: topMap.get(w.name) || 0 }))
+  for (const w of topStats.value.workshopDist) {
+    if (!d.some(x => x.name === w.name)) d.push({ name: w.name, inspections: 0, rate: 0, fail: 0, top: w.count })
+  }
+  d.sort((a, b) => a.inspections - b.inspections || a.name.localeCompare(b.name, 'zh-CN'))
   return {
     tooltip: {
       ...tooltipStyle(), trigger: 'axis', axisPointer: { type: 'shadow' },
       formatter: params => {
-        const p = params[0]
-        const item = d[p.dataIndex]
-        return `${item.name}<br/>检验数 ${fmt(item.inspections)} 件<br/>合格率 ${rateText(item.rate)}%`
+        const item = d[params[0]?.dataIndex ?? 0]
+        if (!item) return ''
+        return `${escapeHtml(item.name)}<br/>检验数 ${fmt(item.inspections)} 件<br/>一次交检率 ${rateText(item.rate)}%<br/>TOP 问题 ${fmt(item.top)} 项`
       },
     },
-    grid: gridStyle({ left: 52, right: 22, top: 20, bottom: 28 }),
+    grid: gridStyle({ left: 52, right: 76, top: 20, bottom: 28 }),
     xAxis: { type: 'value', ...valueAxisStyle() },
     yAxis: { type: 'category', data: d.map(x => x.name), ...axisStyle() },
     series: [{
-      type: 'bar', barWidth: '52%', data: d.map(x => x.inspections),
-      itemStyle: { color: barGradient(chartC.primary), borderRadius: [0, 5, 5, 0] },
+      type: 'bar', barWidth: '52%',
+      data: d.map(x => ({
+        value: x.inspections,
+        itemStyle: { color: barGradient(x.top > 0 ? chartC.warning : chartC.primary), borderRadius: [0, 5, 5, 0] },
+      })),
       label: {
-        show: true, position: 'right', fontSize: 10, color: chartC.textSecondary,
-        formatter: p => `${fmt(p.value)} · ${rateText(d[p.dataIndex].rate)}%`,
+        show: true, position: 'right', fontSize: 9, color: chartC.textMuted,
+        formatter: p => {
+          const x = d[p.dataIndex]
+          return `${fmt(x.inspections)} · ${rateText(x.rate)}% · TOP ${x.top}`
+        },
       },
     }],
   }
 })
 
-const crossOpt = computed(() => {
-  const isWeek = dimension.value === 'week'
-  const rows = isWeek
-    ? (fullModel.value?.months || [])
-    : (fullModel.value?.weeks || []).filter(w => fullPeriod.value === 'all' || w.monthKey === fullPeriod.value)
+/* ---------- 卡片 5：TOP 问题结构（措施标签分布饼图） ---------- */
+const topStructureOpt = computed(() => {
+  const d = topStats.value.tagDist || []
   return {
-    tooltip: { ...tooltipStyle(), trigger: 'axis', valueFormatter: v => `${v}%` },
-    grid: gridStyle({ left: 46, right: 20, top: 20, bottom: 28 }),
-    xAxis: { type: 'category', data: rows.map(r => r.label), ...axisStyle() },
-    yAxis: { type: 'value', min: 90, max: 100, ...valueAxisStyle(), axisLabel: { ...valueAxisStyle().axisLabel, formatter: '{value}%' } },
+    tooltip: {
+      ...tooltipStyle(), trigger: 'item',
+      formatter: p => `${escapeHtml(p.name)}：<b>${fmt(p.value)}</b> 项（${p.percent}%）`,
+    },
+    legend: {
+      ...legendStyle(), type: 'scroll', orient: 'vertical', right: 6, top: 'middle',
+      textStyle: { ...legendStyle().textStyle, fontSize: 10 },
+    },
     series: [{
-      type: 'bar', barWidth: '48%', data: rows.map(r => +(r.rate * 100).toFixed(2)),
-      itemStyle: { color: barGradient(chartC.success), borderRadius: [5, 5, 0, 0] },
-      label: { show: true, position: 'top', fontSize: 9, color: chartC.textSecondary, formatter: '{c}%' },
+      type: 'pie', radius: ['40%', '66%'], center: ['36%', '52%'], avoidLabelOverlap: true,
+      itemStyle: { borderColor: chartC.cardBg, borderWidth: 2 },
+      label: { show: true, formatter: '{d}%', fontSize: 10, color: chartC.textSecondary },
+      labelLine: { length: 6, length2: 6 },
+      data: d.map((x, i) => ({ name: x.name, value: x.count, itemStyle: { color: paletteAt(i) } })),
     }],
   }
 })
 
-const heatOpt = computed(() => {
-  const periods = fullPeriods.value.slice(-12)
-  const workshops = fullModel.value?.workshops || []
-  const map = new Map()
-  for (const p of fullPeriods.value) {
-    for (const ws of p.workshops || []) {
-      if (ws.inspections > 0) map.set(`${p.key}|${ws.name}`, +(ws.rate * 100).toFixed(2))
-    }
-  }
-  const data = []
-  periods.forEach((p, xi) => workshops.forEach((w, yi) => {
-    const v = map.get(`${p.key}|${w}`)
-    if (v != null) data.push([xi, yi, v])
-  }))
-  return {
-    tooltip: { ...tooltipStyle(), position: 'top', formatter: p => `${periods[p.value[0]].label} · ${workshops[p.value[1]]}<br/>合格率 ${p.value[2]}%` },
-    grid: gridStyle({ left: 58, right: 18, top: 12, bottom: 56 }),
-    xAxis: { type: 'category', data: periods.map(p => p.label), ...axisStyle(), splitArea: { show: true } },
-    yAxis: { type: 'category', data: workshops, ...axisStyle(), splitArea: { show: true } },
-    visualMap: {
-      min: 94, max: 100, dimension: 2, calculable: false, orient: 'horizontal',
-      left: 'center', bottom: 2, itemWidth: 9, itemHeight: 90,
-      text: ['高', '低'], textStyle: { color: chartC.textMuted, fontSize: 9 },
-      inRange: { color: [paletteAt(5), paletteAt(4), paletteAt(3)] },
-    },
-    series: [{ type: 'heatmap', data, progressive: 0, itemStyle: { borderColor: chartC.cardBg, borderWidth: 1 },
-      label: { show: true, fontSize: 9, color: chartC.text, formatter: p => p.value[2].toFixed(1) } }],
-  }
-})
-
-const fullFacts = computed(() => {
+/* ---------- 卡片 6：合并关键事实 ---------- */
+const mergedFacts = computed(() => {
   const s = fullStats.value
+  const t = topFactStats.value
   const list = []
   const best = s.bestWorkshop
   const worst = s.worstWorkshop
   if (best && worst) {
     list.push(`<b>车间表现分化：</b>${escapeHtml(best.name)}一次交检率 ${rateText(best.rate)}% 最优，${escapeHtml(worst.name)} 为 ${rateText(worst.rate)}%，相差 ${Math.max(0, (best.rate - worst.rate) * 100).toFixed(2)} 个百分点。`)
   }
-  const peak = [...fullTrend.value].sort((a, b) => b.fail - a.fail)[0]
+  const peak = [...fullTrendRows.value].sort((a, b) => b.fail - a.fail)[0]
   if (peak) list.push(`<b>不良峰值：</b>${escapeHtml(peak.label)}不良 ${fmt(peak.fail)} 件为周期内最高，合格率 ${rateText(peak.rate)}%，建议列为专项复盘对象。`)
-  const total = fullModel.value?.total
-  if (total && total.inspections) {
-    list.push(`<b>整体水平：</b>累计检验 ${fmt(total.inspections)} 件、合格 ${fmt(total.pass)} 件，综合一次交检率 ${rateText(total.pass / total.inspections)}%。`)
+  if (t.topWorkshop?.name) {
+    list.push(`<b>TOP 集中车间：</b>${escapeHtml(t.topWorkshop.name)}登记 ${t.topWorkshop.count} 项重要问题，占台账 ${pct(t.topWorkshop.count, t.count)}%，应优先配置整改资源。`)
   }
-  if (worst && worst.fail) list.push(`<b>改善重点：</b>${escapeHtml(worst.name)}不良 ${fmt(worst.fail)} 件居首，应优先排查流出原因并跟踪闭环。`)
-  return list
-})
-
-/* ---------- TOP KPI / 摘要 / 图表 ---------- */
-const topKpis = computed(() => {
-  const s = topStats.value
-  return [
-    { theme: 'kpi-side', status: 'cyan', title: 'TOP 问题数', value: fmt(s.count), unit: '项', subTitle: topLabel.value, iconType: 'text_card' },
-    { theme: 'kpi-side', status: 'info', title: '措施明细', value: fmt(s.measureRows), unit: '条', subTitle: `平均 ${s.avgMeasures} 条/问题`, iconType: 'x_y_up' },
-    { theme: 'kpi-side', status: 'success', title: '涉及车间', value: s.workshopCount, unit: '个', subTitle: `线体 ${s.lineCount} 条`, iconType: 'x_y_up' },
-    { theme: 'kpi-side', status: 'warning', title: '多措施问题', value: s.multiMeasureCount, unit: '项', subTitle: '一个问题多条对策', iconType: 'right' },
-    { theme: 'kpi-side', status: 'info', title: '责任人', value: s.ownerCount, unit: '人', subTitle: `高频 ${s.ownerDist[0]?.name || '—'}`, iconType: 'text_card' },
-    { theme: 'kpi-side', status: 'cyan', title: '图片凭证', value: s.imageCount, unit: '张', subTitle: '问题 + 整改图片', iconType: 'text_card' },
-  ]
-})
-
-const topSummary = computed(() => {
-  const s = topStats.value
-  if (!s.count) return { type: 'info', icon: 'empty', text: `${topLabel.value}暂无 TOP 问题记录`, tags: [] }
-  return {
-    type: s.multiMeasureCount > 0 ? 'warning' : 'success',
-    icon: 'chart',
-    text: `${topLabel.value}登记 ${s.count} 项重要问题、${s.measureRows} 条措施，覆盖 ${s.workshopCount} 个车间、${s.lineCount} 条线体；该台账仅记录 TOP 项，不参与全量合格率计算。`,
-    tags: [
-      { text: `高频车间 ${s.topWorkshop.name} (${s.topWorkshop.count})`, type: 'info' },
-      { text: `多措施 ${s.multiMeasureCount} 项`, type: s.multiMeasureCount > 0 ? 'warning' : 'success' },
-    ],
+  if (t.tagDist[0]) {
+    list.push(`<b>TOP 主因类别：</b>以${escapeHtml(t.tagDist[0].name)}为主（${t.tagDist[0].count} 项），可从源头类别治理切入。`)
+  } else if (t.lineDist[0]) {
+    list.push(`<b>TOP 高发线体：</b>${escapeHtml(t.lineDist[0].name)}涉及 ${t.lineDist[0].count} 项，建议列为专项跟踪对象。`)
   }
-})
-
-/* 集成工厂一次交检率趋势（全量口径：周报源数据合计行） */
-const factoryTrendOpt = computed(() => {
-  const rows = fullTrend.value
-  return {
-    color: [chartC.primary, chartC.warning],
-    tooltip: {
-      ...tooltipStyle(), trigger: 'axis',
-      formatter: params => {
-        const p = params.find(x => x.seriesName === '一次交检率')
-        if (!p) return ''
-        const item = rows[p.dataIndex]
-        return `${item.label}<br/>一次交检率 <b>${rateText(item.rate)}%</b><br/>合格 ${fmt(item.pass)} / 检验 ${fmt(item.inspections)} 件`
-      },
-    },
-    legend: { ...legendStyle(), data: ['一次交检率', '目标'] },
-    grid: gridStyle({ left: 46, right: 20, top: 38, bottom: 32 }),
-    xAxis: { type: 'category', data: rows.map(r => r.label), ...axisStyle(), axisLabel: { ...axisStyle().axisLabel, interval: 'auto' } },
-    yAxis: { type: 'value', min: 90, max: 100, ...valueAxisStyle(), axisLabel: { ...valueAxisStyle().axisLabel, formatter: '{value}%' } },
-    series: [
-      {
-        name: '一次交检率', type: 'line', smooth: true, symbolSize: 5,
-        data: rows.map(r => +(r.rate * 100).toFixed(2)),
-        lineStyle: lineStyle(chartC.primary), itemStyle: { color: chartC.primary },
-        areaStyle: areaGradient(chartC.primary, 26, 2),
-      },
-      {
-        name: '目标', type: 'line', symbol: 'none', silent: true,
-        data: rows.map(() => +(TARGET_RATE * 100).toFixed(2)),
-        lineStyle: { color: chartC.warning, type: 'dashed', width: 1.5 },
-      },
-    ],
-  }
-})
-
-/* 各车间一次交检率达成率（全量口径：实际合格率 / 目标） */
-const workshopAchieveOpt = computed(() => {
-  const d = fullStats.value.workshopDist
-    .filter(w => w.inspections > 0)
-    .map(w => ({ name: w.name, rate: w.rate, achieve: +(w.rate / TARGET_RATE * 100).toFixed(2), fail: w.fail }))
-    .sort((a, b) => a.achieve - b.achieve)
-  return {
-    tooltip: {
-      ...tooltipStyle(), trigger: 'axis', axisPointer: { type: 'shadow' },
-      formatter: params => {
-        const p = params[0]
-        const item = d[p.dataIndex]
-        return `${item.name}<br/>一次交检率 ${rateText(item.rate)}%<br/>达成率 <b>${item.achieve}%</b><br/>不良 ${fmt(item.fail)} 件`
-      },
-    },
-    legend: { ...legendStyle(), data: ['达成率', '目标线'] },
-    grid: gridStyle({ left: 50, right: 22, top: 38, bottom: 28 }),
-    xAxis: { type: 'value', max: 104, ...valueAxisStyle(), axisLabel: { ...valueAxisStyle().axisLabel, formatter: '{value}%' } },
-    yAxis: { type: 'category', data: d.map(x => x.name), ...axisStyle() },
-    series: [{
-      name: '达成率', type: 'bar', barWidth: '52%',
-      data: d.map(x => ({
-        value: x.achieve,
-        itemStyle: { color: barGradient(x.achieve >= 100 ? chartC.success : chartC.warning) },
-      })),
-      itemStyle: { borderRadius: [0, 5, 5, 0] },
-      label: { show: true, position: 'right', fontSize: 10, color: chartC.textSecondary, formatter: '{c}%' },
-      markLine: {
-        symbol: 'none', silent: true,
-        data: [{ xAxis: 100 }],
-        lineStyle: { color: chartC.warning, type: 'dashed', width: 1.5 },
-        label: { formatter: '目标', color: chartC.warning, fontSize: 9 },
-      },
-    }],
-  }
-})
-
-const tagPieOpt = computed(() => {
-  const d = topStats.value.tagDist
-  return {
-    tooltip: { ...tooltipStyle(), trigger: 'item', formatter: '{b}: {c} ({d}%)' },
-    legend: { ...legendStyle(), type: 'scroll', orient: 'vertical', right: 4, top: 'middle', textStyle: { ...legendStyle().textStyle, fontSize: 10 } },
-    series: [{ type: 'pie', radius: ['42%', '68%'], center: ['34%', '52%'], avoidLabelOverlap: true,
-      itemStyle: pieItemStyle(), label: { show: false }, labelLine: { show: false },
-      data: d.map((x, i) => ({ name: x.name, value: x.count, itemStyle: { color: paletteAt(i) } })) }],
-  }
-})
-
-const monthBarOpt = computed(() => {
-  const rows = trendSeries(topModel.value, 'month')
-  return {
-    tooltip: { ...tooltipStyle(), trigger: 'axis', axisPointer: { type: 'shadow' } },
-    grid: gridStyle({ left: 44, right: 20, top: 20, bottom: 28 }),
-    xAxis: { type: 'category', data: rows.map(r => r.label), ...axisStyle() },
-    yAxis: { type: 'value', ...valueAxisStyle() },
-    series: [{ type: 'bar', barWidth: '50%', data: rows.map(r => r.count),
-      itemStyle: { color: barGradient(chartC.success), borderRadius: [5, 5, 0, 0] },
-      label: { show: true, position: 'top', color: chartC.textSecondary, fontSize: 10 } }],
-  }
-})
-
-const linePieOpt = computed(() => {
-  const d = topStats.value.lineDist
-  return {
-    tooltip: { ...tooltipStyle(), trigger: 'item', formatter: '{b}: {c} ({d}%)' },
-    legend: { ...legendStyle(), type: 'scroll', orient: 'vertical', right: 4, top: 'middle', textStyle: { ...legendStyle().textStyle, fontSize: 10 } },
-    series: [{ type: 'pie', radius: ['40%', '66%'], center: ['34%', '52%'],
-      itemStyle: pieItemStyle(), label: { show: false }, labelLine: { show: false },
-      data: d.map((x, i) => ({ name: x.name, value: x.count, itemStyle: { color: paletteAt(i + 2) } })) }],
-  }
-})
-
-const topFacts = computed(() => {
-  const s = topStats.value
-  const list = []
-  if (s.topWorkshop?.name) {
-    list.push(`<b>问题集中车间：</b>${escapeHtml(s.topWorkshop.name)} ${s.topWorkshop.count} 项，占本期 ${pct(s.topWorkshop.count, s.count)}%，资源应优先投向高发车间。`)
-  }
-  if (s.lineDist[0]) list.push(`<b>高发线体：</b>${escapeHtml(s.lineDist[0].name)}涉及 ${s.lineDist[0].count} 项，建议列为专项跟踪对象。`)
-  if (s.ownerDist[0]) list.push(`<b>责任集中：</b>${escapeHtml(s.ownerDist[0].name)}承担 ${s.ownerDist[0].count} 项，需关注整改措施闭环进度。`)
-  if (s.tagDist[0]) list.push(`<b>主因类别：</b>以${escapeHtml(s.tagDist[0].name)}为主（${s.tagDist[0].count} 项），可从源头类别治理切入。`)
-  if (s.multiMeasureCount) list.push(`<b>多次对策：</b>${s.multiMeasureCount} 项问题需多条措施闭环，应跟踪逐条落实情况。`)
   return list
 })
 
@@ -640,42 +479,22 @@ function openDetail() {
   cursor: pointer; color: var(--color-on-primary); background: var(--color-primary); border: none; border-radius: 8px; font-weight: 600;
   &:hover { filter: brightness(1.08); } }
 
-.fi-nav { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.fi-nav-tabs { display: flex; gap: 6px; padding: 4px; border: 1px solid var(--color-border-light); border-radius: 11px; background: var(--color-bg-soft);
-  button { display: inline-flex; align-items: center; gap: 6px; padding: 7px 16px; font-size: 12.5px; font-family: inherit;
-    cursor: pointer; color: var(--color-text-secondary); background: transparent; border: none; border-radius: 8px; transition: all .2s;
-    em { font-style: normal; font-size: 10px; opacity: .7; }
-    &:hover:not(.active) { color: var(--color-text-primary); background: var(--color-bg-hover); }
-    &.active { color: var(--color-on-primary); background: var(--color-primary); font-weight: 600; } } }
-.fi-nav-icon { font-size: 13px; }
-.fi-cover { display: flex; gap: 18px; flex-wrap: wrap;
-  span { display: inline-flex; align-items: baseline; gap: 6px; font-size: 11px; color: var(--color-text-muted);
-    i { font-style: normal; } b { font-size: 16px; font-weight: 700; color: var(--color-primary); font-variant-numeric: tabular-nums; } } }
-
 .fi-period-bar { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; }
+.fi-source-group { display: flex; align-items: center; gap: 16px; flex: 1; }
 .fi-source { display: inline-flex; align-items: center; gap: 7px; font-size: 11px; color: var(--color-text-muted);
-  i { width: 6px; height: 6px; border-radius: 50%; background: var(--color-primary); } }
+  i { width: 6px; height: 6px; border-radius: 50%; background: var(--color-primary); }
+  &--top i { background: var(--color-warning); } }
 
 .fi-grid { flex: 1; min-height: 0; display: grid; gap: 12px; }
-.fi-grid--full {
+.fi-grid--merged {
   grid-template-columns: 5fr 3.4fr 3.6fr;
   grid-template-rows: 1fr 1fr;
-  .fi-passrate { grid-column: 1; grid-row: 1; }
+  .fi-trend { grid-column: 1; grid-row: 1; }
   .fi-volume { grid-column: 2; grid-row: 1; }
-  .fi-workshop { grid-column: 3; grid-row: 1; }
-  .fi-cross { grid-column: 1; grid-row: 2; }
-  .fi-heat { grid-column: 2; grid-row: 2; }
+  .fi-ws-trend { grid-column: 3; grid-row: 1; }
+  .fi-ws-compare { grid-column: 1; grid-row: 2; }
+  .fi-structure { grid-column: 2; grid-row: 2; }
   .fi-facts { grid-column: 3; grid-row: 2; }
-}
-.fi-grid--top {
-  grid-template-columns: 5fr 3.4fr 3.6fr;
-  grid-template-rows: 1fr 1fr;
-  .fi-facts { grid-column: 1; grid-row: 1; }
-  .fi-workshop { grid-column: 2; grid-row: 1; }
-  .fi-tagpie { grid-column: 3; grid-row: 1; }
-  .fi-month { grid-column: 1; grid-row: 2; }
-  .fi-owner { grid-column: 2; grid-row: 2; }
-  .fi-line { grid-column: 3; grid-row: 2; }
 }
 .fi { min-height: 0; display: flex; flex-direction: column;
   :deep(.screen-card__body) { flex: 1; min-height: 0; display: flex; flex-direction: column; }

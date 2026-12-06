@@ -23,6 +23,8 @@
  *   - 月度：用 ISO 周历从周次推导（该周周四所在月），节点日期仅作展示
  */
 
+import { normalizeWorkshop } from './workshop.js'
+
 const pad2 = n => String(n).padStart(2, '0')
 const text = v => (v == null ? '' : String(v).trim())
 const norm = v => text(v).replace(/\s+/g, '')
@@ -224,7 +226,7 @@ export function parseFirstInspection(sheets = []) {
       row: head._row,
       weekKey: wk.key, weekLabel: wk.label, weekNo: wk.no,
       monthKey: mo.key, monthLabel: mo.label, monthNo: mo.no,
-      workshop: get('workshop') || '未填写',
+      workshop: normalizeWorkshop(get('workshop')) || '未填写',
       line: get('line'),
       owner: get('owner'),
       dueDate: due ? localDate(due) : '',

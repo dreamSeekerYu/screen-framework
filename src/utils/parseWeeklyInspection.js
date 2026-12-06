@@ -14,6 +14,8 @@
  * 月度口径：ISO 周历，以该周周四所在月份归属（与 TOP 明细保持一致）
  */
 
+import { normalizeWorkshop } from './workshop.js'
+
 const pad2 = n => String(n).padStart(2, '0')
 const text = v => (v == null ? '' : String(v).trim())
 
@@ -81,7 +83,7 @@ export function parseWeeklyInspection(sheets = []) {
   const metricMap = new Map()
   for (let i = sec.start + 1; i < sec.end; i++) {
     const r = rows[i]
-    const workshop = text(r['车间'])
+    const workshop = normalizeWorkshop(r['车间'])
     const metric = text(r['/'])
     if (!workshop || workshop === '车间' || !/^(检验数|合格数|合格率)$/.test(metric)) continue
     const vals = {}
