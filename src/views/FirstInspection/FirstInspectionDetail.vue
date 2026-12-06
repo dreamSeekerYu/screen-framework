@@ -96,7 +96,7 @@
             </div>
           </section>
 
-          <!-- 措施明细：同字段合并，按措施序号 1/2/3 逐条列出 -->
+          <!-- 措施明细：原因类按字段合并；临时/长期措施按序号左右逐项对比 -->
           <section class="fid-col fid-measures">
             <div class="fid-block-head"><span class="fid-block-bar"></span>措施明细（{{ current.measureCount }} 条）</div>
             <div class="fid-merge-list">
@@ -105,6 +105,15 @@
                 <div v-for="v in f.values" :key="f.key + '-' + v.idx" class="fid-merge-line">
                   <span v-if="f.values.length > 1" class="fid-merge-no">{{ v.idx }}</span>
                   <span class="fid-merge-text">{{ v.text }}</span>
+                </div>
+              </div>
+              <div class="fid-merge-item fid-compare">
+                <div class="fid-merge-label">临时 / 长期措施对比<span class="fid-merge-count">{{ compareRows.length }}</span></div>
+                <div class="fid-compare-head"><span>临时措施</span><span></span><span>长期措施</span></div>
+                <div v-for="r in compareRows" :key="r.idx" class="fid-compare-row">
+                  <div class="fid-compare-cell" :class="{ 'is-empty': !r.temp }">{{ r.temp || '—' }}</div>
+                  <span class="fid-compare-no">{{ r.idx }}</span>
+                  <div class="fid-compare-cell" :class="{ 'is-empty': !r.long }">{{ r.long || '—' }}</div>
                 </div>
               </div>
             </div>
@@ -208,12 +217,10 @@ const tableRows = computed(() => {
 
 const current = computed(() => tableRows.value[activeIndex.value] || null)
 
-/* 措施明细按字段合并：同字段的多条值归为一组，保留措施序号便于跨字段对照 */
+/* 原因类字段按字段合并；临时/长期措施另行按序号左右逐项对比 */
 const MEASURE_FIELDS = [
   { key: 'cause', label: '原因分析' },
   { key: 'outflow', label: '流出原因' },
-  { key: 'tempAction', label: '临时措施' },
-  { key: 'longAction', label: '长期措施' },
   { key: 'remark', label: '备注' },
 ]
 const mergedMeasureFields = computed(() => {
@@ -225,6 +232,11 @@ const mergedMeasureFields = computed(() => {
     return { ...f, values }
   }).filter(f => f.values.length)
 })
+const compareRows = computed(() => (current.value?.measures || []).map(m => ({
+  idx: m.idx,
+  temp: String(m.tempAction || '').trim(),
+  long: String(m.longAction || '').trim(),
+})))
 
 watch(tableRows, () => { if (activeIndex.value >= tableRows.value.length) activeIndex.value = 0 })
 
@@ -324,7 +336,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
 .fid-measures { grid-column: 2; }
 .fid-block-head { display: flex; align-items: center; gap: 6px; margin-bottom: 7px; font-size: 12px; font-weight: 700; color: var(--color-text-primary); }
 .fid-block-bar { width: 3px; height: 13px; border-radius: 2px; background: var(--color-primary); }
-.fid-info-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.fid-info-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 .fid-info-cell { padding: 5px 8px; border: 1px solid var(--color-border-light); border-radius: 7px; background: var(--color-bg-card);
   display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .fid-info-label { font-size: 9.5px; color: var(--color-text-muted); white-space: nowrap; }
@@ -346,6 +358,19 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
 .fid-merge-no { flex: 0 0 auto; min-width: 16px; height: 16px; display: inline-flex; align-items: center; justify-content: center;
   border-radius: 5px; font-size: 9.5px; font-weight: 700; color: var(--color-on-primary); background: var(--color-primary); }
 .fid-merge-text { flex: 1; min-width: 0; }
+
+/* 临时/长期措施：序号居中，左右逐项对比 */
+.fid-compare-head { display: grid; grid-template-columns: minmax(0, 1fr) 22px minmax(0, 1fr); align-items: center;
+  gap: 6px; margin-bottom: 4px; font-size: 9.5px; color: var(--color-text-muted);
+  span:first-child { text-align: right; padding-right: 4px; }
+  span:last-child { text-align: left; padding-left: 4px; } }
+.fid-compare-row { display: grid; grid-template-columns: minmax(0, 1fr) 22px minmax(0, 1fr); align-items: stretch; gap: 6px;
+  & + & { margin-top: 5px; } }
+.fid-compare-cell { min-width: 0; padding: 5px 7px; border: 1px solid var(--color-border-light); border-radius: 6px;
+  background: var(--color-bg-elevated); font-size: 10.5px; line-height: 1.45; color: var(--color-text-secondary); word-break: break-all;
+  &.is-empty { color: var(--color-text-muted); text-align: center; } }
+.fid-compare-no { align-self: center; justify-self: center; min-width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 5px; font-size: 9.5px; font-weight: 700; color: var(--color-on-primary); background: var(--color-primary); }
 
 .fid-gallery { grid-column: 3; }
 .fid-gallery-count { margin-left: auto; font-size: 10px; color: var(--color-text-muted); }
