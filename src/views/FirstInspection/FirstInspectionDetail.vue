@@ -109,11 +109,11 @@
               </div>
               <div class="fid-merge-item fid-compare">
                 <div class="fid-merge-label">临时 / 长期措施对比<span class="fid-merge-count">{{ compareRows.length }}</span></div>
-                <div class="fid-compare-head"><span>临时措施</span><span></span><span>长期措施</span></div>
+                <div class="fid-compare-head"><span class="is-temp">临时措施</span><span></span><span class="is-long">长期措施</span></div>
                 <div v-for="r in compareRows" :key="r.idx" class="fid-compare-row">
-                  <div class="fid-compare-cell" :class="{ 'is-empty': !r.temp }">{{ r.temp || '—' }}</div>
+                  <div class="fid-compare-cell is-temp" :class="{ 'is-empty': !r.temp }">{{ r.temp || '—' }}</div>
                   <span class="fid-compare-no">{{ r.idx }}</span>
-                  <div class="fid-compare-cell" :class="{ 'is-empty': !r.long }">{{ r.long || '—' }}</div>
+                  <div class="fid-compare-cell is-long" :class="{ 'is-empty': !r.long }">{{ r.long || '—' }}</div>
                 </div>
               </div>
             </div>
@@ -134,7 +134,7 @@
                 <ImagePreviewGroup>
                   <Image v-for="(img, i) in grp.items" :key="img.src + i" :src="img.src"
                          :alt="grp.kind" :preview="galleryUrls"
-                         :lazy="false" width="100%" height="76px" fit="cover" shape="rounded">
+                         :lazy="false" width="100%" height="96px" fit="cover" shape="rounded">
                     <template #error><span class="fid-gallery-err">图片加载失败</span></template>
                   </Image>
                 </ImagePreviewGroup>
@@ -290,8 +290,8 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
 
 /* 整体：工具栏固定，主体上下分栏铺满剩余高度，杜绝页面级滚动 */
 .fid { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; overflow: hidden; }
-/* 上下布局：上部表格内部滚动，下部详情占满剩余高度 */
-.fid-main { flex: 1; min-height: 0; display: grid; grid-template-rows: minmax(0, 40fr) minmax(0, 60fr); gap: 10px; }
+/* 上下布局：上部表格内部滚动，下部详情占满剩余高度（大屏下表格略增以显示更多行） */
+.fid-main { flex: 1; min-height: 0; display: grid; grid-template-rows: minmax(0, 47fr) minmax(0, 53fr); gap: 10px; }
 .fid-table-wrap { min-height: 0; overflow: auto; border: 1px solid var(--color-border-light); border-radius: 10px;
   scrollbar-width: thin; scrollbar-color: var(--color-border) transparent;
   &::-webkit-scrollbar { width: 6px; height: 6px; } &::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 3px; } }
@@ -327,9 +327,10 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
   color: var(--color-text-secondary); font-size: 10.5px;
   &--danger { color: var(--color-danger); background: var(--color-danger-bg); border-color: transparent; font-weight: 700; } }
 
-/* 下部详情：问题信息 / 措施明细 / 图片三列并排，各区内部滚动 */
+/* 下部详情：问题信息 / 措施明细 / 图片三列并排，各区内部滚动
+   大屏重新分配列宽：信息收窄、措施加宽以容纳左右对比、图片居中 */
 .fid-detail-body { flex: 1; min-height: 0; display: grid;
-  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.35fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.5fr) minmax(0, 1.02fr);
   gap: 10px; padding: 10px 12px; overflow: hidden; }
 .fid-col { min-width: 0; min-height: 0; overflow-y: auto; padding-right: 4px; }
 .fid-info { grid-column: 1; }
@@ -359,15 +360,17 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
   border-radius: 5px; font-size: 9.5px; font-weight: 700; color: var(--color-on-primary); background: var(--color-primary); }
 .fid-merge-text { flex: 1; min-width: 0; }
 
-/* 临时/长期措施：序号居中，左右逐项对比 */
+/* 临时/长期措施：序号居中，左右逐项对比；两侧用语义色条区分，便于快速扫读 */
 .fid-compare-head { display: grid; grid-template-columns: minmax(0, 1fr) 22px minmax(0, 1fr); align-items: center;
-  gap: 6px; margin-bottom: 4px; font-size: 9.5px; color: var(--color-text-muted);
-  span:first-child { text-align: right; padding-right: 4px; }
-  span:last-child { text-align: left; padding-left: 4px; } }
+  gap: 6px; margin-bottom: 4px; font-size: 9.5px;
+  span:first-child { text-align: right; padding-right: 4px; color: var(--color-warning); font-weight: 700; }
+  span:last-child { text-align: left; padding-left: 4px; color: var(--color-success); font-weight: 700; } }
 .fid-compare-row { display: grid; grid-template-columns: minmax(0, 1fr) 22px minmax(0, 1fr); align-items: stretch; gap: 6px;
   & + & { margin-top: 5px; } }
-.fid-compare-cell { min-width: 0; padding: 5px 7px; border: 1px solid var(--color-border-light); border-radius: 6px;
+.fid-compare-cell { min-width: 0; padding: 5px 8px; border: 1px solid var(--color-border-light); border-radius: 6px;
   background: var(--color-bg-elevated); font-size: 10.5px; line-height: 1.45; color: var(--color-text-secondary); word-break: break-all;
+  &.is-temp { border-left: 2px solid var(--color-warning); }
+  &.is-long { border-left: 2px solid var(--color-success); }
   &.is-empty { color: var(--color-text-muted); text-align: center; } }
 .fid-compare-no { align-self: center; justify-self: center; min-width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center;
   border-radius: 5px; font-size: 9.5px; font-weight: 700; color: var(--color-on-primary); background: var(--color-primary); }
@@ -381,7 +384,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
   &.is-scene { background: color-mix(in srgb, var(--color-primary) 16%, transparent); color: var(--color-primary); }
   &.is-fix { background: color-mix(in srgb, #2fbf71 18%, transparent); color: #2fbf71; } }
 .fid-gallery-group :deep(.sc-image-preview-group) { display: flex; flex-wrap: wrap; gap: 6px; }
-.fid-gallery-group :deep(.sc-image) { width: 100px !important; height: 68px !important; border: 1px solid var(--color-border-light); }
+.fid-gallery-group :deep(.sc-image) { width: 118px !important; height: 88px !important; border: 1px solid var(--color-border-light); }
 .fid-gallery-err { font-size: 10px; color: var(--color-text-muted); }
 .fid-gallery-empty { padding: 10px; border: 1px dashed var(--color-border-light); border-radius: 8px;
   color: var(--color-text-muted); font-size: 11px; text-align: center; }
