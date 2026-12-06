@@ -95,15 +95,15 @@
 
             <ScreenCard class="fi fi-facts" :show-corners="false">
               <template #title><div class="fi-title">关键事实</div></template>
-              <template #subTitle><div class="fi-sub">{{ fullLabel }} · 自动提炼</div></template>
-              <div class="fi-facts-body">
-                <div v-for="(f, i) in fullFacts" :key="i" class="fi-fact" :class="`is-${f.tone}`">
-                  <span class="fi-fact-ico">{{ f.icon }}</span>
-                  <div class="fi-fact-main">
-                    <b>{{ f.label }}</b>
-                    <p>{{ f.text }}</p>
-                  </div>
-                </div>
+              <template #subTitle><div class="fi-sub">{{ fullLabel }} · 数据要点</div></template>
+              <template #extra>
+                <StatusTag type="info" effect="light" size="small" :text="`${fullFacts.length} 条`" round />
+              </template>
+              <div class="fi-facts-list">
+                <p v-for="(f, i) in fullFacts" :key="i" class="fi-fact">
+                  <span class="fi-fact__dot" :style="{ background: factColors[i % factColors.length] }"></span>
+                  <span v-html="f"></span>
+                </p>
               </div>
             </ScreenCard>
           </div>
@@ -137,15 +137,15 @@
           <div class="fi-grid fi-grid--top">
             <ScreenCard class="fi fi-facts" :show-corners="false">
               <template #title><div class="fi-title">TOP 关键事实</div></template>
-              <template #subTitle><div class="fi-sub">{{ topLabel }} · 自动提炼</div></template>
-              <div class="fi-facts-body">
-                <div v-for="(f, i) in topFacts" :key="i" class="fi-fact" :class="`is-${f.tone}`">
-                  <span class="fi-fact-ico">{{ f.icon }}</span>
-                  <div class="fi-fact-main">
-                    <b>{{ f.label }}</b>
-                    <p>{{ f.text }}</p>
-                  </div>
-                </div>
+              <template #subTitle><div class="fi-sub">{{ topLabel }} · 数据要点</div></template>
+              <template #extra>
+                <StatusTag type="info" effect="light" size="small" :text="`${topFacts.length} 条`" round />
+              </template>
+              <div class="fi-facts-list">
+                <p v-for="(f, i) in topFacts" :key="i" class="fi-fact">
+                  <span class="fi-fact__dot" :style="{ background: factColors[i % factColors.length] }"></span>
+                  <span v-html="f"></span>
+                </p>
               </div>
             </ScreenCard>
 
@@ -199,6 +199,7 @@ import StatusTag from '@/components/common/StatusTag.vue'
 import BaseChart from '@/components/chart/BaseChart.vue'
 import FirstInspectionDetail from './FirstInspectionDetail.vue'
 import { loadData } from '@/utils/dataLoader.js'
+import { escapeHtml } from '@/utils/html.js'
 import {
   parseFirstInspection, statsForPeriod, trendSeries,
   workshopPeriodMatrix, ownerRanking, tagWorkshopMatrix,
@@ -223,6 +224,7 @@ const activeTab = ref('full')
 
 const fmt = v => (v == null || isNaN(+v)) ? '—' : (+v).toLocaleString('zh-CN')
 const pct = (v, total) => (total > 0 ? Math.round(v / total * 100) : 0)
+const factColors = [chartC.primary, chartC.info, chartC.warning, chartC.success, chartC.danger, chartC.accent]
 const rateText = v => `${(v * 100).toFixed(2)}`
 
 function defaultFullPeriod() {
@@ -452,12 +454,16 @@ const fullFacts = computed(() => {
   const list = []
   const best = s.bestWorkshop
   const worst = s.worstWorkshop
-  if (best) list.push({ icon: '🏆', tone: 'success', label: '表现最佳', text: `${best.name} · ${rateText(best.rate)}%（${fmt(best.inspections)} 件）` })
-  if (worst) list.push({ icon: '⚠️', tone: 'warning', label: '重点关注', text: `${worst.name} · ${rateText(worst.rate)}%（不良 ${fmt(worst.fail)} 件）` })
+  if (best && worst) {
+    list.push(`<b>车间表现分化：</b>${escapeHtml(best.name)}一次交检率 ${rateText(best.rate)}% 最优，${escapeHtml(worst.name)} 为 ${rateText(worst.rate)}%，相差 ${Math.max(0, (best.rate - worst.rate) * 100).toFixed(2)} 个百分点。`)
+  }
   const peak = [...fullTrend.value].sort((a, b) => b.fail - a.fail)[0]
-  if (peak) list.push({ icon: '📉', tone: 'info', label: '不良峰值', text: `${peak.label} · ${fmt(peak.fail)} 件不良，合格率 ${rateText(peak.rate)}%` })
+  if (peak) list.push(`<b>不良峰值：</b>${escapeHtml(peak.label)}不良 ${fmt(peak.fail)} 件为周期内最高，合格率 ${rateText(peak.rate)}%，建议列为专项复盘对象。`)
   const total = fullModel.value?.total
-  if (total) list.push({ icon: '📦', tone: 'primary', label: '累计检验', text: `${fmt(total.inspections)} 件 · 累计合格率 ${rateText(total.pass / total.inspections)}%` })
+  if (total && total.inspections) {
+    list.push(`<b>整体水平：</b>累计检验 ${fmt(total.inspections)} 件、合格 ${fmt(total.pass)} 件，综合一次交检率 ${rateText(total.pass / total.inspections)}%。`)
+  }
+  if (worst && worst.fail) list.push(`<b>改善重点：</b>${escapeHtml(worst.name)}不良 ${fmt(worst.fail)} 件居首，应优先排查流出原因并跟踪闭环。`)
   return list
 })
 
@@ -554,11 +560,13 @@ const linePieOpt = computed(() => {
 const topFacts = computed(() => {
   const s = topStats.value
   const list = []
-  list.push({ icon: '🏭', tone: 'primary', label: '高频车间', text: `${s.topWorkshop.name} · ${s.topWorkshop.count} 项，占 ${pct(s.topWorkshop.count, s.count)}%` })
-  if (s.lineDist[0]) list.push({ icon: '⚙️', tone: 'info', label: '高发线体', text: `${s.lineDist[0].name} · ${s.lineDist[0].count} 项` })
-  if (s.ownerDist[0]) list.push({ icon: '👤', tone: 'warning', label: '责任集中', text: `${s.ownerDist[0].name} · ${s.ownerDist[0].count} 项` })
-  if (s.tagDist[0]) list.push({ icon: '🏷️', tone: 'success', label: '主因类别', text: `${s.tagDist[0].name} · ${s.tagDist[0].count} 项` })
-  if (s.multiMeasureCount) list.push({ icon: '🔁', tone: 'warning', label: '多次对策', text: `${s.multiMeasureCount} 项问题需多条措施闭环` })
+  if (s.topWorkshop?.name) {
+    list.push(`<b>问题集中车间：</b>${escapeHtml(s.topWorkshop.name)} ${s.topWorkshop.count} 项，占本期 ${pct(s.topWorkshop.count, s.count)}%，资源应优先投向高发车间。`)
+  }
+  if (s.lineDist[0]) list.push(`<b>高发线体：</b>${escapeHtml(s.lineDist[0].name)}涉及 ${s.lineDist[0].count} 项，建议列为专项跟踪对象。`)
+  if (s.ownerDist[0]) list.push(`<b>责任集中：</b>${escapeHtml(s.ownerDist[0].name)}承担 ${s.ownerDist[0].count} 项，需关注整改措施闭环进度。`)
+  if (s.tagDist[0]) list.push(`<b>主因类别：</b>以${escapeHtml(s.tagDist[0].name)}为主（${s.tagDist[0].count} 项），可从源头类别治理切入。`)
+  if (s.multiMeasureCount) list.push(`<b>多次对策：</b>${s.multiMeasureCount} 项问题需多条措施闭环，应跟踪逐条落实情况。`)
   return list
 })
 
@@ -622,8 +630,6 @@ function openDetail() {
   .fi-month { grid-column: 1; grid-row: 2; }
   .fi-owner { grid-column: 2; grid-row: 2; }
   .fi-line { grid-column: 3; grid-row: 2; }
-  .fi-facts-body { grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: stretch;
-    .fi-fact:last-child:nth-child(odd) { grid-column: 1 / -1; } }
 }
 .fi { min-height: 0; display: flex; flex-direction: column;
   :deep(.screen-card__body) { flex: 1; min-height: 0; display: flex; flex-direction: column; }
@@ -632,16 +638,16 @@ function openDetail() {
 .fi-sub { font-size: 11px; letter-spacing: .1px; color: var(--color-text-muted); }
 .fi-chart { flex: 1; min-height: 100px; width: 100%; }
 
-.fi-facts-body { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; align-content: start; }
-.fi-fact { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid var(--color-border-light);
-  border-radius: 10px; background: var(--color-bg-soft);
-  &-ico { flex: 0 0 auto; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;
-    border-radius: 8px; font-size: 15px; background: color-mix(in srgb, var(--color-primary) 12%, transparent); }
-  &-main { min-width: 0; b { display: block; font-size: 11px; color: var(--color-text-muted); font-weight: 500; }
-    p { margin: 3px 0 0; font-size: 12.5px; font-weight: 600; color: var(--color-text-primary);
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } }
-  &.is-info &-ico { background: color-mix(in srgb, var(--color-info) 14%, transparent); }
-  &.is-warning &-ico { background: color-mix(in srgb, var(--color-warning) 16%, transparent); }
-  &.is-success &-ico { background: color-mix(in srgb, var(--color-success) 14%, transparent); }
+.fi-facts-list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 6px;
+  scrollbar-width: thin; scrollbar-color: var(--color-border) transparent;
+  &::-webkit-scrollbar { width: 5px; } &::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 3px; } }
+.fi-fact { display: flex; gap: 10px; padding: 9px 11px; border: 1px solid var(--color-border-light);
+  border-left: 3px solid var(--color-primary); border-radius: 8px; background: var(--color-bg-soft);
+  font-size: 12px; line-height: 1.55; color: var(--color-text-secondary);
+  transition: background .2s, border-color .2s;
+  b { color: var(--color-text-primary); font-weight: 700; }
+  &:hover { background: var(--color-bg-hover); border-color: var(--color-border); }
+  &__dot { flex-shrink: 0; width: 6px; height: 6px; border-radius: 50%; margin-top: 7px;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 12%, transparent); }
 }
 </style>
