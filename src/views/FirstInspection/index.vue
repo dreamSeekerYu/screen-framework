@@ -110,7 +110,7 @@
         </template>
 
         <!-- ============ 重要问题 TOP 专题（一次交检台账口径） ============ -->
-        <template v-else-if="activeTab === 'top'">
+        <template v-else>
           <div class="fi-period-bar">
             <span class="fi-source"><i></i>数据源：一次交检台账 · 重要问题 TOP 项（非全量口径）</span>
             <select v-model="topPeriod" class="fi-period-select">
@@ -186,77 +186,16 @@
             </ScreenCard>
           </div>
         </template>
-
-        <!-- ============ 明细台账（合并单元格） ============ -->
-        <template v-else>
-          <div class="fi-period-bar">
-            <span class="fi-source"><i></i>数据源：一次交检台账 · 重要问题 TOP 项</span>
-            <select v-model="topPeriod" class="fi-period-select">
-              <option value="all">全部{{ dimension === 'week' ? '周次' : '月份' }}</option>
-              <option v-for="p in topPeriods" :key="p.key" :value="p.key">{{ p.label }}</option>
-            </select>
-            <StatusTag type="info" effect="light" size="small" :text="`${ledgerGroups.length} 组`" round />
-          </div>
-          <ScreenCard class="fi fi-table-card" :show-corners="false">
-            <template #title><div class="fi-title">一次交检问题明细台账</div></template>
-            <template #subTitle>
-              <div class="fi-sub">{{ topLabel }} · 共 {{ ledgerRows.length }} 个问题 / {{ ledgerMeasureRows }} 条措施（问题级字段已合并单元格）</div>
-            </template>
-            <div class="fi-table-wrap">
-              <table class="fi-ledger-table">
-                <thead>
-                  <tr>
-                    <th style="width:5%">序号</th>
-                    <th style="width:6%">周次</th>
-                    <th style="width:5%">车间</th>
-                    <th style="width:5%">线体</th>
-                    <th style="width:7%">责任人</th>
-                    <th style="width:8%">节点</th>
-                    <th style="width:15%">问题描述</th>
-                    <th style="width:16%">原因分析</th>
-                    <th style="width:9%">流出原因</th>
-                    <th style="width:14%">临时措施</th>
-                    <th style="width:14%">长期措施</th>
-                    <th style="width:9%">标签</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <template v-for="g in ledgerGroups" :key="g.id">
-                    <tr v-for="(m, mi) in g.measures" :key="g.id + '-' + mi"
-                        :class="{ 'is-active': g.id === activeLedgerId }" @click="openDetail('', g.id)">
-                      <template v-if="mi === 0">
-                        <td class="is-seq" :rowspan="g.measures.length">{{ g.seq }}</td>
-                        <td :rowspan="g.measures.length">{{ g.weekLabel }}</td>
-                        <td :rowspan="g.measures.length">{{ g.workshop }}</td>
-                        <td :rowspan="g.measures.length">{{ g.line || '—' }}</td>
-                        <td :rowspan="g.measures.length">{{ g.owner || '—' }}</td>
-                        <td :rowspan="g.measures.length">{{ g.dueDate || '—' }}</td>
-                        <td class="is-left" :rowspan="g.measures.length" :title="g.description">{{ g.description }}</td>
-                      </template>
-                      <td class="is-left" :title="m.cause">{{ m.cause || '—' }}</td>
-                      <td class="is-left" :title="m.outflow">{{ m.outflow || '—' }}</td>
-                      <td class="is-left" :title="m.tempAction">{{ m.tempAction || '—' }}</td>
-                      <td class="is-left" :title="m.longAction">{{ m.longAction || '—' }}</td>
-                      <td><span v-if="m.tag" class="fi-tag">{{ m.tag }}</span><span v-else>—</span></td>
-                    </tr>
-                  </template>
-                  <tr v-if="!ledgerGroups.length"><td class="fi-empty" colspan="12">暂无匹配记录</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </ScreenCard>
-        </template>
       </div>
     </template>
 
     <FirstInspectionDetail v-model="detailVisible" :model="topModel" :dimension="dimension"
-                           :periods="topPeriods" :initial-period="topPeriod"
-                           :focus-id="detailFocusId" />
+                           :periods="topPeriods" initial-period="all" />
   </div>
 </template>
 
 <script setup>
-import { ref, computed, watch, onMounted, nextTick } from 'vue'
+import { ref, computed, onMounted, nextTick } from 'vue'
 import ScreenHeader from '@/components/layout/ScreenHeader.vue'
 import ScreenCard from '@/components/common/ScreenCard.vue'
 import StatCard from '@/components/common/StatCard.vue'
@@ -286,9 +225,7 @@ const dimension = ref('week')
 const fullPeriod = ref('all')
 const topPeriod = ref('all')
 const detailVisible = ref(false)
-const detailFocusId = ref('')
 const activeTab = ref('full')
-const activeLedgerId = ref('')
 
 const fmt = v => (v == null || isNaN(+v)) ? '—' : (+v).toLocaleString('zh-CN')
 const pct = (v, total) => (total > 0 ? Math.round(v / total * 100) : 0)
@@ -350,7 +287,6 @@ const topStats = computed(() => statsForPeriod(topModel.value, dimension.value, 
 const tabDefs = computed(() => [
   { key: 'full', label: '全量交检表现', icon: '📈', count: fullPeriods.value.length },
   { key: 'top', label: '重要问题 TOP', icon: '🎯', count: topModel.value?.problems?.length || 0 },
-  { key: 'ledger', label: '问题明细台账', icon: '📋', count: ledgerRows.value.length },
 ])
 const cover = computed(() => ({
   workshops: topModel.value?.workshops?.length || 0,
@@ -650,22 +586,10 @@ const topFacts = computed(() => {
   return list
 })
 
-/* ---------- 明细台账 ---------- */
-const ledgerRows = computed(() => (topModel.value?.problems || []).filter(p =>
-  topPeriod.value === 'all' || p[dimension.value === 'month' ? 'monthKey' : 'weekKey'] === topPeriod.value))
-const ledgerMeasureRows = computed(() => ledgerRows.value.reduce((s, p) => s + p.measureCount, 0))
-const ledgerGroups = computed(() => ledgerRows.value.map(p => ({
-  id: p.id, seq: p.seq, weekLabel: p.weekLabel, workshop: p.workshop, line: p.line,
-  owner: p.owner, dueDate: p.dueDate, description: p.description, measures: p.measures,
-})))
-
-function openDetail(id = '', focusId = '') {
-  detailFocusId.value = focusId || id
-  activeLedgerId.value = focusId || id
+/* ---------- 明细台账弹窗 ---------- */
+function openDetail() {
   detailVisible.value = true
 }
-
-watch(ledgerGroups, () => { if (activeLedgerId.value && !ledgerGroups.value.some(g => g.id === activeLedgerId.value)) activeLedgerId.value = '' })
 </script>
 
 <style lang="scss" scoped>
@@ -742,23 +666,4 @@ watch(ledgerGroups, () => { if (activeLedgerId.value && !ledgerGroups.value.some
   &.is-warning &-ico { background: color-mix(in srgb, var(--color-warning) 16%, transparent); }
   &.is-success &-ico { background: color-mix(in srgb, var(--color-success) 14%, transparent); }
 }
-
-.fi-table-card { flex: 1; min-height: 0; }
-.fi-table-wrap { flex: 1; min-height: 0; overflow: auto; border: 1px solid var(--color-border-light); border-radius: 10px;
-  scrollbar-width: thin; scrollbar-color: var(--color-border) transparent;
-  &::-webkit-scrollbar { width: 7px; height: 7px; } &::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 4px; } }
-.fi-ledger-table { width: 100%; border-collapse: collapse; font-size: 11.5px;
-  th { position: sticky; top: 0; z-index: 2; padding: 9px 8px; text-align: left; white-space: nowrap; font-weight: 600;
-    color: var(--color-primary); background: var(--color-bg-elevated); border-bottom: 1px solid var(--color-border); }
-  td { padding: 7px 8px; border-bottom: 1px solid var(--color-border-light); color: var(--color-text-secondary); vertical-align: middle; }
-  tbody tr { cursor: pointer; transition: background .15s;
-    &:hover { background: var(--color-bg-hover); }
-    &.is-active { background: color-mix(in srgb, var(--color-primary) 12%, transparent); } }
-  .is-left { white-space: normal; line-height: 1.5; min-width: 90px; }
-  .is-seq { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--color-primary); text-align: center; }
-  td[rowspan] { background: var(--color-bg-soft); font-weight: 500; color: var(--color-text-primary); }
-  .fi-empty { padding: 30px; text-align: center; color: var(--color-text-muted); }
-}
-.fi-tag { display: inline-block; padding: 2px 7px; border-radius: 9px; font-size: 10px; white-space: nowrap;
-  color: var(--color-info); background: color-mix(in srgb, var(--color-info) 12%, transparent); }
 </style>
