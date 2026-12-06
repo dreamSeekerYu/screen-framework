@@ -31,7 +31,9 @@
     </template>
 
     <div class="fid">
-      <!-- 问题列表（左侧） -->
+      <!-- 主体：上部表格 + 下部详情 -->
+      <div class="fid-main">
+      <!-- 上部：问题列表 -->
       <div class="fid-table-wrap">
         <table class="fid-table">
           <thead>
@@ -64,7 +66,7 @@
         </table>
       </div>
 
-      <!-- 选中问题详情（右侧） -->
+      <!-- 下部：选中问题详情 -->
       <div v-if="current" class="fid-detail">
         <div class="fid-detail-head">
           <div class="fid-detail-title">
@@ -138,6 +140,7 @@
             <div v-else class="fid-gallery-empty">该记录暂无现场或整改图片</div>
           </section>
         </div>
+      </div>
       </div>
     </div>
   </Dialog>
@@ -260,7 +263,10 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
   &--search input { width: 180px; }
 }
 
-.fid { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 12px; overflow: hidden; }
+/* 整体：工具栏固定，主体上下分栏铺满剩余高度，杜绝页面级滚动 */
+.fid { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; overflow: hidden; }
+/* 上下布局：上部表格内部滚动，下部详情占满剩余高度 */
+.fid-main { flex: 1; min-height: 0; display: grid; grid-template-rows: minmax(0, 40fr) minmax(0, 60fr); gap: 10px; }
 .fid-table-wrap { min-height: 0; overflow: auto; border: 1px solid var(--color-border-light); border-radius: 10px;
   scrollbar-width: thin; scrollbar-color: var(--color-border) transparent;
   &::-webkit-scrollbar { width: 6px; height: 6px; } &::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 3px; } }
@@ -280,7 +286,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
 .fid-tag { display: inline-block; padding: 2px 7px; border-radius: 9px; font-size: 10px;
   color: var(--color-info); background: color-mix(in srgb, var(--color-info) 12%, transparent); }
 
-.fid-detail { min-height: 0; border: 1px solid var(--color-border-light); border-radius: 10px;
+.fid-detail { min-height: 0; height: 100%; border: 1px solid var(--color-border-light); border-radius: 10px;
   background: var(--color-bg-soft); overflow: hidden; display: flex; flex-direction: column; }
 .fid-detail-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px;
   border-bottom: 1px solid var(--color-border-light); flex-wrap: wrap; flex: 0 0 auto; }
@@ -296,11 +302,13 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
   color: var(--color-text-secondary); font-size: 10.5px;
   &--danger { color: var(--color-danger); background: var(--color-danger-bg); border-color: transparent; font-weight: 700; } }
 
-.fid-detail-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: min-content; gap: 9px;
-  padding: 10px 12px; overflow-y: auto;
-  scrollbar-width: thin; scrollbar-color: var(--color-border) transparent;
-  &::-webkit-scrollbar { width: 6px; } &::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 3px; } }
-.fid-col { min-width: 0; }
+/* 下部详情：问题信息 / 措施明细 / 图片三列并排，各区内部滚动 */
+.fid-detail-body { flex: 1; min-height: 0; display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 10px; padding: 10px 12px; overflow: hidden; }
+.fid-col { min-width: 0; min-height: 0; overflow-y: auto; padding-right: 4px; }
+.fid-info { grid-column: 1; }
+.fid-measures { grid-column: 2; }
 .fid-block-head { display: flex; align-items: center; gap: 6px; margin-bottom: 7px; font-size: 12px; font-weight: 700; color: var(--color-text-primary); }
 .fid-block-bar { width: 3px; height: 13px; border-radius: 2px; background: var(--color-primary); }
 .fid-info-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
@@ -309,7 +317,10 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
 .fid-info-label { font-size: 9.5px; color: var(--color-text-muted); white-space: nowrap; }
 .fid-info-value { font-size: 11px; font-weight: 600; color: var(--color-text-primary); word-break: break-all; }
 
-.fid-measures { grid-column: 1 / -1; }
+.fid-col {
+  scrollbar-width: thin; scrollbar-color: var(--color-border) transparent;
+  &::-webkit-scrollbar { width: 6px; } &::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 3px; }
+}
 .fid-measure-list { display: flex; flex-direction: column; gap: 7px; }
 .fid-measure { padding: 7px 9px; border: 1px solid var(--color-border-light); border-left: 3px solid var(--color-primary);
   border-radius: 8px; background: var(--color-bg-card); }
@@ -324,7 +335,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
 .fid-measure-remark { margin-top: 5px; font-size: 10.5px; color: var(--color-text-muted);
   b { color: var(--color-warning); margin-right: 6px; } }
 
-.fid-gallery { grid-column: 1 / -1; }
+.fid-gallery { grid-column: 3; }
 .fid-gallery-count { margin-left: auto; font-size: 10px; color: var(--color-text-muted); }
 .fid-gallery-groups { display: flex; gap: 12px; flex-wrap: wrap; }
 .fid-gallery-group { flex: 1 1 200px; min-width: 0; }
