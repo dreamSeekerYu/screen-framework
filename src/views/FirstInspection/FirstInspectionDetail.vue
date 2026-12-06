@@ -94,6 +94,13 @@
               <div class="fid-info-cell"><span class="fid-info-label">责任人</span><span class="fid-info-value">{{ current.owner || '—' }}</span></div>
               <div class="fid-info-cell"><span class="fid-info-label">整改节点</span><span class="fid-info-value">{{ current.dueDate || '—' }}</span></div>
             </div>
+            <div v-if="remarkValues.length" class="fid-info-remark">
+              <div class="fid-info-remark-label">备注<span class="fid-merge-count">{{ remarkValues.length }}</span></div>
+              <div v-for="v in remarkValues" :key="v.idx" class="fid-merge-line">
+                <span v-if="remarkValues.length > 1" class="fid-merge-no">{{ v.idx }}</span>
+                <span class="fid-merge-text">{{ v.text }}</span>
+              </div>
+            </div>
           </section>
 
           <!-- 措施明细：原因类按字段合并；临时/长期措施按序号左右逐项对比 -->
@@ -221,8 +228,10 @@ const current = computed(() => tableRows.value[activeIndex.value] || null)
 const MEASURE_FIELDS = [
   { key: 'cause', label: '原因分析' },
   { key: 'outflow', label: '流出原因' },
-  { key: 'remark', label: '备注' },
 ]
+const remarkValues = computed(() => ((current.value?.measures || [])
+  .map(m => ({ idx: m.idx, text: String(m.remark || '').trim() }))
+  .filter(v => v.text)))
 const mergedMeasureFields = computed(() => {
   if (!current.value) return []
   return MEASURE_FIELDS.map(f => {
@@ -342,6 +351,9 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
   display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .fid-info-label { font-size: 9.5px; color: var(--color-text-muted); white-space: nowrap; }
 .fid-info-value { font-size: 11px; font-weight: 600; color: var(--color-text-primary); word-break: break-all; }
+.fid-info-remark { margin-top: 6px; padding: 6px 9px; border: 1px solid var(--color-border-light); border-left: 3px solid var(--color-primary);
+  border-radius: 8px; background: var(--color-bg-card); }
+.fid-info-remark-label { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; font-size: 11px; font-weight: 700; color: var(--color-primary); }
 
 .fid-col {
   scrollbar-width: thin; scrollbar-color: var(--color-border) transparent;
