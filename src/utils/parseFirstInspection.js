@@ -40,29 +40,32 @@ const validText = v => {
   return s
 }
 const localDate = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`
+const BASE = ((typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.BASE_URL) || '/').replace(/\/$/, '')
 
-/* 列语义别名（仅用于识别列，不是取值白名单） */
+/* 列语义别名（仅用于识别列，不是取值白名单）。
+ * 顺序有讲究：先匹配更具体的字段（如「流出原因」）再匹配泛指字段（如「原因」）。 */
 const COLUMNS = {
-  seq: ['序号', '编号', 'no'],
-  week: ['统计周次', '周次', '周度', '统计周', '周期'],
-  workshop: ['车间', '使用车间', '车间模块'],
+  seq: ['序号', '问题编号', '编号', 'no'],
+  week: ['统计周次', '周次', '周度', '统计周', '周期', '关联周期'],
+  workshop: ['使用车间', '车间模块', '所属车间', '车间'],
   line: ['线体', '线别', '产线'],
-  owner: ['责任人', '负责人', '发起人'],
-  dueDate: ['节点', '计划节点', '目标日期', '完成日期'],
-  description: ['问题描述', '异常描述', '描述'],
-  cause: ['原因分析', '原因', '根因'],
-  outflow: ['流出原因', '流出原因分析'],
+  owner: ['责任人', '负责人', '主责人', '发起人', '责任部门'],
+  dueDate: ['整改节点', '计划节点', '目标日期', '完成日期', '节点'],
+  description: ['问题描述', '异常描述', '问题点', '描述'],
+  outflow: ['流出原因分析', '流出原因'],
+  cause: ['原因分析', '根因', '原因'],
   tempAction: ['临时措施', '临时对策'],
-  longAction: ['长期措施', '长期对策', '整改措施'],
-  tag: ['措施标签', '标签'],
+  longAction: ['长期措施', '长期对策', '整改措施', '永久措施'],
+  tag: ['措施标签', '问题类别', '标签'],
   remark: ['备注', '说明'],
 }
 
-/** 图片列前缀：问题图片 / 整改凭证（动态识别 N 张） */
-const IMAGE_PREFIXES = [
-  { key: 'images', prefixes: ['问题图片', '问题照片'] },
-  { key: 'proofs', prefixes: ['整改凭证', '整改图片', '整改照片'] },
-]
+/** 图片列按表头语义动态识别，列数、名称变化均可适配 */
+const IMAGE_HINT = /图片|照片|凭证|影像|image|photo|pic/i
+const PROOF_HINT = /整改|改善|闭环|凭证/
+const isImageHeader = raw => IMAGE_HINT.test(text(raw))
+const imageKind = raw => (PROOF_HINT.test(text(raw)) ? 'proofs' : 'images')
+const looksLikeSrc = v => /^(https?:)?\/\//i.test(v) || /\.(jpe?g|png|gif|webp|bmp)(\?|$)/i.test(v) || /[\\/]/.test(v)
 
 /* 注意：JSON 的 rows 用「表头文字」作 key（非列字母），因此 colMap 存表头文字；
  * 只有 sheet.merges 里的列定位需要列字母，单独用 _letters 映射。 */
@@ -73,10 +76,10 @@ function pickColMap(headers) {
     for (const [letter, raw] of Object.entries(headers || {})) {
       if (used.has(letter)) continue
       const h = norm(raw)
-      // 短别名（≤2字）要求精确匹配，避免「编号」抢占「序号」之外的误配
+      // 短别名（≤2字）要求精确匹配；长别名允许包含匹配，兼容「XX问题描述」等新表头
       const hit = aliases.find(a => {
         const na = norm(a)
-        return na.length <= 2 ? h === na : h === na || h.startsWith(na)
+        return na.length <= 2 ? h === na : h.includes(na)
       })
       if (hit) { map[key] = raw; used.add(letter); break }
     }
@@ -87,17 +90,45 @@ function pickColMap(headers) {
   return map
 }
 
-function pickImageCols(headers) {
-  const out = {}
-  for (const cfg of IMAGE_PREFIXES) {
-    // JSON rows 用表头文字作 key，这里收集表头文字，按末尾数字排序
-    const cols = []
-    for (const raw of Object.values(headers || {})) {
-      const h = norm(raw)
-      if (cfg.prefixes.some(p => h.startsWith(norm(p)))) cols.push(raw)
+/** 按表头语义选表：新增 sheet / 改名 / 顺序变化都不依赖写死名称或索引 */
+function pickSheet(sheets) {
+  const scored = sheets.map(s => {
+    const heads = Object.values(s.headers || {}).map(norm).filter(Boolean)
+    const aliases = Object.values(COLUMNS).flat()
+    let score = heads.filter(h => aliases.some(a => {
+      const na = norm(a)
+      return na.length <= 2 ? h === na : h.includes(na)
+    })).length
+    if (/一次交检|问题明细/.test(s.name || '')) score += 3
+    return { sheet: s, score, rows: (s.rows || []).length }
+  }).filter(x => x.score > 0)
+  if (!scored.length) return sheets[0]
+  scored.sort((a, b) => b.score - a.score || b.rows - a.rows)
+  return scored[0].sheet
+}
+
+/** 图片解析：与来料页面一致，兼容 cells[格].images + sheet.images 映射，也兼容单元格里的路径文本 */
+function resolveImages(group, sheet, headers, kind) {
+  const out = []
+  const seen = new Set()
+  const pool = Array.isArray(sheet?.images) ? sheet.images : []
+  const byId = new Map(pool.map(i => [i.id, i]))
+  for (const [letter, raw] of Object.entries(headers || {})) {
+    if (!isImageHeader(raw) || imageKind(raw) !== kind) continue
+    for (const r of group) {
+      const refs = []
+      const cell = sheet?.cells?.[`${letter}${r._row}`]
+      if (Array.isArray(cell?.images)) refs.push(...cell.images)
+      const direct = validText(r[raw])
+      if (direct && looksLikeSrc(direct)) refs.push(direct)
+      for (const ref of refs) {
+        const img = byId.get(ref)
+        const src = text(img?.src || img?.path || (byId.has(ref) ? '' : ref)).replace(/^\/+/, '')
+        if (!src || seen.has(src)) continue
+        seen.add(src)
+        out.push({ src: `${BASE}/${normalizeImgSrc(src)}`, raw: ref, alt: text(img?.descr) || text(raw) })
+      }
     }
-    cols.sort((a, b) => toNum(text(a).match(/\d+$/)?.[0]) - toNum(text(b).match(/\d+$/)?.[0]))
-    out[cfg.key] = cols
   }
   return out
 }
@@ -154,13 +185,12 @@ function detectBaseYear(rows, dueLetter) {
  * 主解析：JSON sheets → model
  * ============================================================ */
 export function parseFirstInspection(sheets = []) {
-  // 选表：优先「问题明细台账」，否则取行数最多的 sheet
-  let sheet = sheets.find(s => /一次交检|问题明细/.test(s.name || '')) || sheets[0]
+  // 选表：按表头语义评分，兼容新增 sheet / 改名 / 顺序变化
+  const sheet = pickSheet(sheets)
   if (!sheet) return emptyModel()
 
   const headers = sheet.headers || {}
   const colMap = pickColMap(headers)
-  const imgCols = pickImageCols(headers)
   const rows = sheet.rows || []
   const baseYear = detectBaseYear(rows, colMap.dueDate)
 
@@ -174,22 +204,6 @@ export function parseFirstInspection(sheets = []) {
     const wk = weekInfo(head[colMap.week])
     const due = parseDate(head[colMap.dueDate])
     const mo = wk.no ? weekMonthInfo(wk.no, due?.getFullYear() || baseYear) : (due ? monthInfo(due) : { key: '', label: '', no: 0 })
-
-    // 图片：遍历所有图片列，收集有效值（过滤 #VALUE!）
-    const collectImgs = key => {
-      const out = []
-      for (const L of imgCols[key] || []) {
-        for (const r of group) {
-          const v = validText(r[L])
-          if (!v) continue
-          // 可能是路径 / 逗号分隔多张
-          String(v).split(/[,，;；\n]+/).map(s => s.trim()).filter(Boolean).forEach(p => {
-            if (!out.some(x => x.src === p)) out.push({ src: normalizeImgSrc(p), raw: p })
-          })
-        }
-      }
-      return out
-    }
 
     const measures = group.map((r, idx) => ({
       idx: idx + 1,
@@ -215,8 +229,8 @@ export function parseFirstInspection(sheets = []) {
       owner: get('owner'),
       dueDate: due ? localDate(due) : '',
       description: get('description') || '—',
-      images: collectImgs('images'),
-      proofs: collectImgs('proofs'),
+      images: resolveImages(group, sheet, headers, 'images'),
+      proofs: resolveImages(group, sheet, headers, 'proofs'),
       measures,
       measureCount: measures.length,
       tags,
@@ -260,7 +274,8 @@ function buildMergeGroups(sheet, rows, colMap) {
   const rest = rows.filter(r => !consumed.has(r._row))
   const seqMap = new Map()
   for (const r of rest) {
-    const k = validText(r[seqLetter]) || `row-${r._row}`
+    // rows 的 key 是表头文字；seqLetter 只用于定位 merges，不能用来取值
+    const k = validText(r[colMap.seq]) || `row-${r._row}`
     if (!seqMap.has(k)) seqMap.set(k, [])
     seqMap.get(k).push(r)
   }

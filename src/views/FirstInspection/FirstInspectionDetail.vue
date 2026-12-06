@@ -125,7 +125,7 @@
             <div v-if="galleryImages.length" class="fid-gallery-groups">
               <div v-for="grp in galleryGroups" :key="grp.kind" class="fid-gallery-group">
                 <div class="fid-gallery-group-title">
-                  <span class="fid-gallery-kind" :class="grp.kind === '整改凭证' ? 'is-fix' : 'is-scene'">{{ grp.kind }}</span>
+                  <span class="fid-gallery-kind" :class="/整改|改善|凭证/.test(grp.kind) ? 'is-fix' : 'is-scene'">{{ grp.kind }}</span>
                   <span>图片 {{ grp.items.length }} 张</span>
                 </div>
                 <ImagePreviewGroup>
@@ -218,16 +218,17 @@ watch(tableRows, () => { if (activeIndex.value >= tableRows.value.length) active
 
 const galleryImages = computed(() => {
   if (!current.value) return []
-  return [...(current.value.images || []).map(i => ({ ...i, kind: '问题图片' })),
-          ...(current.value.proofs || []).map(i => ({ ...i, kind: '整改凭证' }))]
+  return [...(current.value.images || []).map(i => ({ ...i, kind: i.kind || '问题图片' })),
+          ...(current.value.proofs || []).map(i => ({ ...i, kind: i.kind || '整改凭证' }))]
 })
+/* 图片分组由数据驱动：新增图片类别时自动增加分组，不写死分组名 */
 const galleryGroups = computed(() => {
-  const out = []
-  for (const kind of ['问题图片', '整改凭证']) {
-    const items = galleryImages.value.filter(i => i.kind === kind)
-    if (items.length) out.push({ kind, items })
+  const map = new Map()
+  for (const img of galleryImages.value) {
+    if (!map.has(img.kind)) map.set(img.kind, [])
+    map.get(img.kind).push(img)
   }
-  return out
+  return [...map.entries()].map(([kind, items]) => ({ kind, items }))
 })
 const galleryUrls = computed(() => galleryImages.value.map(i => i.src))
 
