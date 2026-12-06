@@ -95,6 +95,13 @@ export const PAGE_REGISTRY = [
     carousel: null, layout: 'kpi-grid',
   },
   {
+    view: 'FirstInspection', path: '/first-inspection', key: 'FirstInspection',
+    title: '一次交检问题', subtitle: 'First Inspection',
+    icon: 'inspection', business: true, nav: true,
+    badge: '一次 · 交检', desc: '一次交检问题台账，措施明细一对多还原与合并单元格展示，月度/周度动态统计',
+    carousel: null, layout: 'kpi-grid',
+  },
+  {
     // 未完成页：注册保留路由，但不进翻页白名单与首页环形（上线前置 nav: true）
     view: 'LPA', path: '/LPA', key: 'LPA', title: 'LPA', subtitle: 'LPA',
     icon: 'default', business: true, nav: false,
@@ -126,6 +133,7 @@ export const PAGE_ICONS = {
   defect: '<path d="M12 3l9 16H3z"/><path d="M12 9v5M12 17h.01"/>',
   team: '<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-5 6-5s6 1.7 6 5"/><path d="M15 15c3-.4 5 1.2 5 4"/>',
   incoming: '<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/><path d="M7.5 9l9 4"/>',
+  inspection: '<path d="M9 11l2 2 4-4"/><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4V2M17 4V2"/>',
   default: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18"/>',
 }
 

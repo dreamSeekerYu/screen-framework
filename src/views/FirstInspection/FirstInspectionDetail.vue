@@ -1,0 +1,350 @@
+<template>
+  <Dialog v-model="visible" width="96%" top="2vh" title="一次交检问题明细" :show-close="true" :show-fullscreen="false">
+    <template #header-extra>
+      <div class="fid-bar">
+        <div class="fid-nav">
+          <button :disabled="activeIndex <= 0" @click="selectRow(activeIndex - 1)" title="上一条">‹</button>
+          <span class="fid-page">{{ tableRows.length ? activeIndex + 1 : 0 }} / {{ tableRows.length }}</span>
+          <button :disabled="activeIndex >= tableRows.length - 1" @click="selectRow(activeIndex + 1)" title="下一条">›</button>
+        </div>
+        <div class="fid-filters">
+          <label class="fid-filter">
+            <span>{{ dimension === 'week' ? '周次' : '月份' }}</span>
+            <select v-model="selectedPeriod">
+              <option value="all">全部{{ dimension === 'week' ? '周次' : '月份' }}</option>
+              <option v-for="p in periods" :key="p.key" :value="p.key">{{ p.label }}</option>
+            </select>
+          </label>
+          <label class="fid-filter">
+            <span>车间</span>
+            <select v-model="activeWorkshop">
+              <option value="all">全部</option>
+              <option v-for="w in workshopList" :key="w" :value="w">{{ w }}</option>
+            </select>
+          </label>
+          <label class="fid-filter fid-filter--search">
+            <span>搜索</span>
+            <input v-model="keyword" type="text" placeholder="问题描述 / 责任人 / 措施" />
+          </label>
+        </div>
+      </div>
+    </template>
+
+    <div class="fid">
+      <!-- 问题列表（左侧） -->
+      <div class="fid-table-wrap">
+        <table class="fid-table">
+          <thead>
+            <tr>
+              <th style="width:5%">#</th>
+              <th style="width:7%">周期</th>
+              <th style="width:6%">车间</th>
+              <th style="width:6%">线体</th>
+              <th style="width:8%">责任人</th>
+              <th style="width:8%">节点</th>
+              <th style="width:38%">问题描述</th>
+              <th style="width:8%">措施数</th>
+              <th style="width:14%">主标签</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="(r, i) in tableRows" :key="r.id" :class="{ 'is-active': i === activeIndex }" @click="selectRow(i)">
+              <td class="is-idx">{{ i + 1 }}</td>
+              <td>{{ r.weekLabel || r.monthLabel || '—' }}</td>
+              <td>{{ r.workshop }}</td>
+              <td>{{ r.line || '—' }}</td>
+              <td>{{ r.owner || '—' }}</td>
+              <td>{{ r.dueDate || '—' }}</td>
+              <td class="is-left" :title="r.description">{{ r.description }}</td>
+              <td class="is-count">{{ r.measureCount }}</td>
+              <td><span v-if="r.tags[0]" class="fid-tag">{{ r.tags[0] }}</span><span v-else>—</span></td>
+            </tr>
+            <tr v-if="!tableRows.length"><td class="fid-empty" colspan="9">暂无匹配记录</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 选中问题详情（右侧） -->
+      <div v-if="current" class="fid-detail">
+        <div class="fid-detail-head">
+          <div class="fid-detail-title">
+            <span class="fid-detail-no">#{{ current.seq }}</span>
+            <div class="fid-detail-title-main">
+              <h3 :title="current.description">{{ current.description }}</h3>
+              <p>{{ current.workshop }} · {{ current.line || '—' }} · {{ current.owner || '—' }} · {{ current.weekLabel }} · 节点 {{ current.dueDate || '—' }}</p>
+            </div>
+          </div>
+          <div class="fid-detail-meta">
+            <span class="fid-chip fid-chip--danger">{{ current.measureCount }} 条措施</span>
+            <span v-for="t in current.tags" :key="t" class="fid-chip">{{ t }}</span>
+          </div>
+        </div>
+
+        <div class="fid-detail-body">
+          <!-- 问题基础信息 -->
+          <section class="fid-col fid-info">
+            <div class="fid-block-head"><span class="fid-block-bar"></span>问题信息</div>
+            <div class="fid-info-grid">
+              <div class="fid-info-cell"><span class="fid-info-label">统计周次</span><span class="fid-info-value">{{ current.weekLabel }}</span></div>
+              <div class="fid-info-cell"><span class="fid-info-label">所属月份</span><span class="fid-info-value">{{ current.monthLabel || '—' }}</span></div>
+              <div class="fid-info-cell"><span class="fid-info-label">车间</span><span class="fid-info-value">{{ current.workshop }}</span></div>
+              <div class="fid-info-cell"><span class="fid-info-label">线体</span><span class="fid-info-value">{{ current.line || '—' }}</span></div>
+              <div class="fid-info-cell"><span class="fid-info-label">责任人</span><span class="fid-info-value">{{ current.owner || '—' }}</span></div>
+              <div class="fid-info-cell"><span class="fid-info-label">整改节点</span><span class="fid-info-value">{{ current.dueDate || '—' }}</span></div>
+            </div>
+          </section>
+
+          <!-- 措施明细（合并单元格的从行） -->
+          <section class="fid-col fid-measures">
+            <div class="fid-block-head"><span class="fid-block-bar"></span>措施明细（{{ current.measures.length }} 条）</div>
+            <div class="fid-measure-list">
+              <div v-for="m in current.measures" :key="m.idx" class="fid-measure">
+                <div class="fid-measure-head">
+                  <span class="fid-measure-no">{{ m.idx }}</span>
+                  <span v-if="m.tag" class="fid-measure-tag">{{ m.tag }}</span>
+                </div>
+                <div class="fid-measure-grid">
+                  <div class="fid-mcell"><b>原因分析</b><p>{{ m.cause || '—' }}</p></div>
+                  <div class="fid-mcell"><b>流出原因</b><p>{{ m.outflow || '—' }}</p></div>
+                  <div class="fid-mcell"><b>临时措施</b><p>{{ m.tempAction || '—' }}</p></div>
+                  <div class="fid-mcell"><b>长期措施</b><p>{{ m.longAction || '—' }}</p></div>
+                </div>
+                <div v-if="m.remark" class="fid-measure-remark"><b>备注</b>{{ m.remark }}</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 图片区（问题图片 + 整改凭证，统一组件） -->
+          <section class="fid-col fid-gallery">
+            <div class="fid-block-head">
+              <span class="fid-block-bar"></span>问题与整改图片
+              <span class="fid-gallery-count">{{ galleryImages.length }} 张</span>
+            </div>
+            <div v-if="galleryImages.length" class="fid-gallery-groups">
+              <div v-for="grp in galleryGroups" :key="grp.kind" class="fid-gallery-group">
+                <div class="fid-gallery-group-title">
+                  <span class="fid-gallery-kind" :class="grp.kind === '整改凭证' ? 'is-fix' : 'is-scene'">{{ grp.kind }}</span>
+                  <span>图片 {{ grp.items.length }} 张</span>
+                </div>
+                <ImagePreviewGroup>
+                  <Image v-for="(img, i) in grp.items" :key="img.src + i" :src="img.src"
+                         :alt="grp.kind" :preview="galleryUrls"
+                         :lazy="false" width="100%" height="76px" fit="cover" shape="rounded">
+                    <template #error><span class="fid-gallery-err">图片加载失败</span></template>
+                  </Image>
+                </ImagePreviewGroup>
+              </div>
+            </div>
+            <div v-else class="fid-gallery-empty">该记录暂无现场或整改图片</div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </Dialog>
+</template>
+
+<script setup>
+import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
+import Dialog from '@/components/common/Dialog.vue'
+import Image from '@/components/common/Image.vue'
+import ImagePreviewGroup from '@/components/common/ImagePreviewGroup.vue'
+
+const props = defineProps({
+  modelValue: { type: Boolean, default: false },
+  model: { type: Object, default: null },
+  dimension: { type: String, default: 'week' },
+  periods: { type: Array, default: () => [] },
+  initialPeriod: { type: String, default: 'all' },
+  focusId: { type: String, default: '' },
+})
+const emit = defineEmits(['update:modelValue'])
+
+const visible = computed({
+  get: () => props.modelValue,
+  set: v => emit('update:modelValue', v),
+})
+
+const activeIndex = ref(0)
+const selectedPeriod = ref('all')
+const activeWorkshop = ref('all')
+const keyword = ref('')
+
+function defaultPeriodKey() {
+  const keys = props.periods.map(p => p.key)
+  if (props.initialPeriod && props.initialPeriod !== 'all' && keys.includes(props.initialPeriod)) return props.initialPeriod
+  return 'all'
+}
+
+watch(() => props.modelValue, open => {
+  if (!open) return
+  selectedPeriod.value = defaultPeriodKey()
+  activeWorkshop.value = 'all'
+  keyword.value = ''
+  if (props.focusId) {
+    nextTick(() => {
+      const idx = tableRows.value.findIndex(r => r.id === props.focusId)
+      if (idx >= 0) activeIndex.value = idx
+    })
+  } else {
+    activeIndex.value = 0
+  }
+})
+
+const workshopList = computed(() => [...new Set((props.model?.problems || []).map(r => r.workshop).filter(Boolean))]
+  .sort((a, b) => a.localeCompare(b, 'zh-CN', { numeric: true })))
+
+const tableRows = computed(() => {
+  const key = selectedPeriod.value
+  const field = props.dimension === 'week' ? 'weekKey' : 'monthKey'
+  const kw = keyword.value.trim().toLowerCase()
+  return (props.model?.problems || []).filter(r => {
+    if (key !== 'all' && r[field] !== key) return false
+    if (activeWorkshop.value !== 'all' && r.workshop !== activeWorkshop.value) return false
+    if (kw) {
+      const hay = [r.description, r.workshop, r.line, r.owner, ...r.tags, ...r.measures.flatMap(m => [m.cause, m.tempAction, m.longAction])]
+        .filter(Boolean).join(' ').toLowerCase()
+      if (!hay.includes(kw)) return false
+    }
+    return true
+  })
+})
+
+const current = computed(() => tableRows.value[activeIndex.value] || null)
+
+watch(tableRows, () => { if (activeIndex.value >= tableRows.value.length) activeIndex.value = 0 })
+
+const galleryImages = computed(() => {
+  if (!current.value) return []
+  return [...(current.value.images || []).map(i => ({ ...i, kind: '问题图片' })),
+          ...(current.value.proofs || []).map(i => ({ ...i, kind: '整改凭证' }))]
+})
+const galleryGroups = computed(() => {
+  const out = []
+  for (const kind of ['问题图片', '整改凭证']) {
+    const items = galleryImages.value.filter(i => i.kind === kind)
+    if (items.length) out.push({ kind, items })
+  }
+  return out
+})
+const galleryUrls = computed(() => galleryImages.value.map(i => i.src))
+
+function selectRow(i) { activeIndex.value = i }
+function close() { visible.value = false }
+
+function onKeydown(e) {
+  if (!props.modelValue) return
+  if (e.key === 'Escape') { close(); return }
+  if (e.key === 'ArrowDown') { e.preventDefault(); if (activeIndex.value < tableRows.value.length - 1) activeIndex.value++ }
+  if (e.key === 'ArrowUp') { e.preventDefault(); if (activeIndex.value > 0) activeIndex.value-- }
+}
+onMounted(() => document.addEventListener('keydown', onKeydown))
+onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
+</script>
+
+<style lang="scss" scoped>
+.fid-bar { display: flex; align-items: center; gap: 16px; }
+.fid-nav { display: inline-flex; align-items: center; gap: 6px;
+  button { width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center;
+    font-size: 16px; cursor: pointer; color: var(--color-text-primary); background: var(--color-bg-soft);
+    border: 1px solid var(--color-border-light); border-radius: 6px;
+    &:disabled { opacity: .4; cursor: not-allowed; }
+    &:hover:not(:disabled) { border-color: var(--color-primary); } }
+}
+.fid-page { font-size: 11px; font-variant-numeric: tabular-nums; font-weight: 600; color: var(--color-text-secondary); }
+.fid-filters { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.fid-filter { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: var(--color-text-muted);
+  span { white-space: nowrap; }
+  select, input { padding: 5px 10px; font-size: 11px; font-family: inherit; color: var(--color-text-primary);
+    background: var(--color-bg-soft); border: 1px solid var(--color-border-light); border-radius: 6px; outline: none;
+    &:focus { border-color: var(--color-primary); } }
+  &--search input { width: 180px; }
+}
+
+.fid { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 12px; overflow: hidden; }
+.fid-table-wrap { min-height: 0; overflow: auto; border: 1px solid var(--color-border-light); border-radius: 10px;
+  scrollbar-width: thin; scrollbar-color: var(--color-border) transparent;
+  &::-webkit-scrollbar { width: 6px; height: 6px; } &::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 3px; } }
+.fid-table { width: 100%; border-collapse: collapse; font-size: 11px; white-space: nowrap;
+  th { position: sticky; top: 0; z-index: 2; padding: 9px 8px; text-align: center; font-weight: 600;
+    color: var(--color-primary); background: var(--color-bg-elevated); border-bottom: 1px solid var(--color-border); }
+  td { padding: 8px; text-align: center; color: var(--color-text-secondary); border-bottom: 1px solid var(--color-border-light); }
+  tbody tr { cursor: pointer; transition: background .15s;
+    &:hover { background: var(--color-bg-hover); }
+    &.is-active { background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+      td { color: var(--color-text-primary); } } }
+  .is-left { text-align: left; max-width: 260px; overflow: hidden; text-overflow: ellipsis; }
+  .is-idx { color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+  .is-count { font-weight: 700; color: var(--color-primary); font-variant-numeric: tabular-nums; }
+  .fid-empty { padding: 24px; color: var(--color-text-muted); }
+}
+.fid-tag { display: inline-block; padding: 2px 7px; border-radius: 9px; font-size: 10px;
+  color: var(--color-info); background: color-mix(in srgb, var(--color-info) 12%, transparent); }
+
+.fid-detail { min-height: 0; border: 1px solid var(--color-border-light); border-radius: 10px;
+  background: var(--color-bg-soft); overflow: hidden; display: flex; flex-direction: column; }
+.fid-detail-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px;
+  border-bottom: 1px solid var(--color-border-light); flex-wrap: wrap; flex: 0 0 auto; }
+.fid-detail-title { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.fid-detail-no { flex: 0 0 auto; min-width: 30px; height: 24px; padding: 0 8px; display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 12px; background: linear-gradient(90deg, var(--color-primary), var(--color-accent));
+  color: var(--color-on-primary); font-size: 11px; font-weight: 700; }
+.fid-detail-title-main { min-width: 0;
+  h3 { margin: 0; font-size: 13.5px; font-weight: 700; color: var(--color-text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  p { margin: 2px 0 0; font-size: 10.5px; color: var(--color-text-muted); } }
+.fid-detail-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.fid-chip { padding: 3px 10px; border: 1px solid var(--color-border-light); border-radius: 12px; background: var(--color-bg-card);
+  color: var(--color-text-secondary); font-size: 10.5px;
+  &--danger { color: var(--color-danger); background: var(--color-danger-bg); border-color: transparent; font-weight: 700; } }
+
+.fid-detail-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: min-content; gap: 9px;
+  padding: 10px 12px; overflow-y: auto;
+  scrollbar-width: thin; scrollbar-color: var(--color-border) transparent;
+  &::-webkit-scrollbar { width: 6px; } &::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 3px; } }
+.fid-col { min-width: 0; }
+.fid-block-head { display: flex; align-items: center; gap: 6px; margin-bottom: 7px; font-size: 12px; font-weight: 700; color: var(--color-text-primary); }
+.fid-block-bar { width: 3px; height: 13px; border-radius: 2px; background: var(--color-primary); }
+.fid-info-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.fid-info-cell { padding: 5px 8px; border: 1px solid var(--color-border-light); border-radius: 7px; background: var(--color-bg-card);
+  display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.fid-info-label { font-size: 9.5px; color: var(--color-text-muted); white-space: nowrap; }
+.fid-info-value { font-size: 11px; font-weight: 600; color: var(--color-text-primary); word-break: break-all; }
+
+.fid-measures { grid-column: 1 / -1; }
+.fid-measure-list { display: flex; flex-direction: column; gap: 7px; }
+.fid-measure { padding: 7px 9px; border: 1px solid var(--color-border-light); border-left: 3px solid var(--color-primary);
+  border-radius: 8px; background: var(--color-bg-card); }
+.fid-measure-head { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+.fid-measure-no { min-width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 6px; font-size: 10px; font-weight: 700; color: var(--color-on-primary); background: var(--color-primary); }
+.fid-measure-tag { padding: 1px 7px; border-radius: 8px; font-size: 10px; color: var(--color-info);
+  background: color-mix(in srgb, var(--color-info) 12%, transparent); }
+.fid-measure-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 10px; }
+.fid-mcell { min-width: 0; b { display: block; font-size: 9.5px; color: var(--color-primary); }
+  p { margin: 1px 0 0; font-size: 10.5px; line-height: 1.45; color: var(--color-text-secondary); word-break: break-all; } }
+.fid-measure-remark { margin-top: 5px; font-size: 10.5px; color: var(--color-text-muted);
+  b { color: var(--color-warning); margin-right: 6px; } }
+
+.fid-gallery { grid-column: 1 / -1; }
+.fid-gallery-count { margin-left: auto; font-size: 10px; color: var(--color-text-muted); }
+.fid-gallery-groups { display: flex; gap: 12px; flex-wrap: wrap; }
+.fid-gallery-group { flex: 1 1 200px; min-width: 0; }
+.fid-gallery-group-title { display: flex; align-items: center; gap: 6px; margin-bottom: 5px; font-size: 10.5px; color: var(--color-text-secondary); }
+.fid-gallery-kind { padding: 1px 7px; border-radius: 8px; font-size: 10px; font-weight: 600;
+  &.is-scene { background: color-mix(in srgb, var(--color-primary) 16%, transparent); color: var(--color-primary); }
+  &.is-fix { background: color-mix(in srgb, #2fbf71 18%, transparent); color: #2fbf71; } }
+.fid-gallery-group :deep(.sc-image-preview-group) { display: flex; flex-wrap: wrap; gap: 6px; }
+.fid-gallery-group :deep(.sc-image) { width: 100px !important; height: 68px !important; border: 1px solid var(--color-border-light); }
+.fid-gallery-err { font-size: 10px; color: var(--color-text-muted); }
+.fid-gallery-empty { padding: 10px; border: 1px dashed var(--color-border-light); border-radius: 8px;
+  color: var(--color-text-muted); font-size: 11px; text-align: center; }
+</style>
+
+<!-- Dialog 经 Teleport 渲染到 body，scoped :deep() 无法穿透；用 :has(.fid) 精准命中本弹窗 -->
+<style lang="scss">
+.ui-dialog-mask:has(.fid) { overflow: hidden; }
+.ui-dialog-mask:has(.fid) .ui-dialog { height: 94vh; max-height: 94vh; }
+.ui-dialog-mask:has(.fid) .ui-dialog__body {
+  flex: 1; min-height: 0; display: flex; flex-direction: column;
+  overflow: hidden; padding: 12px 16px;
+}
+</style>
