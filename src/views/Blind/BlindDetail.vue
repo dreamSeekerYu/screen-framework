@@ -104,13 +104,25 @@
                 <span class="bld-count">{{ sceneImages.length }} 张</span>
               </div>
               <div v-if="sceneImages.some(x => x.demo)" class="bld-demo-tip">台账图片列为占位符 · 以下为示意图片</div>
-              <ImagePreviewGroup v-if="sceneImages.length">
-                <Image v-for="(img, i) in sceneImages" :key="img.src + i" :src="img.src"
-                       alt="问题现场" width="100%" height="88px" fit="cover" shape="rounded">
-                  <template #error><span class="bld-img-err">图片加载失败</span></template>
-                </Image>
-              </ImagePreviewGroup>
-              <div v-else class="bld-gallery-empty">该记录暂无现场图片</div>
+              <div class="bld-photo-scroll">
+                <div v-if="sceneImages.length" class="bld-photo-grid"
+                     :class="{ 'has-thumbs': sceneImages.length > 1 }"
+                     :style="sceneImages.length > 1
+                       ? { gridTemplateColumns: `repeat(${Math.min(4, sceneImages.length - 1)}, minmax(0, 1fr))` }
+                       : null">
+                  <div v-for="(img, i) in sceneImages" :key="img.src + i"
+                       class="bld-photo-card"
+                       :class="[i === 0 ? 'is-hero' : 'is-thumb', { 'is-active': activeImg === `s${i}` }]"
+                       :title="i === 0 ? '主图 · 点击放大查看' : `缩略图 ${i} · 点击放大查看`"
+                       @click="openImg('s', i)">
+                    <Image :src="img.src" alt="问题现场" fit="contain" width="100%" height="100%" radius="0" :lazy="false">
+                      <template #error><span class="bld-img-err">图片加载失败</span></template>
+                    </Image>
+                  </div>
+                </div>
+                <div v-else class="bld-gallery-empty">该记录暂无现场图片</div>
+              </div>
+              <div class="bld-photo-hint">点击图片可放大查看</div>
             </section>
 
             <!-- 二、问题详情 -->
@@ -165,13 +177,25 @@
                 <span class="bld-count">{{ docImages.length }} 张</span>
               </div>
               <div v-if="docImages.some(x => x.demo)" class="bld-demo-tip">台账凭证列为占位符 · 以下为示意图片</div>
-              <ImagePreviewGroup v-if="docImages.length">
-                <Image v-for="(img, i) in docImages" :key="img.src + i" :src="img.src"
-                       alt="培训考核凭证" width="100%" height="88px" fit="cover" shape="rounded">
-                  <template #error><span class="bld-img-err">图片加载失败</span></template>
-                </Image>
-              </ImagePreviewGroup>
-              <div v-else class="bld-gallery-empty">该记录暂无培训凭证</div>
+              <div class="bld-photo-scroll">
+                <div v-if="docImages.length" class="bld-photo-grid"
+                     :class="{ 'has-thumbs': docImages.length > 1 }"
+                     :style="docImages.length > 1
+                       ? { gridTemplateColumns: `repeat(${Math.min(4, docImages.length - 1)}, minmax(0, 1fr))` }
+                       : null">
+                  <div v-for="(img, i) in docImages" :key="img.src + i"
+                       class="bld-photo-card"
+                       :class="[i === 0 ? 'is-hero' : 'is-thumb', { 'is-active': activeImg === `p${i}` }]"
+                       :title="i === 0 ? '主图 · 点击放大查看' : `缩略图 ${i} · 点击放大查看`"
+                       @click="openImg('p', i)">
+                    <Image :src="img.src" alt="培训考核凭证" fit="contain" width="100%" height="100%" radius="0" :lazy="false">
+                      <template #error><span class="bld-img-err">图片加载失败</span></template>
+                    </Image>
+                  </div>
+                </div>
+                <div v-else class="bld-gallery-empty">该记录暂无培训凭证</div>
+              </div>
+              <div class="bld-photo-hint">点击图片可放大查看</div>
             </section>
           </div>
         </div>
@@ -198,7 +222,7 @@
 import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import Dialog from '@/components/common/Dialog.vue'
 import Image from '@/components/common/Image.vue'
-import ImagePreviewGroup from '@/components/common/ImagePreviewGroup.vue'
+import { previewImage } from '@/utils/imagePreview.js'
 
 const props = defineProps({
   modelValue: { type: Boolean, default: false },
@@ -221,6 +245,7 @@ const selectedPeriod = ref('all')
 const activeWorkshop = ref('all')
 const activePost = ref('all')
 const activeDetail = ref(1)
+const activeImg = ref('')
 const tableWrapRef = ref(null)
 const rootRef = ref(null)
 
@@ -265,6 +290,17 @@ const activeDetailRow = computed(() => current.value?.details?.find(d => d.idx =
   || current.value?.details?.[0] || null)
 const sceneImages = computed(() => activeDetailRow.value?.images?.filter(x => x.kind !== 'doc') || [])
 const docImages = computed(() => activeDetailRow.value?.images?.filter(x => x.kind === 'doc') || [])
+
+/** 与缺陷/培训弹窗一致：点击任意图片以整组图集放大预览，并高亮当前图 */
+function openImg(type, i) {
+  const key = `${type}${i}`
+  activeImg.value = key
+  const group = type === 's' ? sceneImages.value : docImages.value
+  const urls = group.map(x => x.src).filter(Boolean)
+  if (!urls.length) return
+  previewImage({ urls, initialIndex: Math.max(0, i), onClose: () => { activeImg.value = '' } })
+}
+watch([sceneImages, docImages], () => { activeImg.value = '' })
 
 const infoCells = computed(() => {
   const r = current.value
@@ -439,12 +475,28 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
   border-radius: 5px; font-size: 9.5px; font-weight: 700; color: var(--color-on-primary); }
 .bld-merge-text { flex: 1; min-width: 0; word-break: break-all; }
 .bld-none { color: var(--color-text-muted); }
+.bld-scene, .bld-docs { display: flex; flex-direction: column; }
+.bld-photo-scroll { flex: 1 1 auto; min-height: 0; overflow: hidden; }
+.bld-photo-grid { width: 100%; height: 100%; display: grid;
+  grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 7px;
+  &.has-thumbs { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr) 46px; } }
+.bld-photo-card {
+  position: relative; min-width: 0; min-height: 0; border: 1px solid var(--color-border-light);
+  border-radius: 9px; background: var(--color-bg-soft); overflow: hidden; cursor: pointer;
+  transition: transform .16s, border-color .16s, box-shadow .16s;
+  &.is-hero { grid-column: 1 / -1; grid-row: 1; }
+  &.is-thumb { grid-row: 2; height: 46px; border-radius: 7px; }
+  &:hover { transform: translateY(-2px); border-color: var(--color-primary-light); box-shadow: var(--shadow-hover); }
+  &.is-active { border-color: var(--color-primary); box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary) 18%, transparent); }
+  :deep(.sc-image) { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 0; background: transparent; }
+}
+.bld-photo-hint { flex: 0 0 auto; margin-top: 7px; padding-top: 6px; border-top: 1px dashed var(--color-border-light);
+  font-size: 10px; text-align: center; color: var(--color-text-muted); }
 .bld-gallery-empty { padding: 14px 8px; border: 1px dashed var(--color-border-light); border-radius: 8px;
   color: var(--color-text-muted); font-size: 10.5px; text-align: center; }
 .bld-demo-tip { margin-bottom: 5px; padding: 3px 6px; border-radius: 5px; font-size: 9.5px; line-height: 1.35;
   color: var(--color-warning); background: color-mix(in srgb, var(--color-warning) 12%, transparent); }
 .bld-img-err { font-size: 10px; color: var(--color-text-muted); }
-.bld-col :deep(.sc-image) { width: 100% !important; height: 88px !important; border: 1px solid var(--color-border-light); }
 
 .bld-foot { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px;
   padding: 6px 4px 0; border-top: 1px solid var(--color-border-light); }
