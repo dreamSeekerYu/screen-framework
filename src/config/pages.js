@@ -113,13 +113,13 @@ export const PAGE_REGISTRY = [
     badge: '盲检 · 通过率', desc: '盲检通过率跟踪、车间人数分布与整改进度，台账明细下钻',
     carousel: null, layout: 'kpi-grid',
   },
-  {
-    // 未完成页：注册保留路由，但不进翻页白名单与首页环形（上线前置 nav: true）
-    view: 'LPA', path: '/LPA', key: 'LPA', title: 'LPA', subtitle: 'LPA',
-    icon: 'default', business: true, nav: false,
-    badge: '过程 · 审核', desc: '分层过程审核（LPA）执行与问题闭环',
-    carousel: null, layout: 'kpi-grid',
-  },
+  // {
+  //   // 未完成页：注册保留路由，但不进翻页白名单与首页环形（上线前置 nav: true）
+  //   view: 'LPA', path: '/LPA', key: 'LPA', title: 'LPA', subtitle: 'LPA',
+  //   icon: 'default', business: true, nav: false,
+  //   badge: '过程 · 审核', desc: '分层过程审核（LPA）执行与问题闭环',
+  //   carousel: null, layout: 'kpi-grid',
+  // },
 ]
 
 /** 组件演示页（noScale，不进导航链路；保留为组件规范文档页） */
