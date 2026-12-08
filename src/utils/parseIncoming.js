@@ -22,6 +22,7 @@
  *       但归一规则是通用的、不含任何具体车间白名单。
  */
 import { indexSheet } from './getDataFromJson.js'
+import { attachRich } from './richText.js'
 
 const BASE = ((typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.BASE_URL) || '/').replace(/\/$/, '')
 
@@ -252,7 +253,7 @@ function parseProblemRow(row, colMap, sheet, type) {
   const line = text(row[colMap.line]) || '—'
   const d = date ? localDate(date) : ''
 
-  return {
+  return attachRich(sheet, {
     id: `${sheet.name}-${seq}`,
     seq,
     rowNo: row._row,
@@ -289,7 +290,7 @@ function parseProblemRow(row, colMap, sheet, type) {
     progress: toNum(row[colMap.progress]),
     remark: text(row[colMap.remark]),
     images: resolveImages(row, colMap, sheet),
-  }
+  }, row._row, colMap)
 }
 
 /** 索赔记录 */
@@ -300,7 +301,7 @@ function parseClaimRow(row, colMap, sheet) {
   const w = weekInfo(row[colMap.week])
   const mo = monthInfo(date)
   const d = date ? localDate(date) : ''
-  return {
+  return attachRich(sheet, {
     id: `${sheet.name}-${no}`,
     claimNo: no,
     rowNo: row._row,
@@ -325,7 +326,7 @@ function parseClaimRow(row, colMap, sheet) {
     dueDate: text(row[colMap.dueDate]),
     basis: text(row[colMap.basis]),
     remark: text(row[colMap.remark]),
-  }
+  }, row._row, colMap)
 }
 
 /** 电芯来料汇总（PPM） */

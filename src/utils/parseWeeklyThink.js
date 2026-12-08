@@ -105,6 +105,8 @@ function workshopKey(name) {
  * 解析 sheet 为结构化数据
  * @param {Object} sheet indexSheet 之后的 sheet
  */
+import { attachRich } from './richText.js'
+
 export function parseWeeklyThink(sheet) {
   const rawRows = (sheet && sheet.rows) || []
   if (!rawRows.length) return emptyResult()
@@ -135,6 +137,7 @@ export function parseWeeklyThink(sheet) {
     if (!taskMap.has(key)) {
       taskMap.set(key, {
         taskNo,
+        row: row._row,
         week: weekRaw || '未分周',
         weekNo: weekNoOf(weekRaw),
         title: str(row['任务名称']),
@@ -160,6 +163,7 @@ export function parseWeeklyThink(sheet) {
     if (!hasProgress && !hasRisk && !hasPlan && !hasResource && seq == null) continue
 
     const item = {
+      row: row._row,
       seq: seq == null || seq === '' ? null : Number(seq),
       progress: str(row['目前进展']),
       risk: {
@@ -189,6 +193,14 @@ export function parseWeeklyThink(sheet) {
   }
 
   // ---------- 3. 聚合任务的五块内容 ----------
+  const taskRichMap = {
+    title: '任务名称', desc: '任务描述', owner: '负责人',
+    deadline: '截止日期', workshop: '涉及车间', riskLevel: '任务风险等级',
+  }
+  const itemRichMap = {
+    progress: '目前进展', riskText: '风险卡点', planText: '下一步计划',
+    resourceText: '需要资源', note: '备注',
+  }
   const allTasks = []
   for (const task of taskMap.values()) {
     const progress = task.items.filter((i) => i.progress).map((i) => i.progress)
@@ -218,21 +230,37 @@ export function parseWeeklyThink(sheet) {
     // 内部字段不对外暴露
     const { _lastRiskType, ...base } = task
 
-    allTasks.push({
+    for (const it of task.items) {
+      attachRich(sheet, it, it.row, itemRichMap)
+    }
+    const progressRuns = task.items.filter(i => i.progress).map(i => i.progressRich || null)
+    const noteRich = task.items.map(i => i.noteRich).find(Boolean) || null
+    allTasks.push(attachRich(sheet, {
       ...base,
       workshopKey: workshopKey(task.workshop),
       progress,
-      risks,
-      plans,
-      resources,
+      progressRuns,
+      risks: risks.map((r, i) => ({
+        ...r,
+        runs: task.items.filter(it => it.risk.text)[i]?.riskTextRich || null,
+      })),
+      plans: plans.map((p, i) => ({
+        ...p,
+        runs: task.items.filter(it => it.plan.text)[i]?.planTextRich || null,
+      })),
+      resources: resources.map((r, i) => ({
+        ...r,
+        runs: task.items.filter(it => it.resource.text)[i]?.resourceTextRich || null,
+      })),
       note,
+      noteRich,
       riskPointCount: risks.length,
       coreRiskCount: risks.filter((r) => r.isCore).length,
       donePlanCount,
       todoPlanCount: plans.length - donePlanCount,
       deptCount: depts.size,
       riskLevel,
-    })
+    }, task.row, taskRichMap))
   }
 
   // ---------- 4. 周维度：最大周序号 = 当前周 ----------

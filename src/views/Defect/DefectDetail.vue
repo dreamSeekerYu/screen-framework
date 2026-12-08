@@ -15,11 +15,8 @@
             <div class="dtd-head-actions">
               <label class="dtd-period-wrap">
                 <span class="dtd-period-label">{{ dimension === 'week' ? '周次' : '月份' }}</span>
-                <select v-model="selectedPeriod" class="dtd-period-select"
-                        :title="`选择${dimension === 'week' ? '周次' : '月份'}`">
-                  <option value="all">全部{{ dimension === 'week' ? '周次' : '月份' }}</option>
-                  <option v-for="p in periods" :key="p.key" :value="p.key">{{ p.label }}</option>
-                </select>
+                <PeriodSelect v-model="selectedPeriod" :options="periodSelectOptions" :all-label="allLabel"
+                              :title="`选择${dimension === 'week' ? '周次' : '月份'}`" />
               </label>
               <button class="dtd-pill" :class="{ 'is-active': !activeWorkshop }" @click="setFilter('')">全部</button>
               <button v-for="w in workshopList" :key="w" class="dtd-pill"
@@ -189,6 +186,7 @@
 <script setup>
 import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import Image from '@/components/common/Image.vue'
+import PeriodSelect from '@/components/common/PeriodSelect.vue'
 import { previewImage } from '@/utils/imagePreview.js'
 import RichText from '@/components/common/RichText.vue'
 
@@ -204,6 +202,9 @@ const props = defineProps({
   title: { type: String, default: '错漏检明细台账' },
 })
 const emit = defineEmits(['update:modelValue'])
+
+const periodSelectOptions = computed(() => props.periods.map(p => ({ value: p.key, label: p.label })))
+const allLabel = computed(() => props.dimension === 'week' ? '全部周次' : '全部月份')
 
 const activeWorkshop = ref('')
 const activeIndex = ref(0)

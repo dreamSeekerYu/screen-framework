@@ -130,9 +130,7 @@
                 <th v-if="!col.head.skip"
                     :rowspan="col.head.rowSpan" :colspan="col.head.colSpan"
                     :style="col.head.css">
-                  <template v-if="col.head.runs">
-                    <span v-for="(r, ri) in col.head.runs" :key="ri" :style="r.css">{{ r.text }}</span>
-                  </template>
+                  <RichText v-if="col.head.runs" :runs="col.head.runs" :text="col.head.text" />
                   <template v-else>{{ col.head.text }}</template>
                 </th>
               </template>
@@ -144,9 +142,7 @@
                 <td v-if="!c.skip"
                     :rowspan="c.rowSpan" :colspan="c.colSpan"
                     :style="c.css" :class="{ 'qc-detail__title-cell': c.rowSpan > 1 }">
-                  <template v-if="c.runs">
-                    <span v-for="(r, ri) in c.runs" :key="ri" :style="r.css">{{ r.text }}</span>
-                  </template>
+                  <RichText v-if="c.runs" :runs="c.runs" :text="c.text" />
                   <template v-else>{{ c.empty ? '\u00A0' : c.text }}</template>
                 </td>
               </template>
@@ -172,6 +168,7 @@ import StatCardRow from '@/components/common/StatCardRow.vue'
 import SummaryBar from '@/components/common/SummaryBar.vue'
 import StatusTag from '@/components/common/StatusTag.vue'
 import Dialog from '@/components/common/Dialog.vue'
+import RichText from '@/components/common/RichText.vue'
 import { parseQcData, parseLeaveRateTrend } from '@/utils/parseQc'
 import { parseQcTable } from '@/utils/parseQcTable'
 import { chartC, axisStyle, valueAxisStyle, tooltipStyle, legendStyle, gridStyle, pieItemStyle, areaGradient, lineStyle } from '@/utils/chartTheme.js'

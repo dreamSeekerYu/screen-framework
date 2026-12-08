@@ -14,14 +14,8 @@
             <div class="ldg-head-actions">
               <label class="ldg-period-wrap">
                 <span class="ldg-period-label">{{ dimension === 'week' ? '周次' : '月份' }}</span>
-                <select
-                  v-model="selectedPeriod"
-                  class="ldg-period-select"
-                  :title="`选择${dimension === 'week' ? '周次' : '月份'}`"
-                >
-                  <option value="all">全部{{ dimension === 'week' ? '周次' : '月份' }}</option>
-                  <option v-for="p in periods" :key="p.key" :value="p.key">{{ p.label }}</option>
-                </select>
+                <PeriodSelect v-model="selectedPeriod" :options="periodSelectOptions" :all-label="allLabel"
+                              :title="`选择${dimension === 'week' ? '周次' : '月份'}`" />
               </label>
               <button
                 class="ldg-pill"
@@ -77,17 +71,17 @@
                   @click="selectRow(i)"
                 >
                   <td class="is-idx">{{ i + 1 }}</td>
-                  <td><span class="ldg-ws">{{ r.workshop }}</span></td>
-                  <td class="is-left" :title="r.topic">{{ r.topic || '—' }}</td>
-                  <td>{{ r.trainer || '—' }}</td>
+                  <td><span class="ldg-ws"><RichText :row="r" field="workshop" /></span></td>
+                  <td class="is-left" :title="r.topic"><RichText :row="r" field="topic" fallback="—" /></td>
+                  <td><RichText :row="r" field="trainer" fallback="—" /></td>
                   <td>{{ r.dateLabel || '—' }}</td>
                   <td>{{ r.traineeCount }}</td>
                   <td>{{ r.examCount }}</td>
                   <td :class="{ 'is-fail': r.passCount < r.examCount }">{{ r.passCount }}</td>
-                  <td><span class="ldg-assess">{{ r.assess || '—' }}</span></td>
+                  <td><span class="ldg-assess"><RichText :row="r" field="assess" fallback="—" /></span></td>
                   <td>
                     <span class="ldg-status" :class="r.status === '已完成' ? 'is-done' : 'is-doing'">
-                      {{ r.status || '—' }}
+                      <RichText :row="r" field="status" fallback="—" />
                     </span>
                   </td>
                 </tr>
@@ -105,15 +99,15 @@
               <div class="ldg-detail-title">
                 <span class="ldg-detail-no">#{{ activeIndex + 1 }}</span>
                 <div class="ldg-detail-title-main">
-                  <h3 :title="current.topic">{{ current.topic || '—' }}</h3>
+                  <h3 :title="current.topic"><RichText :row="current" field="topic" fallback="—" /></h3>
                   <p>{{ current.monthLabel }} · {{ current.weekLabel }}</p>
                 </div>
               </div>
               <div class="ldg-detail-meta">
-                <span class="ldg-ws">{{ current.workshop || '—' }}</span>
-                <span class="ldg-chip">{{ current.trainer || '培训人未填' }}</span>
+                <span class="ldg-ws"><RichText :row="current" field="workshop" fallback="—" /></span>
+                <span class="ldg-chip"><RichText :row="current" field="trainer" fallback="培训人未填" /></span>
                 <span class="ldg-status" :class="current.status === '已完成' ? 'is-done' : 'is-doing'">
-                  {{ current.status || '—' }}
+                  <RichText :row="current" field="status" fallback="—" />
                 </span>
               </div>
             </div>
@@ -163,7 +157,10 @@
                 <div v-if="infoCells.length" class="ldg-info-grid">
                   <div v-for="c in infoCells" :key="c.label" class="ldg-info-cell">
                     <span class="ldg-info-label">{{ c.label }}</span>
-                    <span class="ldg-info-value" :class="{ 'is-warn': c.warn }">{{ c.value }}</span>
+                    <span class="ldg-info-value" :class="{ 'is-warn': c.warn }">
+                      <RichText v-if="c.field" :row="current" :field="c.field" :fallback="c.fallback || '—'" />
+                      <template v-else>{{ c.value }}</template>
+                    </span>
                   </div>
                 </div>
                 <div v-else class="ldg-none ldg-none--flat">暂无培训档案</div>
@@ -198,9 +195,9 @@
                     </div>
                   </div>
                   <div class="ldg-exam-foot">
-                    <span class="ldg-assess">考核方式：{{ current.assess || '—' }}</span>
-                    <span v-if="current.type" class="ldg-tag tone-0">{{ current.type }}</span>
-                    <span v-if="current.archive" class="ldg-tag tone-2">{{ current.archive }}</span>
+                    <span class="ldg-assess">考核方式：<RichText :row="current" field="assess" fallback="—" /></span>
+                    <span v-if="current.type" class="ldg-tag tone-0"><RichText :row="current" field="type" /></span>
+                    <span v-if="current.archive" class="ldg-tag tone-2"><RichText :row="current" field="archive" /></span>
                   </div>
                 </div>
               </section>
@@ -229,6 +226,8 @@
 <script setup>
 import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import Image from '@/components/common/Image.vue'
+import PeriodSelect from '@/components/common/PeriodSelect.vue'
+import RichText from '@/components/common/RichText.vue'
 import { previewImage } from '@/utils/imagePreview.js'
 
 const props = defineProps({
@@ -244,6 +243,9 @@ const props = defineProps({
   title: { type: String, default: '培训明细台账' },
 })
 const emit = defineEmits(['update:modelValue'])
+
+const periodSelectOptions = computed(() => props.periods.map(p => ({ value: p.key, label: p.label })))
+const allLabel = computed(() => props.dimension === 'week' ? '全部周次' : '全部月份')
 
 const activeWorkshop = ref('')
 const activeIndex = ref(0)
@@ -290,12 +292,12 @@ const infoCells = computed(() => {
   const r = current.value
   if (!r) return []
   return [
-    { label: '培训对象', value: r.audience },
+    { label: '培训对象', value: r.audience, field: 'audience' },
     { label: '培训日期', value: r.dateLabel },
     { label: '统计周期', value: r.monthLabel ? `${r.monthLabel} · ${r.weekLabel}` : r.weekLabel },
-    { label: '培训类型', value: r.type, warn: true },
-    { label: '存档情况', value: r.archive },
-    { label: '存档人', value: r.archiver },
+    { label: '培训类型', value: r.type, warn: true, field: 'type' },
+    { label: '存档情况', value: r.archive, field: 'archive' },
+    { label: '存档人', value: r.archiver, field: 'archiver' },
   ].filter(c => c.value)
 })
 

@@ -46,12 +46,12 @@
                   :class="{ 'is-active': i === activeIndex }" @click="selectRow(i)">
                   <td class="is-idx">{{ i + 1 }}</td>
                   <td>{{ it.week }}</td>
-                  <td>{{ it.factory }}</td>
-                  <td>{{ it.line || '—' }}</td>
-                  <td><span class="chg-type" :class="`tone-${typeTone(it.type)}`">{{ it.type }}</span></td>
+                  <td><RichText :row="it" field="factory" /></td>
+                  <td><RichText :row="it" field="line" fallback="—" /></td>
+                  <td><span class="chg-type" :class="`tone-${typeTone(it.type)}`"><RichText :row="it" field="type" /></span></td>
                   <td>{{ it.count }}</td>
-                  <td class="is-left">{{ it.content }}</td>
-                  <td><span class="chg-status" :class="it.done ? 'is-done' : 'is-doing'">{{ it.status || '完成' }}</span></td>
+                  <td class="is-left"><RichText :row="it" field="content" /></td>
+                  <td><span class="chg-status" :class="it.done ? 'is-done' : 'is-doing'"><RichText :row="it" field="status" fallback="完成" /></span></td>
                 </tr>
                 <tr v-if="!list.length"><td class="chg-empty" colspan="8">暂无匹配记录</td></tr>
               </tbody>
@@ -65,30 +65,30 @@
               <div class="chg-scroll">
                 <div class="chg-content-card">
                   <div class="chg-meta">
-                    <span class="chg-meta-item">{{ current.week }} · {{ current.factory }} · {{ current.line || '—' }}</span>
-                    <span class="chg-type" :class="`tone-${typeTone(current.type)}`">{{ current.type }}</span>
-                    <span class="chg-meta-item" v-if="current.category && current.category !== current.type">源分类：{{ current.category }}</span>
+                    <span class="chg-meta-item">{{ current.week }} · <RichText :row="current" field="factory" /> · <RichText :row="current" field="line" fallback="—" /></span>
+                    <span class="chg-type" :class="`tone-${typeTone(current.type)}`"><RichText :row="current" field="type" /></span>
+                    <span class="chg-meta-item" v-if="current.category && current.category !== current.type">源分类：<RichText :row="current" field="category" /></span>
                   </div>
-                  <p class="chg-content-text">{{ current.content }}</p>
+                  <p class="chg-content-text"><RichText :row="current" field="content" /></p>
                 </div>
               </div>
             </section>
             <section class="chg-col chg-col--before">
               <div class="chg-col-head"><span class="chg-bar chg-bar--warn"></span>变更前</div>
               <div class="chg-scroll">
-                <p class="chg-ba-text" :class="{ 'is-empty': !current.before }">{{ current.before || '—' }}</p>
+                <p class="chg-ba-text" :class="{ 'is-empty': !current.before }"><RichText :row="current" field="before" fallback="—" /></p>
               </div>
             </section>
             <section class="chg-col chg-col--after">
               <div class="chg-col-head"><span class="chg-bar chg-bar--ok"></span>变更后</div>
               <div class="chg-scroll">
-                <p class="chg-ba-text" :class="{ 'is-empty': !current.after }">{{ current.after || '—' }}</p>
+                <p class="chg-ba-text" :class="{ 'is-empty': !current.after }"><RichText :row="current" field="after" fallback="—" /></p>
               </div>
             </section>
             <section v-if="current.remark" class="chg-col chg-col--remark">
               <div class="chg-col-head"><span class="chg-bar chg-bar--info"></span>备注</div>
               <div class="chg-scroll">
-                <p class="chg-ba-text">{{ current.remark }}</p>
+                <p class="chg-ba-text"><RichText :row="current" field="remark" /></p>
               </div>
             </section>
           </div>
@@ -106,6 +106,7 @@
 
 <script setup>
 import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
+import RichText from './RichText.vue'
 
 const props = defineProps({
   modelValue: { type: Boolean, default: false },

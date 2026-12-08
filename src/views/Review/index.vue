@@ -2,10 +2,7 @@
   <div class="rv-screen">
     <ScreenHeader title="不合格品评审" subtitle="NCR Review">
       <template #right>
-        <div class="rv-dim-switch">
-          <button :class="{ active: dimension === 'week' }" @click="setDimension('week')">周度</button>
-          <button :class="{ active: dimension === 'month' }" @click="setDimension('month')">月度</button>
-        </div>
+        <DimensionSwitch :model-value="dimension" @update:model-value="setDimension" />
         <button class="rv-detail-btn" @click="openDetail">
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round"
@@ -25,10 +22,8 @@
             <span class="rv-source"><i></i>汇总数据：周报源数据 · 十二、不合格品开单数量</span>
             <span class="rv-source rv-source--top"><i></i>TOP 重要问题：不合格品评审单明细 · 不参与关闭率</span>
           </div>
-          <select v-model="period" class="rv-period-select" :title="`选择${dimension === 'week' ? '周次' : '月份'}`">
-            <option value="all">全部周期</option>
-            <option v-for="p in periodOptions" :key="p.key" :value="p.key">{{ p.label }}</option>
-          </select>
+          <PeriodSelect v-model="period" :options="periodOptions" all-label="全部周期"
+                        :title="`选择${dimension === 'week' ? '周次' : '月份'}`" />
           <StatusTag type="info" effect="light" size="small"
                      :text="`${currentLabel} · ${dimension === 'week' ? '周度' : '月度'}`" round />
         </div>
@@ -111,6 +106,8 @@
 <script setup>
 import { ref, computed, onMounted, nextTick } from 'vue'
 import ScreenHeader from '@/components/layout/ScreenHeader.vue'
+import DimensionSwitch from '@/components/common/DimensionSwitch.vue'
+import PeriodSelect from '@/components/common/PeriodSelect.vue'
 import ScreenCard from '@/components/common/ScreenCard.vue'
 import StatCard from '@/components/common/StatCard.vue'
 import StatCardRow from '@/components/common/StatCardRow.vue'

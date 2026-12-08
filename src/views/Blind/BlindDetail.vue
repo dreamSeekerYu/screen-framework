@@ -11,10 +11,8 @@
         <div class="bld-filters">
           <label class="bld-filter">
             <span>{{ dimension === 'week' ? '周次' : '月份' }}</span>
-            <select v-model="selectedPeriod">
-              <option value="all">全部{{ dimension === 'week' ? '周次' : '月份' }}</option>
-              <option v-for="p in periods" :key="p.key" :value="p.key">{{ p.label }}</option>
-            </select>
+            <PeriodSelect v-model="selectedPeriod" :options="periodSelectOptions" :all-label="allLabel"
+                          :title="`选择${dimension === 'week' ? '周次' : '月份'}`" />
           </label>
           <label class="bld-filter">
             <span>车间</span>
@@ -224,6 +222,7 @@
 <script setup>
 import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import Dialog from '@/components/common/Dialog.vue'
+import PeriodSelect from '@/components/common/PeriodSelect.vue'
 import Image from '@/components/common/Image.vue'
 import { previewImage } from '@/utils/imagePreview.js'
 import RichText from '@/components/common/RichText.vue'
@@ -238,6 +237,9 @@ const props = defineProps({
   posts: { type: Array, default: () => [] },
 })
 const emit = defineEmits(['update:modelValue'])
+
+const periodSelectOptions = computed(() => props.periods.map(p => ({ value: p.key, label: p.label })))
+const allLabel = computed(() => props.dimension === 'week' ? '全部周次' : '全部月份')
 
 const visible = computed({
   get: () => props.modelValue,

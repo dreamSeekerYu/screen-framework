@@ -15,6 +15,7 @@
  */
 
 import { cellText, getCell } from './getDataFromJson.js'
+import { attachRich } from './richText.js'
 
 // 表头关键字 → 归一化字段（按表头行动态映射，兼容列序调整/列增删）
 const HEADER_KEYS = [
@@ -120,6 +121,12 @@ export function parseWeeklyPlan(sheet) {
   }
   if (!colMap || !colMap.plan) return { weeks: [], workshops: [] }
 
+  // 富文本列映射：colMap 存的是列序号，attachRich 需要表头文字
+  const richMap = {}
+  for (const [key, col] of Object.entries(colMap)) {
+    if (typeof col === 'number') richMap[key] = txt(sheet, headerRow, col)
+  }
+
   // 2) 逐行收集数据
   const rawWeeks = new Map() // title -> items[]（保持行序）
   for (let r = headerRow + 1; r <= maxRow; r++) {
@@ -141,7 +148,7 @@ export function parseWeeklyPlan(sheet) {
     const remark = colMap.remark ? txt(sheet, r, colMap.remark) : ''
 
     if (!rawWeeks.has(title)) rawWeeks.set(title, [])
-    rawWeeks.get(title).push({
+    rawWeeks.get(title).push(attachRich(sheet, {
       _row: r,
       group,          // 车间（A1/A2/A3/M5/M6）
       tag,            // 要点标签
@@ -152,7 +159,7 @@ export function parseWeeklyPlan(sheet) {
       finishAt,
       owner,
       remark,
-    })
+    }, r, richMap))
   }
 
   // 3) 组装输出（行序即周序，最新周在前）

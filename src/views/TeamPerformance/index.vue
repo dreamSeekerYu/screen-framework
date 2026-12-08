@@ -2,10 +2,7 @@
   <div class="tpf-screen">
     <ScreenHeader title="班组质量绩效" subtitle="">
       <template #right>
-        <div class="tpf-dim-switch">
-          <button :class="{ active: dimension === 'month' }" @click="setDimension('month')">月度</button>
-          <button :class="{ active: dimension === 'week' }" @click="setDimension('week')">周度</button>
-        </div>
+        <DimensionSwitch :model-value="dimension" @update:model-value="setDimension" />
         <PeriodSelect v-model="selectedPeriod" :options="periodOptions" :all-label="allLabel"
                       :title="`选择${dimension === 'week' ? '周次' : '月份'}`" />
         <button class="tpf-detail-btn" @click="openDetail">
@@ -128,6 +125,7 @@
 <script setup>
 import { ref, computed, onMounted, nextTick } from 'vue'
 import ScreenHeader from '@/components/layout/ScreenHeader.vue'
+import DimensionSwitch from '@/components/common/DimensionSwitch.vue'
 import ScreenCard from '@/components/common/ScreenCard.vue'
 import StatCard from '@/components/common/StatCard.vue'
 import StatCardRow from '@/components/common/StatCardRow.vue'

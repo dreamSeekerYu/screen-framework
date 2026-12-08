@@ -15,6 +15,8 @@ function isImageHeader(name) {
 /** 按表头名找列字母（sheet.headers: { 'A': '序号', ... }） */
 function colLetterOf(sheet, headerName) {
   const headers = sheet?.headers || {}
+  // 有些解析器直接以列字母作为 colMap 值（表头行结构复杂），此时原样返回
+  if (/^[A-Z]{1,3}$/.test(headerName) && (headers[headerName] || !Object.keys(headers).length)) return headerName
   for (const [letter, name] of Object.entries(headers)) {
     if (name === headerName) return letter
   }

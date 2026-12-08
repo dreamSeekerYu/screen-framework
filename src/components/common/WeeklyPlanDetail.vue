@@ -70,11 +70,11 @@
             </tr>
             <tr v-for="(it, iIdx) in group.items" :key="gIdx + '-' + iIdx" :class="['plan-row', 'st-' + it.status]">
               <td class="col-idx">{{ iIdx + 1 }}</td>
-              <td class="col-group">{{ it.group }}</td>
+              <td class="col-group"><RichText :row="it" field="group" /></td>
               <td class="col-tag" v-if="hasTag">
                 <Tag v-if="it.tag" :text="it.tag" type="info" size="small" plain />
               </td>
-              <td class="col-plan">{{ it.plan }}</td>
+              <td class="col-plan"><RichText :row="it" field="plan" /></td>
               <td class="col-progress">
                 <div class="progress-cell">
                   <Progress :percentage="Math.round(it.percent * 100)" :status="progressStatus(it.status)"
@@ -86,11 +86,11 @@
                 </div>
               </td>
               <td class="col-owner">
-                <div class="owner-name">{{ it.owner || '—' }}</div>
+                <div class="owner-name"><RichText :row="it" field="owner" fallback="—" /></div>
                 <div class="owner-date" v-if="it.finishAt">{{ it.finishAt }}</div>
               </td>
               <td class="col-remark" v-if="hasRemark">
-                <span :title="it.remark">{{ it.remark || '—' }}</span>
+                <span :title="it.remark"><RichText :row="it" field="remark" fallback="—" /></span>
               </td>
             </tr>
           </template>
@@ -107,6 +107,7 @@ import Tabs from './Tabs.vue'
 import TabPane from './TabPane.vue'
 import Tag from './Tag.vue'
 import Progress from './Progress.vue'
+import RichText from './RichText.vue'
 
 const props = defineProps({
   modelValue: { type: Boolean, default: false },

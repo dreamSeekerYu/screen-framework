@@ -71,14 +71,14 @@
                 >
                   <td class="is-idx">{{ i + 1 }}</td>
                   <td>{{ it.cwLabel }}</td>
-                  <td>{{ factoryName(it) }}</td>
-                  <td>{{ it.line || '—' }}</td>
-                  <td class="is-left">{{ it.title }}</td>
+                  <td><RichText :row="it" field="factory" :fallback="factoryName(it)" /></td>
+                  <td><RichText :row="it" field="line" fallback="—" /></td>
+                  <td class="is-left"><RichText :row="it" field="title" /></td>
                   <td>{{ fmtDate(it.occurDate) }}</td>
-                  <td>{{ it.occurProcess || '—' }}</td>
-                  <td>{{ it.findProcess || '—' }}</td>
-                  <td>{{ it.dept || '—' }}</td>
-                  <td>{{ it.owner || '—' }}</td>
+                  <td><RichText :row="it" field="occurProcess" fallback="—" /></td>
+                  <td><RichText :row="it" field="findProcess" fallback="—" /></td>
+                  <td><RichText :row="it" field="dept" fallback="—" /></td>
+                  <td><RichText :row="it" field="owner" fallback="—" /></td>
                   <td>{{ it.nodeText || '—' }}</td>
                   <td>
                     <span class="ldg-status" :class="`is-${it.status}`">{{ statusText(it.status) }}</span>
@@ -140,11 +140,14 @@
               <div class="ldg-col-head"><span class="ldg-bar"></span>问题描述（5W2H）</div>
               <div class="ldg-scroll">
                 <div class="ldg-w2h">
-                  <div class="ldg-w2h-title">{{ current.title }}</div>
+                  <div class="ldg-w2h-title"><RichText :row="current" field="title" /></div>
                   <div class="ldg-w2h-grid">
                     <div v-for="c in w2hCells" :key="c.label" class="ldg-w2h-cell">
                       <div class="ldg-w2h-label">{{ c.label }}</div>
-                      <div class="ldg-w2h-value" :class="{ 'is-warn': c.warn }">{{ c.value || '—' }}</div>
+                      <div class="ldg-w2h-value" :class="{ 'is-warn': c.warn }">
+                        <RichText v-if="c.field" :row="current" :field="c.field" :fallback="c.fallback || '—'" />
+                        <template v-else>{{ c.value || '—' }}</template>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -157,16 +160,16 @@
               <div class="ldg-scroll ldg-scroll--cause">
                 <div class="ldg-cause">
                   <div class="ldg-cause-head"><span class="ldg-dot"></span>原因分析</div>
-                  <p class="ldg-cause-line"><b>直接原因：</b>{{ current.directCause || '—' }}</p>
-                  <p class="ldg-cause-line"><b>根本原因：</b>{{ current.rootCause || '—' }}</p>
+                  <p class="ldg-cause-line"><b>直接原因：</b><RichText :row="current" field="directCause" fallback="—" /></p>
+                  <p class="ldg-cause-line"><b>根本原因：</b><RichText :row="current" field="rootCause" fallback="—" /></p>
                 </div>
                 <div class="ldg-act ldg-act--temp">
                   <div class="ldg-act-head">临时措施</div>
-                  <p class="ldg-cause-line">{{ current.tempAction || '—' }}</p>
+                  <p class="ldg-cause-line"><RichText :row="current" field="tempAction" fallback="—" /></p>
                 </div>
                 <div class="ldg-act ldg-act--perm">
                   <div class="ldg-act-head">永久对策</div>
-                  <p class="ldg-cause-line">{{ current.permanentAction || '—' }}</p>
+                  <p class="ldg-cause-line"><RichText :row="current" field="permanentAction" fallback="—" /></p>
                 </div>
                 <div v-if="current.tags && current.tags.length" class="ldg-tags">
                   <span
@@ -236,6 +239,7 @@
 <script setup>
 import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import Image from './Image.vue'
+import RichText from './RichText.vue'
 import { previewImage } from '@/utils/imagePreview.js'
 
 const props = defineProps({
@@ -282,12 +286,12 @@ const w2hCells = computed(() => {
   const it = current.value
   if (!it) return []
   return [
-    { label: 'Who（责任主体）', value: it.who },
-    { label: 'When（发生时间）', value: it.when },
-    { label: 'Where（发生位置）', value: it.where },
-    { label: 'Why（问题性质）', value: it.why, warn: true },
-    { label: 'How（发现方式）', value: it.howFind },
-    { label: 'How many（数量）', value: it.howMany, warn: true },
+    { label: 'Who（责任主体）', value: it.who, field: 'who' },
+    { label: 'When（发生时间）', value: it.when, field: 'when' },
+    { label: 'Where（发生位置）', value: it.where, field: 'where' },
+    { label: 'Why（问题性质）', value: it.why, warn: true, field: 'why' },
+    { label: 'How（发现方式）', value: it.howFind, field: 'howFind' },
+    { label: 'How many（数量）', value: it.howMany, warn: true, field: 'howMany' },
   ]
 })
 

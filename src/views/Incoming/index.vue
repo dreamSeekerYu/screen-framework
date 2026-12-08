@@ -2,15 +2,9 @@
   <div class="inc-screen">
     <ScreenHeader title="集成来料问题" subtitle="Incoming Material Quality">
       <template #right>
-        <div class="inc-dim-switch">
-          <button :class="{ active: dimension === 'week' }" @click="setDimension('week')">周度</button>
-          <button :class="{ active: dimension === 'month' }" @click="setDimension('month')">月度</button>
-        </div>
-        <select class="inc-period-select" v-model="selectedPeriod"
-                :title="`选择${dimension === 'week' ? '周次' : '月份'}`">
-          <option value="all">全部{{ dimension === 'week' ? '周次' : '月份' }}</option>
-          <option v-for="p in periods" :key="p.key" :value="p.key">{{ p.label }}</option>
-        </select>
+        <DimensionSwitch :model-value="dimension" @update:model-value="setDimension" />
+        <PeriodSelect v-model="selectedPeriod" :options="periodSelectOptions" :all-label="allLabel"
+                      :title="`选择${dimension === 'week' ? '周次' : '月份'}`" />
         <button class="inc-detail-btn" @click="openDetail()">
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round"
@@ -331,6 +325,8 @@
 <script setup>
 import { ref, computed, watch, onMounted, nextTick } from 'vue'
 import ScreenHeader from '@/components/layout/ScreenHeader.vue'
+import DimensionSwitch from '@/components/common/DimensionSwitch.vue'
+import PeriodSelect from '@/components/common/PeriodSelect.vue'
 import ScreenCard from '@/components/common/ScreenCard.vue'
 import StatCard from '@/components/common/StatCard.vue'
 import StatCardRow from '@/components/common/StatCardRow.vue'
@@ -412,6 +408,8 @@ function setDimension(d) {
 }
 
 const periods = computed(() => dimension.value === 'week' ? (model.value?.weeks || []) : (model.value?.months || []))
+const periodSelectOptions = computed(() => periods.value.map(p => ({ value: p.key, label: p.label })))
+const allLabel = computed(() => dimension.value === 'week' ? '全部周次' : '全部月份')
 const periodLabel = computed(() => {
   if (selectedPeriod.value === 'all') return dimension.value === 'week' ? '全部周次' : '全部月份'
   return periods.value.find(p => p.key === selectedPeriod.value)?.label || selectedPeriod.value

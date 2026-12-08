@@ -15,6 +15,8 @@
  *   基准年份从「发生时间」Excel 序列号的众数年份动态识别。
  */
 
+import { attachRich, runsByLines } from './richText.js'
+
 const pad2 = n => String(n).padStart(2, '0')
 const text = v => (v == null ? '' : String(v).trim())
 const norm = v => text(v).replace(/\s+/g, '')
@@ -189,15 +191,22 @@ export function parseReview(sheets = []) {
     const mo = wk.no ? weekMonth(wk.no, date?.getUTCFullYear() || baseYear)
       : (date ? { key: `${date.getUTCFullYear()}-${pad2(date.getUTCMonth() + 1)}`, label: `${date.getUTCMonth() + 1}月`, no: date.getUTCMonth() + 1 } : { key: '', label: '', no: 0 })
     const seq = get('seq') || String(head._row - 1)
-    const details = group.map((r, i) => ({
-      idx: i + 1,
-      description: splitDetail(r[colMap.description]),
-      cause: splitDetail(r[colMap.cause]),
-      opinion: splitDetail(r[colMap.opinion]),
-      action: splitDetail(r[colMap.action]),
-      row: r._row,
-    }))
-    reviews.push({
+    const details = group.map((r, i) => {
+      const rec = {
+        idx: i + 1,
+        description: splitDetail(r[colMap.description]),
+        cause: splitDetail(r[colMap.cause]),
+        opinion: splitDetail(r[colMap.opinion]),
+        action: splitDetail(r[colMap.action]),
+        row: r._row,
+      }
+      attachRich(sheet, rec, r._row, colMap)
+      for (const key of ['description', 'cause', 'opinion', 'action']) {
+        rec[key + 'RichLines'] = runsByLines(rec[key + 'Rich'])
+      }
+      return rec
+    })
+    reviews.push(attachRich(sheet, {
       id: `NCR-${seq}`,
       seq,
       row: head._row,
@@ -224,7 +233,7 @@ export function parseReview(sheets = []) {
       action: splitDetail(head[colMap.action]),
       details,
       rowSpan: group.length,
-    })
+    }, head._row, colMap))
   }
 
   return {

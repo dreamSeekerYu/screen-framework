@@ -18,11 +18,11 @@
         </div>
         <div class="meta-item">
           <span class="meta-label">负责人</span>
-          <span class="meta-value">{{ task.owner }}</span>
+          <span class="meta-value"><RichText :row="task" field="owner" /></span>
         </div>
         <div class="meta-item">
           <span class="meta-label">截止</span>
-          <span class="meta-value">{{ task.deadline }}</span>
+          <span class="meta-value"><RichText :row="task" field="deadline" /></span>
         </div>
       </div>
 
@@ -50,7 +50,7 @@
       <div class="block block-progress" v-if="task.progress.length">
         <div class="block-title">✅ 目前进展</div>
         <div class="block-content">
-          <div v-for="(p, i) in task.progress" :key="i" class="block-line">• {{ p }}</div>
+          <div v-for="(p, i) in task.progress" :key="i" class="block-line">• <RichText :runs="task.progressRuns?.[i]" :text="p" /></div>
         </div>
       </div>
 
@@ -60,7 +60,7 @@
           <div v-for="(r, i) in task.risks" :key="i" class="risk-point" :class="r.level">
             <Tag v-if="r.isCore" size="small" status="danger" class="core-tag">核心</Tag>
             <span class="risk-type" v-if="r.type">[{{ r.type }}]</span>
-            <span>{{ r.text }}</span>
+            <span><RichText :runs="r.runs" :text="r.text" /></span>
           </div>
         </div>
       </div>
@@ -78,7 +78,7 @@
               <span v-if="p.done">✓</span>
             </span>
             <span class="plan-text">
-              {{ p.text }}
+              <RichText :runs="p.runs" :text="p.text" />
               <span class="plan-time" v-if="p.time">（{{ p.time }}）</span>
             </span>
           </div>
@@ -89,14 +89,14 @@
         <div class="block-title">🤝 需要资源</div>
         <div class="block-content">
           <span v-for="(r, i) in task.resources" :key="i" class="resource-tag">
-            {{ r.text }}<span v-if="r.dept" class="resource-dept"> · {{ r.dept }}</span>
+            <RichText :runs="r.runs" :text="r.text" /><span v-if="r.dept" class="resource-dept"> · {{ r.dept }}</span>
           </span>
         </div>
       </div>
 
       <div class="block block-note" v-if="task.note">
         <div class="block-title">📌 备注</div>
-        <div class="block-content">{{ task.note }}</div>
+        <div class="block-content"><RichText :runs="task.noteRich" :text="task.note" /></div>
       </div>
     </div>
 
@@ -111,6 +111,7 @@
 import { ref, computed, watch } from 'vue'
 import Dialog from '@/components/common/Dialog.vue'
 import Tag from '@/components/common/Tag.vue'
+import RichText from '@/components/common/RichText.vue'
 import { message } from '@/utils/message.js'
 
 const props = defineProps({

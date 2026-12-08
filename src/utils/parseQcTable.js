@@ -84,6 +84,8 @@ function cellRuns(cell, asHeader = false) {
   if (!Array.isArray(runs) || runs.length === 0) return null
   return runs.map(r => ({
     text: String(r.text ?? ''),
+    bold: !asHeader && !!r.bold,
+    italic: !asHeader && !!r.italic,
     css: {
       ...(r.color && isReadableOnTheme(r.color) ? { color: '#' + String(r.color).replace('#', '') } : {}),
       ...(r.bold && !asHeader ? { fontWeight: '600' } : {}),

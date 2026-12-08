@@ -16,10 +16,8 @@
         <div class="idt-filters">
           <label class="idt-filter">
             <span>{{ dimension === 'week' ? '周次' : '月份' }}</span>
-            <select v-model="selectedPeriod">
-              <option value="all">全部{{ dimension === 'week' ? '周次' : '月份' }}</option>
-              <option v-for="p in periods" :key="p.key" :value="p.key">{{ p.label }}</option>
-            </select>
+            <PeriodSelect v-model="selectedPeriod" :options="periodSelectOptions" :all-label="allLabel"
+                          :title="`选择${dimension === 'week' ? '周次' : '月份'}`" />
           </label>
           <label class="idt-filter">
             <span>{{ tab === 'claim' ? '供应商' : '车间' }}</span>
@@ -63,15 +61,15 @@
             <tr v-for="(r, i) in tableRows" :key="r.id" :class="{ 'is-active': i === activeIndex }" @click="selectRow(i)">
               <td class="is-idx">{{ i + 1 }}</td>
               <td>{{ r.weekLabel || r.monthLabel || '—' }}</td>
-              <td>{{ r.workshop }}</td>
-              <td>{{ r.line }}</td>
-              <td class="is-code">{{ r.cellModel || '—' }}</td>
-              <td :title="r.supplier || r.base">{{ r.supplier || r.base || '—' }}</td>
-              <td>{{ r.defectType || '—' }}</td>
+              <td><RichText :row="r" field="workshop" /></td>
+              <td><RichText :row="r" field="line" /></td>
+              <td class="is-code"><RichText :row="r" field="cellModel" fallback="—" /></td>
+              <td :title="r.supplier || r.base"><RichText :row="r" field="supplier" :fallback="r.base || '—'" /></td>
+              <td><RichText :row="r" field="defectType" fallback="—" /></td>
               <td class="is-qty">{{ r.qty }}</td>
               <td>{{ r.dateLabel }}</td>
-              <td><span class="idt-status" :class="statusClass(r.status)">{{ r.status || '—' }}</span></td>
-              <td class="is-left" :title="r.description">{{ r.description || '—' }}</td>
+              <td><span class="idt-status" :class="statusClass(r.status)"><RichText :row="r" field="status" fallback="—" /></span></td>
+              <td class="is-left" :title="r.description"><RichText :row="r" field="description" fallback="—" /></td>
               <td class="is-images">{{ (r.images || []).length || '—' }}</td>
             </tr>
             <tr v-if="!tableRows.length"><td class="idt-empty" colspan="12">暂无匹配电芯来料记录</td></tr>
@@ -100,16 +98,16 @@
             <tr v-for="(r, i) in tableRows" :key="r.id" :class="{ 'is-active': i === activeIndex }" @click="selectRow(i)">
               <td class="is-idx">{{ i + 1 }}</td>
               <td>{{ r.weekLabel || r.monthLabel || '—' }}</td>
-              <td>{{ r.workshop }}</td>
-              <td>{{ r.line }}</td>
+              <td><RichText :row="r" field="workshop" /></td>
+              <td><RichText :row="r" field="line" /></td>
               <td>{{ [r.project, r.process].filter(Boolean).join(' · ') || '—' }}</td>
-              <td class="is-left" :title="r.material">{{ r.material || '—' }}</td>
-              <td :title="r.materialNo">{{ r.materialNo || '—' }}</td>
-              <td :title="r.supplier">{{ r.supplier || '—' }}</td>
+              <td class="is-left" :title="r.material"><RichText :row="r" field="material" fallback="—" /></td>
+              <td :title="r.materialNo"><RichText :row="r" field="materialNo" fallback="—" /></td>
+              <td :title="r.supplier"><RichText :row="r" field="supplier" fallback="—" /></td>
               <td class="is-qty">{{ r.qty }}</td>
               <td>{{ r.dateLabel }}</td>
-              <td><span class="idt-status" :class="statusClass(r.status)">{{ r.status || '—' }}</span></td>
-              <td class="is-left" :title="r.description">{{ r.description || '—' }}</td>
+              <td><span class="idt-status" :class="statusClass(r.status)"><RichText :row="r" field="status" fallback="—" /></span></td>
+              <td class="is-left" :title="r.description"><RichText :row="r" field="description" fallback="—" /></td>
               <td class="is-images">{{ (r.images || []).length || '—' }}</td>
             </tr>
             <tr v-if="!tableRows.length"><td class="idt-empty" colspan="13">暂无匹配其他来料记录</td></tr>
@@ -135,16 +133,16 @@
           <tbody>
             <tr v-for="(r, i) in tableRows" :key="r.id" :class="{ 'is-active': i === activeIndex }" @click="selectRow(i)">
               <td class="is-idx">{{ i + 1 }}</td>
-              <td class="is-code" :title="r.claimNo">{{ r.claimNo }}</td>
+              <td class="is-code" :title="r.claimNo"><RichText :row="r" field="claimNo" /></td>
               <td>{{ r.weekLabel || r.monthLabel || '—' }}</td>
-              <td :title="r.supplier">{{ r.supplier || '—' }}</td>
-              <td class="is-left" :title="r.material">{{ r.material || '—' }}</td>
-              <td>{{ r.responsibility || '—' }}</td>
+              <td :title="r.supplier"><RichText :row="r" field="supplier" fallback="—" /></td>
+              <td class="is-left" :title="r.material"><RichText :row="r" field="material" fallback="—" /></td>
+              <td><RichText :row="r" field="responsibility" fallback="—" /></td>
               <td class="is-qty">{{ r.qty || '—' }}</td>
               <td>{{ r.price ? '¥' + r.price : '—' }}</td>
               <td class="is-amount">{{ r.amount ? '¥' + r.amount.toLocaleString('zh-CN') : '待统计' }}</td>
-              <td><span class="idt-status" :class="statusClass(r.status)">{{ r.status || '—' }}</span></td>
-              <td class="is-left" :title="r.description">{{ r.description || '—' }}</td>
+              <td><span class="idt-status" :class="statusClass(r.status)"><RichText :row="r" field="status" fallback="—" /></span></td>
+              <td class="is-left" :title="r.description"><RichText :row="r" field="description" fallback="—" /></td>
             </tr>
             <tr v-if="!tableRows.length"><td class="idt-empty" colspan="11">暂无匹配记录</td></tr>
           </tbody>
@@ -158,28 +156,29 @@
             <span class="idt-detail-no">#{{ activeIndex + 1 }}</span>
             <div class="idt-detail-title-main">
               <h3 :title="current.description || current.claimNo">
-                {{ tab !== 'claim' ? (current.defectType || current.material || current.category) : current.claimNo }}
+                <RichText v-if="tab !== 'claim'" :row="current" field="defectType" :fallback="current.material || current.category" />
+                <RichText v-else :row="current" field="claimNo" />
               </h3>
               <p v-if="tab !== 'claim'">
-                {{ current.workshop }} · {{ current.line }} · {{ current.dateLabel }} · {{ current.weekLabel }}
+                <RichText :row="current" field="workshop" /> · <RichText :row="current" field="line" /> · {{ current.dateLabel }} · {{ current.weekLabel }}
                 <span v-if="current.monthLabel"> · {{ current.monthLabel }}</span>
               </p>
               <p v-else>
-                {{ current.supplier }} · {{ current.material }} · {{ current.dateLabel }} · {{ current.weekLabel }}
+                <RichText :row="current" field="supplier" /> · <RichText :row="current" field="material" /> · {{ current.dateLabel }} · {{ current.weekLabel }}
               </p>
             </div>
           </div>
           <div class="idt-detail-meta">
             <template v-if="tab !== 'claim'">
-              <span class="idt-chip">{{ current.category }}</span>
+              <span class="idt-chip"><RichText :row="current" field="category" /></span>
               <span class="idt-chip idt-chip--danger">不良 {{ current.qty }} 件</span>
               <span class="idt-chip">进度 {{ current.progress }}%</span>
-              <span class="idt-status" :class="statusClass(current.status)">{{ current.status || '—' }}</span>
+              <span class="idt-status" :class="statusClass(current.status)"><RichText :row="current" field="status" fallback="—" /></span>
             </template>
             <template v-else>
               <span class="idt-chip idt-chip--danger">¥{{ current.amount ? current.amount.toLocaleString('zh-CN') : '待统计' }}</span>
-              <span class="idt-chip">{{ current.responsibility || '责任未定' }}</span>
-              <span class="idt-status" :class="statusClass(current.status)">{{ current.status || '—' }}</span>
+              <span class="idt-chip"><RichText :row="current" field="responsibility" fallback="责任未定" /></span>
+              <span class="idt-status" :class="statusClass(current.status)"><RichText :row="current" field="status" fallback="—" /></span>
             </template>
           </div>
         </div>
@@ -191,7 +190,10 @@
             <div class="idt-info-grid">
               <div v-for="c in infoCells" :key="c.label" class="idt-info-cell">
                 <span class="idt-info-label">{{ c.label }}</span>
-                <span class="idt-info-value" :class="{ 'is-warn': c.warn }">{{ c.value || '—' }}</span>
+                <span class="idt-info-value" :class="{ 'is-warn': c.warn }">
+                  <RichText v-if="c.field" :row="current" :field="c.field" :fallback="c.fallback || '—'" />
+                  <template v-else>{{ c.value || '—' }}</template>
+                </span>
               </div>
             </div>
           </section>
@@ -202,11 +204,11 @@
               <div class="idt-block-head"><span class="idt-block-bar"></span>问题描述与原因</div>
               <div class="idt-text-block">
                 <b>问题描述</b>
-                <p>{{ current.description || '暂无问题描述' }}</p>
+                <p><RichText :row="current" field="description" fallback="暂无问题描述" /></p>
               </div>
               <div class="idt-text-block">
                 <b>原因分析</b>
-                <p>{{ current.cause || '暂无原因分析' }}</p>
+                <p><RichText :row="current" field="cause" fallback="暂无原因分析" /></p>
               </div>
             </section>
 
@@ -215,15 +217,15 @@
               <div class="idt-block-head"><span class="idt-block-bar"></span>整改措施</div>
               <div class="idt-text-block">
                 <b>临时措施</b>
-                <p>{{ current.tempAction || '暂无临时措施' }}</p>
+                <p><RichText :row="current" field="tempAction" fallback="暂无临时措施" /></p>
               </div>
               <div class="idt-text-block">
                 <b>长期措施</b>
-                <p>{{ current.longAction || '暂无长期措施' }}</p>
+                <p><RichText :row="current" field="longAction" fallback="暂无长期措施" /></p>
               </div>
               <div v-if="current.remark" class="idt-text-block">
                 <b>备注</b>
-                <p>{{ current.remark }}</p>
+                <p><RichText :row="current" field="remark" /></p>
               </div>
             </section>
 
@@ -257,11 +259,11 @@
             <section class="idt-col idt-desc">
               <div class="idt-block-head"><span class="idt-block-bar"></span>异常描述</div>
               <div class="idt-text-block">
-                <p>{{ current.description || '暂无异常描述' }}</p>
+                <p><RichText :row="current" field="description" fallback="暂无异常描述" /></p>
               </div>
               <div class="idt-block-head"><span class="idt-block-bar"></span>发起依据</div>
               <div class="idt-text-block">
-                <p>{{ current.basis || '暂无发起依据' }}</p>
+                <p><RichText :row="current" field="basis" fallback="暂无发起依据" /></p>
               </div>
             </section>
             <section class="idt-col idt-action">
@@ -271,11 +273,11 @@
                 <div class="idt-info-cell"><span class="idt-info-label">单价</span><span class="idt-info-value">{{ current.price ? '¥' + current.price : '—' }}</span></div>
                 <div class="idt-info-cell"><span class="idt-info-label">金额</span><span class="idt-info-value is-warn">{{ current.amount ? '¥' + current.amount.toLocaleString('zh-CN') : '待统计' }}</span></div>
                 <!-- <div class="idt-info-cell"><span class="idt-info-label">发起人</span><span class="idt-info-value">{{ current.owner || '—' }}</span></div> -->
-                <div class="idt-info-cell"><span class="idt-info-label">目标日期</span><span class="idt-info-value">{{ current.dueDate || '—' }}</span></div>
-                <div class="idt-info-cell"><span class="idt-info-label">责任判定</span><span class="idt-info-value">{{ current.responsibility || '—' }}</span></div>
+                <div class="idt-info-cell"><span class="idt-info-label">目标日期</span><span class="idt-info-value"><RichText :row="current" field="dueDate" fallback="—" /></span></div>
+                <div class="idt-info-cell"><span class="idt-info-label">责任判定</span><span class="idt-info-value"><RichText :row="current" field="responsibility" fallback="—" /></span></div>
               </div>
               <div v-if="current.remark" class="idt-text-block">
-                <b>备注</b><p>{{ current.remark }}</p>
+                <b>备注</b><p><RichText :row="current" field="remark" /></p>
               </div>
             </section>
           </template>
@@ -290,6 +292,8 @@
 <script setup>
 import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import Dialog from '@/components/common/Dialog.vue'
+import PeriodSelect from '@/components/common/PeriodSelect.vue'
+import RichText from '@/components/common/RichText.vue'
 import Image from '@/components/common/Image.vue'
 import ImagePreviewGroup from '@/components/common/ImagePreviewGroup.vue'
 
@@ -305,6 +309,9 @@ const props = defineProps({
   focusId: { type: String, default: '' },
 })
 const emit = defineEmits(['update:modelValue'])
+
+const periodSelectOptions = computed(() => props.periods.map(p => ({ value: p.key, label: p.label })))
+const allLabel = computed(() => props.dimension === 'week' ? '全部周次' : '全部月份')
 
 const visible = computed({
   get: () => props.modelValue,
@@ -417,10 +424,10 @@ const infoCells = computed(() => {
   if (!r) return []
   if (tab.value === 'claim') {
     return [
-      { label: '索赔编号', value: r.claimNo },
+      { label: '索赔编号', value: r.claimNo, field: 'claimNo' },
       { label: '发生日期', value: r.dateLabel },
-      { label: '目标日期', value: r.dueDate },
-      { label: '物料编号', value: r.materialNo },
+      { label: '目标日期', value: r.dueDate, field: 'dueDate' },
+      { label: '物料编号', value: r.materialNo, field: 'materialNo' },
       { label: '月份', value: r.monthLabel },
       { label: '需求周期', value: r.weekLabel },
       { label: '发起人', value: r.owner },
@@ -432,24 +439,24 @@ const infoCells = computed(() => {
     { label: '车间/线体', value: [r.workshop,r.line].filter(Boolean).join(' · ')  },
     // { label: '线体', value: r.line },
     { label: '不良数', value: r.qty ? `${r.qty} 件` : '' },
-    { label: '责任人', value: r.owner },
+    { label: '责任人', value: r.owner, field: 'owner' },
     { label: '发生日期', value: r.dateLabel },
-    { label: '计划节点', value: r.dueDate },
+    { label: '计划节点', value: r.dueDate, field: 'dueDate' },
     // { label: '备注', value: r.remark },
   ]
   const detail = tab.value === 'cell'
     ? [
-      { label: '项目', value: r.project },
-      { label: '不良类型', value: r.defectType },
-      { label: '供应商', value: r.supplier },
-      { label: '电芯型号', value: r.cellModel },
-      { label: '基地', value: r.base },
+      { label: '项目', value: r.project, field: 'project' },
+      { label: '不良类型', value: r.defectType, field: 'defectType' },
+      { label: '供应商', value: r.supplier, field: 'supplier' },
+      { label: '电芯型号', value: r.cellModel, field: 'cellModel' },
+      { label: '基地', value: r.base, field: 'base' },
     ]
     : [
       { label: '项目/工序', value: [r.project, r.process].filter(Boolean).join(' · ') },
-      { label: '物料名称', value: r.material },
-      { label: '供应商', value: r.supplier },
-      { label: '物料编号', value: r.materialNo },
+      { label: '物料名称', value: r.material, field: 'material' },
+      { label: '供应商', value: r.supplier, field: 'supplier' },
+      { label: '物料编号', value: r.materialNo, field: 'materialNo' },
     ]
   return [...base, ...detail].filter(c => c.value)
 })

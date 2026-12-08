@@ -11,6 +11,7 @@
  */
 import { loadSheet } from './dataLoader.js'
 import { colLetter } from './excelRef.js'
+import { attachRich } from './richText.js'
 
 /** 明细分类 → 展示大类归一（源表手工填写存在同义/细化写法；未登记的写法自动原样保留） */
 const TYPE_MAP = {
@@ -125,6 +126,11 @@ function buildChanges(sheet) {
   const maxRow = sheet.dimensions?.maxRow || 0
   const maxCol = sheet.dimensions?.maxCol || 11
   const cols = locateColumns(cells, maxCol)
+  const richMap = {}
+  for (const [key, letter] of Object.entries(cols)) {
+    const head = cells[`${letter}1`]
+    richMap[key] = head ? str(head.value ?? head) : letter
+  }
   const items = []
 
   for (let r = 2; r <= maxRow; r++) {
@@ -138,7 +144,7 @@ function buildChanges(sheet) {
     const category = get('category')
     const week = get('week')
     const status = get('status')
-    items.push({
+    items.push(attachRich(sheet, {
       row: r,
       seq: toNum(get('seq')) || r - 1,
       week,
@@ -155,7 +161,7 @@ function buildChanges(sheet) {
       before: get('before'),
       after: get('after'),
       remark: get('remark'),
-    })
+    }, r, richMap))
   }
 
   // 维度动态收集：周度升序、月度升序、工厂字典序

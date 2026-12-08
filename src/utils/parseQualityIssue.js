@@ -5,6 +5,7 @@
  */
 import { loadSheet } from './dataLoader.js'
 import { getImgPath } from './getDataFromJson.js'
+import { attachRich } from './richText.js'
 
 const COL_MAP = {
   cw: 'A', factory: 'B', workshop: 'C', line: 'D', title: 'E', type: 'F',
@@ -107,6 +108,10 @@ export async function parseQualityIssues() {
     : Array.from({ length: Math.max(0, (sheet.totalRows || 0) - 1) }, (_, i) => i + 2)
 
   const items = []
+  const richMap = {}
+  for (const [key, letter] of Object.entries(COL_MAP)) {
+    richMap[key] = sheet.headers?.[letter] || letter
+  }
   for (const r of rowNums) {
     const get = (k) => cellAt(sheet, `${COL_MAP[k]}${r}`)
     const cw = parseCw(get('cw'))
@@ -134,7 +139,7 @@ export async function parseQualityIssues() {
     // 表格「节点」列：已关闭显示实际关闭日期，未关闭显示要求关闭日期
     const nodeText = closeMD || dueMD || (status === 'done' ? '已完成' : '—')
 
-    items.push({
+    items.push(attachRich(sheet, {
       row: r,
       cw,
       cwLabel: `CW${cw}`,
@@ -174,7 +179,7 @@ export async function parseQualityIssues() {
       status,
       progress,
       nodeText,
-    })
+    }, r, richMap))
   }
 
   // 按周分组

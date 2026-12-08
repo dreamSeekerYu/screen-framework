@@ -6,10 +6,7 @@
     <ScreenHeader title="体系变更管理">
       <template #right>
         <!-- 统计维度切换：口径（最新周/最新月）随维度联动 -->
-        <div class="chg-dim-switch">
-          <button v-for="d in DIMS" :key="d.key" class="chg-dim-btn"
-            :class="{ 'is-active': dimension === d.key }" @click="dimension = d.key">{{ d.label }}</button>
-        </div>
+        <DimensionSwitch v-model="dimension" />
         <button class="detail-btn" @click="detailVisible = true">
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round"
@@ -100,6 +97,7 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import ScreenHeader from '@/components/layout/ScreenHeader.vue'
+import DimensionSwitch from '@/components/common/DimensionSwitch.vue'
 import BaseChart from '@/components/chart/BaseChart.vue'
 import StatCard from '@/components/common/StatCard.vue'
 import StatCardRow from '@/components/common/StatCardRow.vue'
@@ -127,10 +125,6 @@ onMounted(async () => {
 })
 
 /* ============ 维度切换（周度 / 月度），全部统计口径由数据动态推导 ============ */
-const DIMS = [
-  { key: 'week', label: '按周' },
-  { key: 'month', label: '按月' },
-]
 const dimension = ref('week')
 
 const scopeStat = computed(() => {

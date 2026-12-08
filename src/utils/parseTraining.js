@@ -19,6 +19,7 @@
  *   5. 图片 URL 经 imgById 映射 + BASE_URL 拼接 + 扩展名兜底
  */
 import { indexSheet } from './getDataFromJson.js'
+import { attachRich } from './richText.js'
 
 /** BASE_URL（支持子目录部署），与 dataLoader 保持同一来源 */
 const BASE = (import.meta.env.BASE_URL || '/').replace(/\/$/, '')
@@ -252,7 +253,7 @@ export function parseTraining(rawSheets = []) {
 
       const iso = isoWeek(date)
       const month = date.getMonth() + 1
-      const rec = {
+      const rec = attachRich(sheet, {
         id: `${sheet.name}-${row._row}`,
         workshop,
         rowNo: row._row,
@@ -278,7 +279,7 @@ export function parseTraining(rawSheets = []) {
         archive: String(row[colMap.archive] ?? '').trim(),
         archiver: String(row[colMap.archiver] ?? '').trim(),
         images: resolveImages(row, colMap, sheet),
-      }
+      }, row._row, colMap)
       records.push(rec)
       for (const k of Object.keys(dynamicValues)) {
         if (rec[k]) dynamicValues[k].add(rec[k])

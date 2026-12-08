@@ -2,10 +2,7 @@
   <div class="bl-screen">
     <ScreenHeader title="盲检" subtitle="Blind Inspection">
       <template #right>
-        <div class="bl-dim-switch">
-          <button :class="{ active: dimension === 'week' }" @click="setDimension('week')">周度</button>
-          <button :class="{ active: dimension === 'month' }" @click="setDimension('month')">月度</button>
-        </div>
+        <DimensionSwitch :model-value="dimension" @update:model-value="setDimension" />
         <button class="bl-detail-btn" @click="openDetail">
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round"
@@ -25,10 +22,8 @@
             <span class="bl-source"><i></i>汇总数据：周报源数据 · 十、盲检执行情况</span>
             <span class="bl-source bl-source--top"><i></i>明细台账：盲检执行逐条问题 · 口径独立，仅供弹窗下钻</span>
           </div>
-          <select v-model="period" class="bl-period-select" :title="`选择${dimension === 'week' ? '周次' : '月份'}`">
-            <option value="all">全部周期</option>
-            <option v-for="p in periodOptions" :key="p.key" :value="p.key">{{ p.label }}</option>
-          </select>
+          <PeriodSelect v-model="period" :options="periodOptions" all-label="全部周期"
+                        :title="`选择${dimension === 'week' ? '周次' : '月份'}`" />
           <StatusTag type="info" effect="light" size="small"
                      :text="`${currentLabel} · ${dimension === 'week' ? '周度' : '月度'}`" round />
         </div>
@@ -126,6 +121,8 @@
 <script setup>
 import { ref, computed, onMounted, nextTick } from 'vue'
 import ScreenHeader from '@/components/layout/ScreenHeader.vue'
+import DimensionSwitch from '@/components/common/DimensionSwitch.vue'
+import PeriodSelect from '@/components/common/PeriodSelect.vue'
 import ScreenCard from '@/components/common/ScreenCard.vue'
 import StatCard from '@/components/common/StatCard.vue'
 import StatCardRow from '@/components/common/StatCardRow.vue'

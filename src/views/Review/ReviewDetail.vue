@@ -12,10 +12,8 @@
         <div class="nrd-filters">
           <label class="nrd-filter">
             <span>{{ dimension === 'week' ? '周次' : '月份' }}</span>
-            <select v-model="selectedPeriod">
-              <option value="all">全部{{ dimension === 'week' ? '周次' : '月份' }}</option>
-              <option v-for="p in periods" :key="p.key" :value="p.key">{{ p.label }}</option>
-            </select>
+            <PeriodSelect v-model="selectedPeriod" :options="periodSelectOptions" :all-label="allLabel"
+                          :title="`选择${dimension === 'week' ? '周次' : '月份'}`" />
           </label>
           <label class="nrd-filter">
             <span>车间</span>
@@ -64,17 +62,31 @@
                       <span class="nrd-row-no" :class="{ 'is-current': ri === activeIndex }">{{ r.seq }}</span>
                     </td>
                     <td :rowspan="r.details.length">{{ r.weekLabel }}</td>
-                    <td :rowspan="r.details.length"><span class="nrd-ws">{{ r.workshop }}</span></td>
-                    <td :rowspan="r.details.length">{{ r.line || '—' }}</td>
+                    <td :rowspan="r.details.length"><span class="nrd-ws"><RichText :row="r" field="workshop" /></span></td>
+                    <td :rowspan="r.details.length"><RichText :row="r" field="line" fallback="—" /></td>
                     <td :rowspan="r.details.length"><span class="nrd-level" :class="levelClass(r.level)">{{ r.level }}</span></td>
-                    <td class="is-left" :rowspan="r.details.length" :title="r.title">{{ r.title }}</td>
-                    <td :rowspan="r.details.length">{{ r.owner || '—' }}</td>
+                    <td class="is-left" :rowspan="r.details.length" :title="r.title"><RichText :row="r" field="title" /></td>
+                    <td :rowspan="r.details.length"><RichText :row="r" field="owner" fallback="—" /></td>
                     <td :rowspan="r.details.length"><span class="nrd-status" :class="statusClass(r.status)">{{ r.status }}</span></td>
                     <td class="is-count" :rowspan="r.details.length">{{ r.scrap }}</td>
                     <td :rowspan="r.details.length"><span class="nrd-hours" :class="{ 'is-over': r.hours > 48 }">{{ r.hours }}h</span></td>
                   </template>
-                  <td class="is-left nrd-detail-cell" :title="d.cause.join('；')">{{ d.cause.join('；') || '—' }}</td>
-                  <td class="is-left nrd-detail-cell" :title="d.action.join('；')">{{ d.action.join('；') || '—' }}</td>
+                  <td class="is-left nrd-detail-cell" :title="d.cause.join('；')">
+                    <template v-if="d.cause.length">
+                      <template v-for="(t, ti) in d.cause" :key="ti">
+                        <RichText :runs="(d.causeRichLines || [])[ti]" :text="t" /><template v-if="ti < d.cause.length - 1">；</template>
+                      </template>
+                    </template>
+                    <template v-else>—</template>
+                  </td>
+                  <td class="is-left nrd-detail-cell" :title="d.action.join('；')">
+                    <template v-if="d.action.length">
+                      <template v-for="(t, ti) in d.action" :key="ti">
+                        <RichText :runs="(d.actionRichLines || [])[ti]" :text="t" /><template v-if="ti < d.action.length - 1">；</template>
+                      </template>
+                    </template>
+                    <template v-else>—</template>
+                  </td>
                 </tr>
               </template>
               <tr v-if="!list.length"><td class="nrd-empty" colspan="12">暂无匹配记录</td></tr>
@@ -88,16 +100,16 @@
             <div class="nrd-detail-title">
               <span class="nrd-detail-no">#{{ current.seq }}</span>
               <div class="nrd-detail-title-main">
-                <h3 :title="current.title">{{ current.title }}</h3>
-                <p>{{ current.weekLabel }} · {{ current.workshop }} · {{ current.line || '—' }} · {{ current.dateLabel || '—' }}
+                <h3 :title="current.title"><RichText :row="current" field="title" /></h3>
+                <p>{{ current.weekLabel }} · <RichText :row="current" field="workshop" /> · <RichText :row="current" field="line" fallback="—" /> · {{ current.dateLabel || '—' }}
                   <span v-if="current.rowSpan > 1" class="nrd-merge-tip">合并 {{ current.rowSpan }} 行明细</span>
                 </p>
               </div>
             </div>
             <div class="nrd-detail-meta">
               <span class="nrd-chip" :class="`is-${levelClass(current.level)}`">{{ current.level }}</span>
-              <span class="nrd-chip">{{ current.type }}</span>
-              <span class="nrd-chip">{{ current.owner || '责任人未填' }}</span>
+              <span class="nrd-chip"><RichText :row="current" field="type" /></span>
+              <span class="nrd-chip"><RichText :row="current" field="owner" fallback="责任人未填" /></span>
               <span class="nrd-chip is-scrap">报废 <b>{{ current.scrap }}</b> 支</span>
               <span class="nrd-chip" :class="current.hours > 48 ? 'is-over' : ''">{{ current.hours }}h</span>
               <span class="nrd-status" :class="statusClass(current.status)">{{ current.status }}</span>
@@ -111,11 +123,14 @@
               <div class="nrd-info-grid">
                 <div v-for="c in infoCells" :key="c.label" class="nrd-info-cell">
                   <span class="nrd-info-label">{{ c.label }}</span>
-                  <span class="nrd-info-value" :class="{ 'is-warn': c.warn }">{{ c.value }}</span>
+                  <span class="nrd-info-value" :class="{ 'is-warn': c.warn }">
+                    <RichText v-if="c.field" :row="current" :field="c.field" :fallback="c.fallback || '—'" />
+                    <template v-else>{{ c.value }}</template>
+                  </span>
                 </div>
               </div>
               <div v-if="current.remark" class="nrd-remark">
-                <span class="nrd-remark-label">备注</span>{{ current.remark }}
+                <span class="nrd-remark-label">备注</span><RichText :row="current" field="remark" />
               </div>
             </section>
 
@@ -129,7 +144,7 @@
                 <div class="nrd-text-card-body">
                   <div v-for="(item, i) in detailItems('description')" :key="i" class="nrd-merge-line">
                     <span v-if="item.no" class="nrd-merge-no" style="background: var(--color-info)">{{ item.no }}</span>
-                    <span class="nrd-merge-text">{{ item.text }}</span>
+                    <span class="nrd-merge-text"><RichText :runs="item.runs" :text="item.text" /></span>
                   </div>
                   <div v-if="!detailItems('description').length" class="nrd-none">暂无问题描述</div>
                 </div>
@@ -147,7 +162,7 @@
                 <div class="nrd-text-card-body">
                   <div v-for="(item, i) in detailItems(sec.key)" :key="i" class="nrd-merge-line">
                     <span v-if="item.no" class="nrd-merge-no" :style="{ background: sec.color }">{{ item.no }}</span>
-                    <span class="nrd-merge-text">{{ item.text }}</span>
+                    <span class="nrd-merge-text"><RichText :runs="item.runs" :text="item.text" /></span>
                   </div>
                   <div v-if="!detailItems(sec.key).length" class="nrd-none">暂无{{ sec.label }}</div>
                 </div>
@@ -177,6 +192,8 @@
 <script setup>
 import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import Dialog from '@/components/common/Dialog.vue'
+import PeriodSelect from '@/components/common/PeriodSelect.vue'
+import RichText from '@/components/common/RichText.vue'
 
 const props = defineProps({
   modelValue: { type: Boolean, default: false },
@@ -188,6 +205,9 @@ const props = defineProps({
   levels: { type: Array, default: () => [] },
 })
 const emit = defineEmits(['update:modelValue'])
+
+const periodSelectOptions = computed(() => props.periods.map(p => ({ value: p.key, label: p.label })))
+const allLabel = computed(() => props.dimension === 'week' ? '全部周次' : '全部月份')
 
 const visible = computed({
   get: () => props.modelValue,
@@ -252,18 +272,18 @@ const infoCells = computed(() => {
   return [
     { label: '评审单号', value: r.id },
     { label: '周度', value: r.weekLabel },
-    { label: '所属车间', value: r.workshop },
-    { label: '线体', value: r.line || '—' },
+    { label: '所属车间', value: r.workshop, field: 'workshop' },
+    { label: '线体', value: r.line || '—', field: 'line' },
     { label: '等级', value: r.level },
-    { label: '不良类型', value: r.type },
-    { label: '责任人', value: r.owner || '—' },
+    { label: '不良类型', value: r.type, field: 'type' },
+    { label: '责任人', value: r.owner || '—', field: 'owner' },
     { label: '发生时间', value: r.dateLabel || '—' },
-    { label: '处理状态', value: r.status },
+    { label: '处理状态', value: r.status, field: 'status' },
     { label: '涉及数量', value: `${r.qty} 支` },
     { label: '报废支数', value: `${r.scrap} 支`, warn: r.scrap > 0 },
     { label: '关闭时效', value: `${r.hours} h`, warn: r.hours > 48 },
-    { label: '处理方式', value: r.handle || '—' },
-    { label: '是否跟进', value: r.follow || '—' },
+    { label: '处理方式', value: r.handle || '—', field: 'handle' },
+    { label: '是否跟进', value: r.follow || '—', field: 'follow' },
   ]
 })
 
@@ -278,7 +298,11 @@ function detailItems(key) {
   const r = current.value
   if (!r) return []
   const multi = r.details.length > 1
-  return r.details.flatMap(d => (d[key] || []).map(t => ({ no: multi ? d.idx : 0, text: t })))
+  return r.details.flatMap(d => (d[key] || []).map((t, i) => ({
+    no: multi ? d.idx : 0,
+    text: t,
+    runs: (d[key + 'RichLines'] || [])[i] || null,
+  })))
 }
 
 const levelClass = level => /严重/.test(level) ? 'critical' : /一般/.test(level) ? 'normal' : 'minor'
