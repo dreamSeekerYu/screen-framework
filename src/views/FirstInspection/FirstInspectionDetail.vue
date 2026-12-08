@@ -53,11 +53,11 @@
             <tr v-for="(r, i) in tableRows" :key="r.id" :class="{ 'is-active': i === activeIndex }" @click="selectRow(i)">
               <td class="is-idx">{{ i + 1 }}</td>
               <td>{{ r.weekLabel || r.monthLabel || '—' }}</td>
-              <td>{{ r.workshop }}</td>
-              <td>{{ r.line || '—' }}</td>
-              <td>{{ r.owner || '—' }}</td>
+              <td><RichText :row="r" field="workshop" /></td>
+              <td><RichText :row="r" field="line" fallback="—" /></td>
+              <td><RichText :row="r" field="owner" fallback="—" /></td>
               <td>{{ r.dueDate || '—' }}</td>
-              <td class="is-left" :title="r.description">{{ r.description }}</td>
+              <td class="is-left" :title="r.description"><RichText :row="r" field="description" /></td>
               <td class="is-count">{{ r.measureCount }}</td>
               <td><span v-if="r.tags[0]" class="fid-tag">{{ r.tags[0] }}</span><span v-else>—</span></td>
             </tr>
@@ -72,7 +72,7 @@
           <div class="fid-detail-title">
             <span class="fid-detail-no">#{{ current.seq }}</span>
             <div class="fid-detail-title-main">
-              <h3 :title="current.description">{{ current.description }}</h3>
+              <h3 :title="current.description"><RichText :row="current" field="description" /></h3>
               <p>{{ current.workshop }} · {{ current.line || '—' }} · {{ current.owner || '—' }} · {{ current.weekLabel }} · 节点 {{ current.dueDate || '—' }}</p>
             </div>
           </div>
@@ -89,16 +89,16 @@
             <div class="fid-info-grid">
               <div class="fid-info-cell"><span class="fid-info-label">统计周次</span><span class="fid-info-value">{{ current.weekLabel }}</span></div>
               <div class="fid-info-cell"><span class="fid-info-label">所属月份</span><span class="fid-info-value">{{ current.monthLabel || '—' }}</span></div>
-              <div class="fid-info-cell"><span class="fid-info-label">车间</span><span class="fid-info-value">{{ current.workshop }}</span></div>
-              <div class="fid-info-cell"><span class="fid-info-label">线体</span><span class="fid-info-value">{{ current.line || '—' }}</span></div>
-              <div class="fid-info-cell"><span class="fid-info-label">责任人</span><span class="fid-info-value">{{ current.owner || '—' }}</span></div>
+              <div class="fid-info-cell"><span class="fid-info-label">车间</span><span class="fid-info-value"><RichText :row="current" field="workshop" /></span></div>
+              <div class="fid-info-cell"><span class="fid-info-label">线体</span><span class="fid-info-value"><RichText :row="current" field="line" fallback="—" /></span></div>
+              <div class="fid-info-cell"><span class="fid-info-label">责任人</span><span class="fid-info-value"><RichText :row="current" field="owner" fallback="—" /></span></div>
               <div class="fid-info-cell"><span class="fid-info-label">整改节点</span><span class="fid-info-value">{{ current.dueDate || '—' }}</span></div>
             </div>
             <div v-if="remarkValues.length" class="fid-info-remark">
               <div class="fid-info-remark-label">备注<span class="fid-merge-count">{{ remarkValues.length }}</span></div>
               <div v-for="v in remarkValues" :key="v.idx" class="fid-merge-line">
                 <span v-if="remarkValues.length > 1" class="fid-merge-no">{{ v.idx }}</span>
-                <span class="fid-merge-text">{{ v.text }}</span>
+                <span class="fid-merge-text"><RichText :runs="v.runs" :text="v.text" /></span>
               </div>
             </div>
           </section>
@@ -111,16 +111,16 @@
                 <div class="fid-merge-label">{{ f.label }}<span class="fid-merge-count">{{ f.values.length }}</span></div>
                 <div v-for="v in f.values" :key="f.key + '-' + v.idx" class="fid-merge-line">
                   <span v-if="f.values.length > 1" class="fid-merge-no">{{ v.idx }}</span>
-                  <span class="fid-merge-text">{{ v.text }}</span>
+                  <span class="fid-merge-text"><RichText :runs="v.runs" :text="v.text" /></span>
                 </div>
               </div>
               <div class="fid-merge-item fid-compare">
                 <div class="fid-merge-label">临时 / 长期措施对比<span class="fid-merge-count">{{ compareRows.length }}</span></div>
                 <div class="fid-compare-head"><span class="is-temp">临时措施</span><span></span><span class="is-long">长期措施</span></div>
                 <div v-for="r in compareRows" :key="r.idx" class="fid-compare-row">
-                  <div class="fid-compare-cell is-temp" :class="{ 'is-empty': !r.temp }">{{ r.temp || '—' }}</div>
+                  <div class="fid-compare-cell is-temp" :class="{ 'is-empty': !r.temp }"><RichText :runs="r.tempRuns" :text="r.temp || '—'" /></div>
                   <span class="fid-compare-no">{{ r.idx }}</span>
-                  <div class="fid-compare-cell is-long" :class="{ 'is-empty': !r.long }">{{ r.long || '—' }}</div>
+                  <div class="fid-compare-cell is-long" :class="{ 'is-empty': !r.long }"><RichText :runs="r.longRuns" :text="r.long || '—'" /></div>
                 </div>
               </div>
             </div>
@@ -161,6 +161,7 @@ import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import Dialog from '@/components/common/Dialog.vue'
 import Image from '@/components/common/Image.vue'
 import ImagePreviewGroup from '@/components/common/ImagePreviewGroup.vue'
+import RichText from '@/components/common/RichText.vue'
 
 const props = defineProps({
   modelValue: { type: Boolean, default: false },
@@ -230,13 +231,13 @@ const MEASURE_FIELDS = [
   { key: 'outflow', label: '流出原因' },
 ]
 const remarkValues = computed(() => ((current.value?.measures || [])
-  .map(m => ({ idx: m.idx, text: String(m.remark || '').trim() }))
+  .map(m => ({ idx: m.idx, text: String(m.remark || '').trim(), runs: m.remarkRich || null }))
   .filter(v => v.text)))
 const mergedMeasureFields = computed(() => {
   if (!current.value) return []
   return MEASURE_FIELDS.map(f => {
     const values = (current.value.measures || [])
-      .map(m => ({ idx: m.idx, text: String(m[f.key] || '').trim() }))
+      .map(m => ({ idx: m.idx, text: String(m[f.key] || '').trim(), runs: m[f.key + 'Rich'] || null }))
       .filter(v => v.text)
     return { ...f, values }
   }).filter(f => f.values.length)
@@ -244,7 +245,9 @@ const mergedMeasureFields = computed(() => {
 const compareRows = computed(() => (current.value?.measures || []).map(m => ({
   idx: m.idx,
   temp: String(m.tempAction || '').trim(),
+  tempRuns: m.tempActionRich || null,
   long: String(m.longAction || '').trim(),
+  longRuns: m.longActionRich || null,
 })))
 
 watch(tableRows, () => { if (activeIndex.value >= tableRows.value.length) activeIndex.value = 0 })

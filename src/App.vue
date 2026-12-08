@@ -67,13 +67,17 @@ watch(() => route.path, updateBodyScroll)
 // ============ 异步加载数据（public/data/*.json，不再打进主包）============
 // 保留原有全部调试 console.log 与注释代码，逻辑顺序不变
 ;(async () => {
-  // 并行拉取 4 份数据，主包不再包含任何大 JSON
-  const [packJson, mainJson, lpaJson, planJson] = await Promise.all([
+  // 并行拉取常用数据（LPA 数据源已下线，不再预加载）
+  // 用 allSettled 兜底：单个文件异常不阻塞其它调试逻辑
+  const [packRes, mainRes, planRes] = await Promise.allSettled([
     loadData('pack'),
     loadData('main'),
-    loadData('lpa'),
     loadData('plan'),
   ])
+  if (packRes.status !== 'fulfilled' || mainRes.status !== 'fulfilled' || planRes.status !== 'fulfilled') return
+  const packJson = packRes.value
+  const mainJson = mainRes.value
+  const planJson = planRes.value
 
   // 获取单元格/区域数据
   const packSheet = indexSheet(packJson.sheets[0]);
@@ -105,14 +109,7 @@ watch(() => route.path, updateBodyScroll)
   // console.log(latestFilledCols(totalSheet))
 
 
-  const PLAData = indexSheet(lpaJson.sheets[0]);
-  // console.log(getCell(PLAData, 8, 10))
-  // console.log(getRange(PLAData, 6, 4, 10, 20))
-  // console.log(PLAData.colByName['日期'])
-  // console.log(PLAData.colByName['问题图片'])
-  // 获取图片真实地址
-  // console.log(getImgPath(PLAData, PLAData.colByName['问题图片'][1]))
-  // console.log(getImgPath(PLAData, 'img_9'))
+  // LPA 数据源（LPA审核问题闭环.json）已下线，相关调试代码一并移除
 
 
   // 用起来：一行里「问题描述」（可能富文本）与「问题图片」

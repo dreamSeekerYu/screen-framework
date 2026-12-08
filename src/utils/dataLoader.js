@@ -16,7 +16,6 @@ const DATA_BASE = `${BASE}/data`
 const FILE_MAP = {
   main: '周报源数据.json',
   data: '周报源数据.json',
-  lpa: 'LPA审核问题闭环.json',
   pack: 'pack客户表现.json',
   plan: '周度工作计划.json',
   think: '周度思考.json',
@@ -93,7 +92,6 @@ export async function loadSheet(name = 'main', sheetIndex = 0) {
 export function preloadAll() {
   return Promise.allSettled([
     loadData('main'),
-    loadData('lpa'),
     loadData('pack'),
     loadData('plan'),
   ])

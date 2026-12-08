@@ -20,6 +20,7 @@
  */
 import { indexSheet } from './getDataFromJson.js'
 import { colLetter } from './excelRef.js'
+import { attachRich, runsForValues } from './richText.js'
 
 const BASE = ((import.meta.env && import.meta.env.BASE_URL) || '/').replace(/\/$/, '')
 
@@ -321,7 +322,7 @@ export function parseDefect(rawSheets = []) {
       const d = dateInfo(date)
       const w = weekInfo(first[colMap.weekNo], date)
       const lineKey = `${workshop}·${line}`
-      const rec = {
+      const rec = attachRich(sheet, {
         id: `${sheet.name}-${seq}`,
         seq,
         rowNo: first._row,
@@ -353,7 +354,9 @@ export function parseDefect(rawSheets = []) {
         })(),
         status: text(first[colMap.status]),
         remark: text(first[colMap.remark]),
-      }
+      }, first._row, colMap)
+      // 整改措施为多行聚合，逐条挂对应 runs
+      rec.actionsRich = runsForValues(sheet, rows, colMap.action, rec.actions)
       records.push(rec)
       workshopsSet.add(workshop)
       linesSet.add(line)

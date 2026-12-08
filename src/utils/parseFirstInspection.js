@@ -24,6 +24,7 @@
  */
 
 import { normalizeWorkshop } from './workshop.js'
+import { attachRich } from './richText.js'
 
 const pad2 = n => String(n).padStart(2, '0')
 const text = v => (v == null ? '' : String(v).trim())
@@ -207,7 +208,7 @@ export function parseFirstInspection(sheets = []) {
     const due = parseDate(head[colMap.dueDate])
     const mo = wk.no ? weekMonthInfo(wk.no, due?.getFullYear() || baseYear) : (due ? monthInfo(due) : { key: '', label: '', no: 0 })
 
-    const measures = group.map((r, idx) => ({
+    const measures = group.map((r, idx) => attachRich(sheet, {
       idx: idx + 1,
       cause: validText(r[colMap.cause]),
       outflow: validText(r[colMap.outflow]),
@@ -216,11 +217,11 @@ export function parseFirstInspection(sheets = []) {
       tag: validText(r[colMap.tag]),
       remark: validText(r[colMap.remark]),
       row: r._row,
-    }))
+    }, r._row, colMap))
     // 合并行的标签去重（问题级聚合用）
     const tags = [...new Set(measures.map(m => m.tag).filter(Boolean))]
 
-    problems.push({
+    problems.push(attachRich(sheet, {
       id: `FI-${get('seq') || head._row}`,
       seq: toNum(head[colMap.seq]) || head._row - 1,
       row: head._row,
@@ -237,7 +238,7 @@ export function parseFirstInspection(sheets = []) {
       measureCount: measures.length,
       tags,
       rowSpan: group.length,
-    })
+    }, head._row, colMap))
   }
 
   return buildModel(problems)

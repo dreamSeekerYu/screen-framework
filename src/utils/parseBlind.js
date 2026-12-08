@@ -1,3 +1,5 @@
+import { attachRich, runsByLines } from './richText.js'
+
 /**
  * ============================================================
  * 盲检明细台账解析器（数据驱动）
@@ -263,7 +265,7 @@ export function parseBlind(sheets = []) {
     const seq = get('seq') || String(head._row - 1)
     const details = group.map((r, i) => {
       const imgs = resolveImages(r, sheet, headers)
-      return {
+      const rec = {
         idx: i + 1,
         description: splitText(r[colMap.description]),
         cause: splitText(r[colMap.cause]),
@@ -273,9 +275,17 @@ export function parseBlind(sheets = []) {
         images: imgs.length ? imgs : resolveFallbackImages(`${seq}#${i + 1}`, group.length),
         row: r._row,
       }
+      // 富文本批量挂：先按 colMap 全量挂 xxxRich，再把逐条编号展示的多行字段切成 RichLines
+      attachRich(sheet, rec, r._row, colMap)
+      for (const [key, header] of Object.entries(colMap)) {
+        if (typeof header !== 'string' || !/图片|照片|凭证|影像|image|photo|pic/i.test(header)) {
+          rec[key + 'RichLines'] = runsByLines(rec[key + 'Rich'])
+        }
+      }
+      return rec
     })
     const headImgs = resolveImages(head, sheet, headers)
-    blinds.push({
+    blinds.push(attachRich(sheet, {
       id: `BLIND-${seq}`,
       seq,
       row: head._row,
@@ -297,7 +307,7 @@ export function parseBlind(sheets = []) {
       images: headImgs.length ? headImgs : resolveFallbackImages(seq, group.length),
       details,
       rowSpan: group.length,
-    })
+    }, head._row, colMap))
   }
 
   return {

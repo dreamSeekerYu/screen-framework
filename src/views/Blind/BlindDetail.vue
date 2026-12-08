@@ -61,14 +61,14 @@
                   <span class="bld-row-no" :class="{ 'is-current': ri === activeIndex }">{{ r.seq }}</span>
                 </td>
                 <td>{{ r.weekLabel || r.monthLabel || '—' }}</td>
-                <td><span class="bld-ws">{{ r.workshop }}</span></td>
+                <td><span class="bld-ws"><RichText :row="r" field="workshop" /></span></td>
                 <td class="is-count">
                   <span :class="r.missed > 0 ? 'is-missed' : 'is-ok'">{{ r.total }} ({{ r.missed }})</span>
                 </td>
-                <td>{{ r.post }}</td>
-                <td class="is-left" :title="r.defect">{{ r.defect }}</td>
-                <td>{{ r.team }}</td>
-                <td>{{ r.owner }}</td>
+                <td><RichText :row="r" field="post" fallback="—" /></td>
+                <td class="is-left" :title="r.defect"><RichText :row="r" field="defect" /></td>
+                <td><RichText :row="r" field="team" fallback="—" /></td>
+                <td><RichText :row="r" field="owner" fallback="—" /></td>
                 <td><span class="bld-count" :title="`合并 ${r.rowSpan} 行明细`">{{ r.rowSpan }} 条</span></td>
               </tr>
               <tr v-if="!list.length"><td class="bld-empty" colspan="9">暂无匹配记录</td></tr>
@@ -82,7 +82,7 @@
             <div class="bld-detail-title">
               <span class="bld-detail-no">#{{ current.seq }}</span>
               <div class="bld-detail-title-main">
-                <h3 :title="current.defect">{{ current.defect }}</h3>
+                <h3 :title="current.defect"><RichText :row="current" field="defect" /></h3>
                 <p>{{ current.weekLabel || current.monthLabel }} · {{ current.workshop }} · {{ current.post }} · {{ current.dateLabel || '—' }}
                   <span v-if="current.rowSpan > 1" class="bld-merge-tip">合并 {{ current.rowSpan }} 行明细</span>
                 </p>
@@ -131,11 +131,14 @@
               <div class="bld-info-grid">
                 <div v-for="c in infoCells" :key="c.label" class="bld-info-cell">
                   <span class="bld-info-label">{{ c.label }}</span>
-                  <span class="bld-info-value" :class="{ 'is-warn': c.warn }">{{ c.value }}</span>
+                  <span class="bld-info-value" :class="{ 'is-warn': c.warn }">
+                    <RichText v-if="c.field" :row="current" :field="c.field" />
+                    <template v-else>{{ c.value }}</template>
+                  </span>
                 </div>
               </div>
               <div v-if="current.remark" class="bld-remark">
-                <span class="bld-remark-label">备注</span>{{ current.remark }}
+                <span class="bld-remark-label">备注</span><RichText :row="current" field="remark" />
               </div>
             </section>
 
@@ -150,7 +153,7 @@
                   <div v-for="(item, i) in detailItems('cause')" :key="i" class="bld-merge-line is-clickable"
                        :class="{ 'is-active': item.active }" @click="activeDetail = item.detailIdx">
                     <span v-if="item.no" class="bld-merge-no" style="background: var(--color-warning)">{{ item.no }}</span>
-                    <span class="bld-merge-text">{{ item.text }}</span>
+                    <span class="bld-merge-text"><RichText :runs="item.runs" :text="item.text" /></span>
                   </div>
                   <div v-if="!detailItems('cause').length" class="bld-none">暂无原因分析</div>
                 </div>
@@ -164,7 +167,7 @@
                   <div v-for="(item, i) in detailItems('action')" :key="i" class="bld-merge-line is-clickable"
                        :class="{ 'is-active': item.active }" @click="activeDetail = item.detailIdx">
                     <span v-if="item.no" class="bld-merge-no" style="background: var(--color-success)">{{ item.no }}</span>
-                    <span class="bld-merge-text">{{ item.text }}</span>
+                    <span class="bld-merge-text"><RichText :runs="item.runs" :text="item.text" /></span>
                   </div>
                   <div v-if="!detailItems('action').length" class="bld-none">暂无整改措施</div>
                 </div>
@@ -223,6 +226,7 @@ import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import Dialog from '@/components/common/Dialog.vue'
 import Image from '@/components/common/Image.vue'
 import { previewImage } from '@/utils/imagePreview.js'
+import RichText from '@/components/common/RichText.vue'
 
 const props = defineProps({
   modelValue: { type: Boolean, default: false },
@@ -306,13 +310,13 @@ const infoCells = computed(() => {
   const r = current.value
   if (!r) return []
   return [
-    { label: '车间', value: r.workshop },
-    { label: '岗位', value: r.post },
-    { label: '班组', value: r.team },
-    { label: '责任班长', value: r.owner },
+    { label: '车间', value: r.workshop, field: 'workshop' },
+    { label: '岗位', value: r.post, field: 'post' },
+    { label: '班组', value: r.team, field: 'team' },
+    { label: '责任班长', value: r.owner, field: 'owner' },
     { label: '盲检人数', value: `${r.total} 人` },
     { label: '不合格人数', value: `${r.missed} 人`, warn: r.missed > 0 },
-    { label: '未检出不良项', value: r.defect, warn: r.defect !== '无异常' },
+    { label: '未检出不良项', value: r.defect, warn: r.defect !== '无异常', field: 'defect' },
     { label: '发现时间', value: r.dateLabel || '—' },
     { label: '明细条数', value: `${r.rowSpan} 条` },
   ]
@@ -326,9 +330,11 @@ function detailItems(field) {
   const out = []
   for (const d of r.details) {
     const texts = d[field] || []
+    const richLines = d[field + 'RichLines'] || []
     texts.forEach((t, i) => out.push({
       no: multi ? d.idx : (texts.length > 1 ? i + 1 : 0),
       text: t,
+      runs: richLines[i] || null,
       detailIdx: d.idx,
       active: d.idx === activeDetail.value,
     }))

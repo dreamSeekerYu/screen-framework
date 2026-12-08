@@ -72,6 +72,10 @@ $radius-lg: 12px;
   // 深底强调文字色：浅色主题等同主色，深色主题自动切换为亮主色
   --color-primary-emphasis: var(--color-primary);
 
+  // Excel 人工标注（加粗/倾斜）的轻量强调：不改正文颜色，仅底色 + 下划线
+  --rich-emphasis-bg: rgba(47, 84, 235, 0.12);
+  --rich-emphasis-line: var(--color-primary);
+
   // 语义色实心背景上的前景色（经 WCAG 对比度校验，保证四主题一致可读）
   --color-on-primary: #ffffff;
   --color-on-success: #ffffff;
@@ -135,6 +139,9 @@ $radius-lg: 12px;
   --color-success-bg: #f0fdf4;
   --color-info-bg: #ecfdf8;
   --color-primary-emphasis: var(--color-primary);
+
+  --rich-emphasis-bg: rgba(14, 159, 159, 0.12);
+  --rich-emphasis-line: var(--color-primary);
 
   --color-on-primary: #ffffff;
   --color-on-success: #ffffff;
@@ -201,6 +208,10 @@ $radius-lg: 12px;
   --color-success-bg: rgba(0, 194, 146, 0.14);
   --color-info-bg: rgba(30, 111, 255, 0.14);
   --color-primary-emphasis: var(--color-primary-light);
+
+  // 深色底上加大强调底色与下划线亮度，保证人工标注一眼可见
+  --rich-emphasis-bg: rgba(30, 111, 255, 0.26);
+  --rich-emphasis-line: var(--color-primary-light);
 
   // 亮色语义底（warning/success/accent）改用深色前景，白字对比度不足 2.4:1
   --color-on-primary: #ffffff;
@@ -270,6 +281,9 @@ $radius-lg: 12px;
   --color-success-bg: rgba(54, 162, 116, 0.16);
   --color-info-bg: rgba(212, 175, 55, 0.12);
   --color-primary-emphasis: var(--color-primary-light);
+
+  --rich-emphasis-bg: rgba(196, 30, 58, 0.26);
+  --rich-emphasis-line: var(--color-accent);
 
   // 政务红金：warning/info/accent 为金色，深字对比度 7.86:1，白字仅 2.10:1
   --color-on-primary: #ffffff;

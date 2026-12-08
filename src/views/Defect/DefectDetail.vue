@@ -61,14 +61,14 @@
                 <tr v-for="(r, i) in list" :key="r.id || i" :data-idx="i"
                     :class="{ 'is-active': i === activeIndex }" @click="selectRow(i)">
                   <td class="is-idx">{{ i + 1 }}</td>
-                  <td><span class="dtd-ws">{{ r.workshop }}</span></td>
-                  <td>{{ r.line || '—' }}</td>
+                  <td><span class="dtd-ws"><RichText :row="r" field="workshop" /></span></td>
+                  <td><RichText :row="r" field="line" fallback="—" /></td>
                   <td>{{ r.dateLabel || '—' }}</td>
-                  <td class="is-left" :title="r.category">{{ r.category || '—' }}</td>
-                  <td class="is-left" :title="r.process">{{ r.process || '—' }}</td>
+                  <td class="is-left" :title="r.category"><RichText :row="r" field="category" fallback="—" /></td>
+                  <td class="is-left" :title="r.process"><RichText :row="r" field="process" fallback="—" /></td>
                   <td :class="{ 'is-hot': r.qty >= 5 }">{{ r.qty }}</td>
-                  <td class="is-left" :title="r.foundProcess">{{ r.foundProcess || '—' }}</td>
-                  <td>{{ r.cause || '—' }}</td>
+                  <td class="is-left" :title="r.foundProcess"><RichText :row="r" field="foundProcess" fallback="—" /></td>
+                  <td><RichText :row="r" field="cause" fallback="—" /></td>
                   <td><span class="dtd-status" :class="statusClass(r.status)">{{ r.status || '—' }}</span></td>
                 </tr>
                 <tr v-if="!list.length"><td class="dtd-empty" colspan="10">暂无匹配记录</td></tr>
@@ -119,11 +119,14 @@
               <!-- 问题描述 + 信息格 -->
               <section class="dtd-col dtd-desc">
                 <div class="dtd-block-head"><span class="dtd-bar"></span>问题描述</div>
-                <p class="dtd-desc-text">{{ current.description || '暂无问题描述' }}</p>
+                <p class="dtd-desc-text"><RichText :row="current" field="description" fallback="暂无问题描述" /></p>
                 <div class="dtd-info-grid">
                   <div v-for="c in infoCells" :key="c.label" class="dtd-info-cell">
                     <span class="dtd-info-label">{{ c.label }}</span>
-                    <span class="dtd-info-value" :class="{ 'is-warn': c.warn }">{{ c.value }}</span>
+                    <span class="dtd-info-value" :class="{ 'is-warn': c.warn }">
+                      <RichText v-if="c.field" :row="current" :field="c.field" />
+                      <template v-else>{{ c.value }}</template>
+                    </span>
                   </div>
                 </div>
               </section>
@@ -133,7 +136,7 @@
                 <div class="dtd-block-head"><span class="dtd-bar"></span>整改措施</div>
                 <div class="dtd-action-scroll">
                   <ol v-if="current.actions.length" class="dtd-action-list">
-                    <li v-for="(a, i) in current.actions" :key="i">{{ a }}</li>
+                    <li v-for="(a, i) in current.actions" :key="i"><RichText :runs="current.actionsRich?.[i]" :text="a" /></li>
                   </ol>
                   <div v-else class="dtd-none dtd-none--flat">暂无整改措施</div>
                 </div>
@@ -187,6 +190,7 @@
 import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import Image from '@/components/common/Image.vue'
 import { previewImage } from '@/utils/imagePreview.js'
+import RichText from '@/components/common/RichText.vue'
 
 const props = defineProps({
   modelValue: { type: Boolean, default: false },
@@ -245,13 +249,13 @@ const infoCells = computed(() => {
   if (!r) return []
   const L = labels.value
   return [
-    { label: L.foundProcess || '被发现工序', value: r.foundProcess },
-    { label: L.attribute || '属性', value: r.attribute },
-    { label: L.dept || '责任部门', value: r.dept },
-    { label: L.owner || '责任人', value: r.owner },
-    { label: L.dueDate || '承诺完成日', value: r.dueDate },
-    { label: L.closer || '闭环责任人', value: r.closer },
-    { label: L.cause || '原因分类', value: r.cause, warn: true },
+    { label: L.foundProcess || '被发现工序', value: r.foundProcess, field: 'foundProcess' },
+    { label: L.attribute || '属性', value: r.attribute, field: 'attribute' },
+    { label: L.dept || '责任部门', value: r.dept, field: 'dept' },
+    { label: L.owner || '责任人', value: r.owner, field: 'owner' },
+    { label: L.dueDate || '承诺完成日', value: r.dueDate, field: 'dueDate' },
+    { label: L.closer || '闭环责任人', value: r.closer, field: 'closer' },
+    { label: L.cause || '原因分类', value: r.cause, warn: true, field: 'cause' },
     { label: L.weekNo || '统计周次', value: r.weekLabel },
   ].filter(c => c.value)
 })
