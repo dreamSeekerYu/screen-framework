@@ -188,53 +188,66 @@ function localIPs() {
   return out;
 }
 
-// 自动打开浏览器（IE 除外）：先查系统默认浏览器，若默认是 IE
-// 则依次尝试 Edge / Chrome / Firefox；都找不到才退回默认浏览器
+// 自动打开浏览器（大屏展台模式）：优先用 Edge/Chrome 的 --kiosk 全屏打开，
+// 隐藏地址栏/导航栏/标签栏；找不到 Edge/Chrome 才退回系统默认浏览器。
+// 调试时可用环境变量 NO_KIOSK=1 退回普通窗口。
 function openBrowser(url) {
   try {
     if (process.platform !== 'win32') {
       child.exec('xdg-open "' + url + '"', { stdio: 'ignore' });
       return;
     }
-    // 读取 Windows 默认浏览器的 ProgId（如 ChromeHTML / MSEdgeHTM / IE.HTTP）
-    let progId = '';
-    try {
-      const out = child.execSync(
-        'reg query "HKCU\\Software\\Microsoft\\Windows\\Shell\\Associations\\UrlAssociations\\http\\UserChoice" /v ProgId',
-        { encoding: 'utf8' });
-      const m = out.match(/ProgId\s+REG_SZ\s+(\S+)/);
-      if (m) progId = m[1];
-    } catch (e) {}
-    const isIE = /(^|\b)IE\.HTTP/i.test(progId) || /IEXPLORE/i.test(progId);
-    if (progId && !isIE) {
-      child.exec('start "" "' + url + '"', { stdio: 'ignore' });
-      slog('已打开系统默认浏览器: ' + url);
-      return;
-    }
-    // 默认是 IE（或无法识别）：依次尝试常见安装路径的现代浏览器
     const pf = process.env.ProgramFiles || 'C:\\Program Files';
     const pf86 = process.env['ProgramFiles(x86)'] || 'C:\\Program Files (x86)';
     const lad = process.env.LOCALAPPDATA || '';
+    // 通过注册表 App Paths 反查真实安装位置，兼容自定义/非标准安装目录
+    const regAppPath = name => {
+      try {
+        const out = child.execSync(
+          'reg query "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\App Paths\\' + name + '" /ve',
+          { encoding: 'utf8' });
+        const m = out && out.match(/REG_SZ\s+(.+)$/m);
+        if (m) {
+          const p = m[1].trim().replace(/^"|"$/g, '');
+          if (fs.existsSync(p)) return p;
+        }
+      } catch (e) {}
+      return '';
+    };
+    // 优先 Chrome（谷歌），再 Edge
     const candidates = [
-      pf86 + '\\Microsoft\\Edge\\Application\\msedge.exe',
-      pf + '\\Microsoft\\Edge\\Application\\msedge.exe',
+      regAppPath('chrome.exe'),
+      regAppPath('msedge.exe'),
       pf86 + '\\Google\\Chrome\\Application\\chrome.exe',
       pf + '\\Google\\Chrome\\Application\\chrome.exe',
       lad + '\\Google\\Chrome\\Application\\chrome.exe',
-      pf + '\\Mozilla Firefox\\firefox.exe',
-      pf86 + '\\Mozilla Firefox\\firefox.exe'
+      lad + '\\Google\\Chrome\\Bin\\chrome.exe',
+      pf86 + '\\Microsoft\\Edge\\Application\\msedge.exe',
+      pf + '\\Microsoft\\Edge\\Application\\msedge.exe',
+      lad + '\\Microsoft\\Edge\\Application\\msedge.exe'
     ];
-    for (const p of candidates) {
-      if (p && fs.existsSync(p)) {
-        child.exec('"' + p + '" "' + url + '"', { stdio: 'ignore' });
-        slog('默认浏览器是 IE，已改用现代浏览器打开: ' + url);
-        slog('（使用: ' + p + '）');
-        return;
-      }
+    const exe = candidates.find(p => p && fs.existsSync(p));
+    const noKiosk = /^(1|true|yes)$/i.test(process.env.NO_KIOSK || '');
+
+    if (exe && !noKiosk) {
+      // 独立配置目录：确保浏览器已有普通窗口在运行时，--kiosk 仍能独立生效
+      const profile = path.join(os.tmpdir(), 'screen-kiosk-profile');
+      const args = '--kiosk --new-window --no-first-run --no-default-browser-check' +
+        ' --disable-infobars --disable-session-crashed-bubble' +
+        ' --user-data-dir="' + profile + '"';
+      child.exec('"' + exe + '" ' + args + ' "' + url + '"', { stdio: 'ignore' });
+      slog('已以全屏展台模式打开（无地址栏/导航栏/标签栏）: ' + url);
+      slog('（使用: ' + exe + '；按 Esc 或 Alt+F4 退出全屏）');
+      return;
     }
-    // 实在找不到现代浏览器，退回系统默认（IE 总比打不开强）
+    if (exe) {
+      child.exec('"' + exe + '" "' + url + '"', { stdio: 'ignore' });
+      slog('已打开浏览器: ' + url);
+      return;
+    }
+    // 未找到 Edge/Chrome：退回系统默认浏览器
     child.exec('start "" "' + url + '"', { stdio: 'ignore' });
-    slog('未找到 Edge/Chrome/Firefox，已用系统默认浏览器打开: ' + url);
+    slog('未找到 Edge/Chrome，已用系统默认浏览器打开: ' + url);
   } catch (e) {
     slog('自动打开浏览器失败（不影响服务）: ' + e.message);
     slog('请手动访问: ' + url);
