@@ -1,6 +1,6 @@
 <template>
   <div class="inc-screen">
-    <ScreenHeader title="集成来料问题" subtitle="Incoming Material Quality">
+    <ScreenHeader title="集成来料问题" subtitle="">
       <template #right>
         <DimensionSwitch :model-value="dimension" @update:model-value="setDimension" />
         <PeriodSelect v-model="selectedPeriod" :options="periodSelectOptions" :all-label="allLabel"

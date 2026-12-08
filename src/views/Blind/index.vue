@@ -1,8 +1,10 @@
 <template>
   <div class="bl-screen">
-    <ScreenHeader title="盲检" subtitle="Blind Inspection">
+    <ScreenHeader title="盲检" subtitle="">
       <template #right>
         <DimensionSwitch :model-value="dimension" @update:model-value="setDimension" />
+        <PeriodSelect v-model="period" :options="periodOptions" all-label="全部周期"
+                        :title="`选择${dimension === 'week' ? '周次' : '月份'}`" />
         <button class="bl-detail-btn" @click="openDetail">
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round"
@@ -17,17 +19,6 @@
     <div v-else-if="error" class="bl-state bl-state--err">数据加载失败：{{ error }}</div>
     <template v-else>
       <div class="bl-body">
-        <div class="bl-period-bar">
-          <div class="bl-source-group">
-            <span class="bl-source"><i></i>汇总数据：周报源数据 · 十、盲检执行情况</span>
-            <span class="bl-source bl-source--top"><i></i>明细台账：盲检执行逐条问题 · 口径独立，仅供弹窗下钻</span>
-          </div>
-          <PeriodSelect v-model="period" :options="periodOptions" all-label="全部周期"
-                        :title="`选择${dimension === 'week' ? '周次' : '月份'}`" />
-          <StatusTag type="info" effect="light" size="small"
-                     :text="`${currentLabel} · ${dimension === 'week' ? '周度' : '月度'}`" round />
-        </div>
-
         <StatCardRow :gap="12" :min-card-width="180" :max-card-width="420">
           <StatCard v-for="(c, i) in kpis" :key="i"
                     :theme="c.theme" :status="c.status" :title="c.title" :value="c.value"

@@ -1,6 +1,6 @@
 <template>
   <div class="pt-screen">
-    <ScreenHeader title="专题展示" subtitle="PPT Showcase">
+    <ScreenHeader title="专题展示" subtitle="">
       <template #right>
         <div class="pt-toolbar">
           <label class="pt-auto">

@@ -1,6 +1,6 @@
 <template>
   <div class="train-screen">
-    <ScreenHeader title="集成工厂培训开展" subtitle="Training">
+    <ScreenHeader title="集成工厂培训开展" subtitle="">
       <template #right>
         <DimensionSwitch :model-value="dimension" @update:model-value="setDimension" />
         <PeriodSelect v-model="selectedPeriod" :options="periodSelectOptions" :all-label="allLabel"

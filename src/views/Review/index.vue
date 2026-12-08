@@ -1,8 +1,10 @@
 <template>
   <div class="rv-screen">
-    <ScreenHeader title="不合格品评审" subtitle="NCR Review">
+    <ScreenHeader title="不合格品评审" subtitle="">
       <template #right>
         <DimensionSwitch :model-value="dimension" @update:model-value="setDimension" />
+        <PeriodSelect v-model="period" :options="periodOptions" all-label="全部周期"
+                        :title="`选择${dimension === 'week' ? '周次' : '月份'}`" />
         <button class="rv-detail-btn" @click="openDetail">
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round"
@@ -17,17 +19,6 @@
     <div v-else-if="error" class="rv-state rv-state--err">数据加载失败：{{ error }}</div>
     <template v-else>
       <div class="rv-body">
-        <div class="rv-period-bar">
-          <div class="rv-source-group">
-            <span class="rv-source"><i></i>汇总数据：周报源数据 · 十二、不合格品开单数量</span>
-            <span class="rv-source rv-source--top"><i></i>TOP 重要问题：不合格品评审单明细 · 不参与关闭率</span>
-          </div>
-          <PeriodSelect v-model="period" :options="periodOptions" all-label="全部周期"
-                        :title="`选择${dimension === 'week' ? '周次' : '月份'}`" />
-          <StatusTag type="info" effect="light" size="small"
-                     :text="`${currentLabel} · ${dimension === 'week' ? '周度' : '月度'}`" round />
-        </div>
-
         <StatCardRow :gap="12" :min-card-width="180" :max-card-width="420">
           <StatCard v-for="(c, i) in mergedKpis" :key="i"
                     :theme="c.theme" :status="c.status" :title="c.title" :value="c.value"

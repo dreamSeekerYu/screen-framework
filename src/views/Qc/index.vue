@@ -1,7 +1,7 @@
 <template>
   <div class="qc-page">
     <!-- 顶部标题栏：右侧放入「查看明细」按钮 -->
-    <ScreenHeader title="集成工厂QC人力规划" subtitle="制程质量部门 · 车间人力配置与缺口监控">
+    <ScreenHeader title="集成工厂QC人力规划" subtitle="">
       <template #right>
         <button class="qc-detail-btn" @click="detailVisible = true">
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">

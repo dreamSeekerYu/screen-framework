@@ -1,6 +1,6 @@
 <template>
   <div class="home-screen pack-screen">
-    <ScreenHeader title="PACK客户质量表现监控大屏" :subtitle="`CALB 中创新航 | 数据截止：${packData.asOf} | 实时监控`" />
+    <ScreenHeader title="PACK客户质量表现监控大屏" subtitle="" />
 
     <div v-if="loading" class="p-loading">数据加载中...</div>
     <div v-else-if="loadError" class="p-loading">数据加载失败：{{ loadError }}</div>

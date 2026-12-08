@@ -1,6 +1,6 @@
 <template>
   <div class="defect-screen">
-    <ScreenHeader title="错漏检统计" subtitle="Defect & Escape">
+    <ScreenHeader title="错漏检统计" subtitle="">
       <template #right>
         <DimensionSwitch :model-value="dimension" @update:model-value="setDimension" />
         <PeriodSelect v-model="selectedPeriod" :options="periodSelectOptions" :all-label="allLabel"
