@@ -178,7 +178,8 @@ function setDimension(d) {
 
 const fullPeriods = computed(() => weeklyBlindPeriods(fullModel.value, dimension.value))
 const topPeriods = computed(() => dimension.value === 'week' ? (topModel.value?.weeks || []) : (topModel.value?.months || []))
-const periodOptions = computed(() => [...fullPeriods.value].reverse())
+const periodOptions = computed(() => [...fullPeriods.value].reverse()
+  .map((p) => ({ value: p.key, label: p.label })))
 const topPeriodOptions = computed(() => [...topPeriods.value].reverse())
 const currentLabel = computed(() => period.value === 'all'
   ? '全部周期'

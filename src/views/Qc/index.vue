@@ -63,9 +63,12 @@
 
         <!-- 中列：周度离职率推移 + 各车间人力对比 -->
         <div class="qc-col qc-col--mid">
-          <ScreenCard title="周度离职率" class="qc-trend">
-            <template #header-extra>
-              <StatusTag :text="`目标 ≤ ${leaveTrend.target}%`" type="success" effect="light" round />
+          <ScreenCard title="离职率趋势" class="qc-trend">
+            <template #extra>
+              <div class="qc-trend__tools">
+                <StatusTag :text="`目标 ≤ ${leaveTrend.target}%`" type="success" effect="light" round />
+                <DimensionSwitch v-model="leaveDimension" />
+              </div>
             </template>
             <BaseChart :option="leaveRateOpt" class="qc-chart-full" />
           </ScreenCard>
@@ -167,16 +170,36 @@ import StatCard from '@/components/common/StatCard.vue'
 import StatCardRow from '@/components/common/StatCardRow.vue'
 import SummaryBar from '@/components/common/SummaryBar.vue'
 import StatusTag from '@/components/common/StatusTag.vue'
+import DimensionSwitch from '@/components/common/DimensionSwitch.vue'
 import Dialog from '@/components/common/Dialog.vue'
 import RichText from '@/components/common/RichText.vue'
 import { parseQcData, parseLeaveRateTrend } from '@/utils/parseQc'
 import { parseQcTable } from '@/utils/parseQcTable'
+import { aggregateWeeks, percentOf } from '@/utils/trendDimension.js'
 import { chartC, axisStyle, valueAxisStyle, tooltipStyle, legendStyle, gridStyle, pieItemStyle, areaGradient, lineStyle } from '@/utils/chartTheme.js'
 
 // ============ 数据状态 ============
 const qc = reactive({})
-// 周度离职率推移（来自 周报源数据.json「九、离职率分析」区块，最近十周）
-const leaveTrend = reactive({ weeks: [], total: [], leave: [], rate: [], target: 5 })
+// 离职率趋势原始周数据（来自 周报源数据.json「九、离职率分析」区块）
+const leaveRaw = ref([])
+const leaveTarget = ref(5)
+const leaveDimension = ref('week')
+// 周度展示最近 10 周，月度展示最近 12 个月；比率按总人数/离职人数加权计算
+const leaveTrend = computed(() => {
+  const groups = aggregateWeeks(
+    leaveRaw.value,
+    leaveDimension.value,
+    leaveDimension.value === 'week' ? 10 : 12,
+    w => w,
+  )
+  return {
+    weeks: groups.map(g => g.key),
+    total: groups.map(g => g.total),
+    leave: groups.map(g => g.leave),
+    rate: groups.map(g => percentOf(g.leave, g.total)),
+    target: leaveTarget.value,
+  }
+})
 const detailVisible = ref(false)
 // 从 qc人力.json 还原的 Excel 原始表格（行列动态适配）
 const excelTable = reactive({ title: '', cols: [], colPercents: [], rows: [] })
@@ -351,24 +374,25 @@ const leaveOpt = computed(() => {
   }
 })
 
-/** 周度离职率推移折线（含 5% 目标参考线），全部走主题变量 */
+/** 离职率推移折线（含目标参考线），全部走主题变量 */
 const leaveRateOpt = computed(() => {
-  if (!leaveTrend.weeks.length) return {}
-  const peak = Math.max(leaveTrend.target, ...leaveTrend.rate, 1)
+  const t = leaveTrend.value
+  if (!t.weeks.length) return {}
+  const peak = Math.max(t.target, ...t.rate.filter(v => v != null), 1)
   const yMax = Math.ceil(peak * 1.25 * 2) / 2 // 留出标签空间，0.5 步进取整
   return {
     tooltip: tooltipStyle({
       trigger: 'axis',
       formatter: (ps) => {
         const i = ps[0].dataIndex
-        return `<b>${leaveTrend.weeks[i]}</b><br/>` +
+        return `<b>${t.weeks[i]}</b><br/>` +
           ps.map(p => `${p.marker}${p.seriesName}：<b>${p.value}%</b>`).join('<br/>') +
-          `<br/>总人数：${leaveTrend.total[i]} 人　离职：${leaveTrend.leave[i]} 人`
+          `<br/>总人数：${t.total[i]} 人　离职：${t.leave[i]} 人`
       },
     }),
     legend: legendStyle({ top: 0, right: 8, data: ['离职率', '目标'] }),
     grid: gridStyle({ top: 34 }),
-    xAxis: { type: 'category', data: leaveTrend.weeks, boundaryGap: false, ...axisStyle() },
+    xAxis: { type: 'category', data: t.weeks, boundaryGap: false, ...axisStyle() },
     yAxis: {
       type: 'value', min: 0, max: yMax,
       ...valueAxisStyle({ axisLabel: { color: chartC.textMuted, fontSize: 11, formatter: '{value}%' } }),
@@ -377,7 +401,7 @@ const leaveRateOpt = computed(() => {
       {
         name: '离职率', type: 'line', smooth: true,
         symbol: 'circle', symbolSize: 7,
-        data: leaveTrend.rate,
+        data: t.rate,
         lineStyle: lineStyle('var(--color-primary)'),
         itemStyle: { color: 'var(--color-primary)', borderWidth: 2, borderColor: chartC.cardBg },
         areaStyle: { color: areaGradient('var(--color-primary)', 14, 2) },
@@ -389,7 +413,7 @@ const leaveRateOpt = computed(() => {
       },
       {
         name: '目标', type: 'line', silent: true,
-        data: leaveTrend.weeks.map(() => leaveTrend.target),
+        data: t.weeks.map(() => t.target),
         symbol: 'none', smooth: false, step: 'end',
         lineStyle: { color: chartC.danger, width: 1.5, type: 'dashed' },
         itemStyle: { color: chartC.danger },
@@ -404,9 +428,13 @@ onMounted(async () => {
   try {
     const data = await parseQcData()
     Object.assign(qc, data)
-    // 周度离职率推移（周报源数据.json「九、离职率分析」），加载失败不阻塞页面
-    parseLeaveRateTrend(10)
-      .then(t => t && Object.assign(leaveTrend, t))
+    // 离职率趋势（周报源数据.json「九、离职率分析」），加载失败不阻塞页面
+    parseLeaveRateTrend()
+      .then(t => {
+        if (!t) return
+        leaveRaw.value = t.raw || []
+        leaveTarget.value = t.target || 5
+      })
       .catch(e => console.warn('离职率趋势加载失败:', e))
     // 同时还原 Excel 原始表格（详情弹窗用）
     const table = await parseQcTable()
@@ -521,6 +549,7 @@ onMounted(async () => {
 
 /* 中列：周度离职率（折线）+ 各车间人力配置对比 */
 .qc-trend { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.qc-trend__tools { display: inline-flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
 .qc-bar { flex: 1.3; display: flex; flex-direction: column; min-height: 0; }
 .qc-compare { display: flex; flex-direction: column; min-height: 0; }
 

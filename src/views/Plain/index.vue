@@ -3,6 +3,8 @@
     <!-- 顶部标题 -->
     <ScreenHeader :title="headerTitle">
       <template #right>
+        <DimensionSwitch :model-value="dimension" @update:model-value="setDimension" />
+        <PeriodSelect v-model="selectedPeriod" :options="periodOptions" all-label="全部周期" title="选择统计周期" />
         <button class="detail-btn" @click="showDetail = true">
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round"
@@ -23,7 +25,7 @@
       <div class="error-text">{{ loadError }}</div>
     </div>
 
-    <template v-else-if="currentWeek">
+    <template v-else-if="currentPeriod">
       <!-- KPI 指标栏 -->
       <div class="kpi-row">
         <StatCard
@@ -40,7 +42,7 @@
       <!-- 核心内容 2x2 -->
       <div class="main-grid">
         <!-- 左上：各车间计划完成对比柱状图 -->
-        <ScreenCard title="各车间上周计划完成统计" class="grid-card">
+        <ScreenCard :title="`各车间${lastPeriodWord}计划完成统计`" class="grid-card">
           <div class="chart-box" ref="barRef">
             <BaseChart v-if="barReady" ref="barChartRef" :option="barOption" @chart-ready="onChartReady" />
           </div>
@@ -58,19 +60,19 @@
         </ScreenCard>
 
         <!-- 左下：计划完成状态占比饼图 -->
-        <ScreenCard title="上周计划完成状态" class="grid-card">
+        <ScreenCard :title="`${lastPeriodWord}计划完成状态`" class="grid-card">
           <div class="chart-box" ref="pieRef">
             <BaseChart v-if="pieReady" ref="pieChartRef" :option="pieOption" @chart-ready="onChartReady" />
           </div>
         </ScreenCard>
 
         <!-- 右下：核心计划简表 -->
-        <ScreenCard title="本周核心计划简表" class="grid-card">
+        <ScreenCard :title="`${periodWord}核心计划简表`" class="grid-card">
           <table class="brief-table">
             <thead>
               <tr>
                 <th>车间</th>
-                <th class="tc">本周计划数</th>
+                <th class="tc">{{ periodWord }}计划数</th>
                 <th class="tc">已完成</th>
                 <th>核心事项摘要</th>
               </tr>
@@ -98,10 +100,10 @@
     <!-- 明细弹窗 -->
     <WeeklyPlanDetail
       v-model="showDetail"
-      :weeks="weeks"
+      :weeks="periods"
       :workshops="workshops"
-      :default-week="defaultWeek"
-      title="周度工作计划完整台账"
+      :default-week="currentPeriodIndex"
+      :title="`${dimension === 'month' ? '月度' : '周度'}工作计划完整台账`"
     />
   </div>
 </template>
@@ -111,18 +113,22 @@ import { ref, computed, onMounted, nextTick } from 'vue'
 import ScreenHeader from '@/components/layout/ScreenHeader.vue'
 import ScreenCard from '@/components/common/ScreenCard.vue'
 import StatCard from '@/components/common/StatCard.vue'
+import DimensionSwitch from '@/components/common/DimensionSwitch.vue'
+import PeriodSelect from '@/components/common/PeriodSelect.vue'
 import BaseChart from '@/components/chart/BaseChart.vue'
 import WeeklyPlanDetail from '@/components/common/WeeklyPlanDetail.vue'
 import { loadSheet } from '@/utils/dataLoader.js'
 import { parseWeeklyPlan, STATUS } from '@/utils/parseWeeklyPlan.js'
+import { weekNoOf, weekToMonth } from '@/utils/period.js'
 import { chartC, axisStyle, valueAxisStyle, tooltipStyle, legendStyle, gridStyle, pieItemStyle } from '@/utils/chartTheme.js'
 import { showLabel } from '@/utils/chartOption.js'
 
 const loading = ref(true)
 const loadError = ref('')
-const weeks = ref([])
+const weeks = ref([])          // 原始周数据（最新在前）
 const workshops = ref([])
-const defaultWeek = ref(0)
+const dimension = ref('week')
+const selectedPeriod = ref('')
 const showDetail = ref(false)
 
 const barReady = ref(false)
@@ -132,33 +138,82 @@ const pieRef = ref(null)
 const barChartRef = ref(null)
 const pieChartRef = ref(null)
 
-// 当前展示周 = 最新一周（weeks[0]）
-const currentWeek = computed(() => weeks.value[defaultWeek.value] || null)
-// 上周 = weeks[1]（用于对比完成率）
-const lastWeek = computed(() => weeks.value[defaultWeek.value + 1] || null)
+/** 按统一结构组装周期对象（周/月/全部共用） */
+function makePeriod(title, items) {
+  const total = items.length
+  const done = items.filter((i) => i.status === STATUS.DONE).length
+  const doing = items.filter((i) => i.status === STATUS.DOING).length
+  const todo = items.filter((i) => i.status === STATUS.TODO).length
+  const groups = {}
+  items.forEach((it) => {
+    if (!it.group) return
+    if (!groups[it.group]) groups[it.group] = { total: 0, done: 0, doing: 0, todo: 0 }
+    groups[it.group].total += 1
+    groups[it.group][it.status] += 1
+  })
+  return { title, items, stats: { total, done, doing, todo, rate: total ? done / total : 0, groups } }
+}
+
+const monthPeriods = computed(() => {
+  const map = new Map()
+  weeks.value.forEach((w) => {
+    const month = weekToMonth(weekNoOf(w.title)) || '未分月'
+    if (!map.has(month)) map.set(month, [])
+    map.get(month).push(...w.items)
+  })
+  return [...map.entries()]
+    .sort((a, b) => b[0].localeCompare(a[0]))
+    .map(([title, items]) => makePeriod(title, items))
+})
+const allPeriod = computed(() => makePeriod('全部周期', weeks.value.flatMap((w) => w.items)))
+const periods = computed(() => {
+  const list = dimension.value === 'month' ? monthPeriods.value : weeks.value
+  return list.length ? [...list, allPeriod.value] : []
+})
+const periodOptions = computed(() => periods.value.map((p) => ({ value: p.title, label: p.title })))
+const currentPeriodIndex = computed(() => {
+  const idx = periods.value.findIndex((p) => p.title === selectedPeriod.value)
+  return idx >= 0 ? idx : 0
+})
+// 当前周期 = 默认最新；上一周期用于完成率对比（全部周期不参与对比）
+const currentPeriod = computed(() => periods.value[currentPeriodIndex.value] || null)
+const lastPeriod = computed(() => {
+  if (selectedPeriod.value === 'all') return null
+  const next = periods.value[currentPeriodIndex.value + 1]
+  return next && next.title !== 'all' ? next : null
+})
+const periodWord = computed(() => selectedPeriod.value === 'all'
+  ? '本周期' : dimension.value === 'month' ? '本月' : '本周')
+const lastPeriodWord = computed(() => dimension.value === 'month' ? '上月' : '上周')
+
+function setDimension(d) {
+  if (d === dimension.value) return
+  dimension.value = d
+  selectedPeriod.value = periods.value[0]?.title || ''
+}
 
 const headerTitle = computed(() =>
-  currentWeek.value ? `周度工作计划&进度` : '本周工作计划&进度',
+  currentPeriod.value ? `${dimension.value === 'month' ? '月度' : '周度'}工作计划&进度` : '工作计划&进度',
 )
 
 const kpiCards = computed(() => {
-  if (!currentWeek.value) return []
-  const s = currentWeek.value.stats
-  const lastRate = lastWeek.value ? lastWeek.value.stats.rate : 0
-  const riskCount = currentWeek.value.items.filter(
+  if (!currentPeriod.value) return []
+  const s = currentPeriod.value.stats
+  const lastRate = lastPeriod.value ? lastPeriod.value.stats.rate : 0
+  const riskCount = currentPeriod.value.items.filter(
     (it) => it.status === STATUS.TODO || (it.status === STATUS.DOING && it.percent < 0.5),
   ).length
   return [
-    { title: '本周总计划', value: s.total, unit: '项',theme: 'kpi-side', status: 'primary', trendType: 'normal' },
-    { title: '上周计划完成率', value: Math.round(lastRate * 100), unit: '%',theme: 'kpi-side', status: 'success', trendType: lastRate >= 0.8 ? 'up' : 'down' },
+    { title: `${periodWord.value}总计划`, value: s.total, unit: '项',theme: 'kpi-side', status: 'primary', trendType: 'normal' },
+    { title: `${lastPeriodWord.value}计划完成率`, value: Math.round(lastRate * 100), unit: '%',theme: 'kpi-side', status: 'success', trendType: lastRate >= 0.8 ? 'up' : 'down' },
     { title: '涉及车间', value: Object.keys(s.groups).length, unit: '个',theme: 'kpi-side', status: 'info', trendType: 'normal' },
     { title: '重点风险管控项', value: riskCount, unit: '项',theme: 'kpi-side', status: 'warning', trendType: riskCount > 0 ? 'down' : 'up' },
   ]
 })
 
 const barOption = computed(() => {
-  if (!currentWeek.value) return {}
-  const groups = currentWeek.value.stats.groups
+  if (!currentPeriod.value) return {}
+  const groups = currentPeriod.value.stats.groups
   const names = Object.keys(groups)
   const done = names.map((n) => groups[n].done)
   const doing = names.map((n) => groups[n].doing)
@@ -179,8 +234,8 @@ const barOption = computed(() => {
 })
 
 const pieOption = computed(() => {
-  if (!currentWeek.value) return {}
-  const s = currentWeek.value.stats
+  if (!currentPeriod.value) return {}
+  const s = currentPeriod.value.stats
   return {
     tooltip: tooltipStyle({ trigger: 'item', formatter: '{b}: {c}项 ({d}%)' }),
     legend: legendStyle({ bottom: 0 }),
@@ -199,32 +254,32 @@ const pieOption = computed(() => {
 })
 
 const highlights = computed(() => {
-  if (!currentWeek.value) return []
-  const s = currentWeek.value.stats
-  const last = lastWeek.value
+  if (!currentPeriod.value) return []
+  const s = currentPeriod.value.stats
+  const last = lastPeriod.value
   const arr = []
   arr.push({
     type: last && last.stats.rate >= 0.8 ? 'ok' : 'info',
-    label: '上周进度',
+    label: `${lastPeriodWord.value}进度`,
     text: last
-      ? `${last.stats.total}项周计划完成${last.stats.done}项，整体完成率${Math.round(last.stats.rate * 100)}%，${last.stats.todo + last.stats.doing}项转本周跟进。`
-      : `${s.total}项周计划当前完成${s.done}项，完成率${Math.round(s.rate * 100)}%。`,
+      ? `${last.stats.total}项${dimension.value === 'month' ? '月度' : '周'}计划完成${last.stats.done}项，整体完成率${Math.round(last.stats.rate * 100)}%，${last.stats.todo + last.stats.doing}项转${periodWord.value}跟进。`
+      : `${s.total}项${dimension.value === 'month' ? '月度' : '周'}计划当前完成${s.done}项，完成率${Math.round(s.rate * 100)}%。`,
   })
-  const focusItems = currentWeek.value.items.filter((i) => i.status !== STATUS.DONE).slice(0, 3)
+  const focusItems = currentPeriod.value.items.filter((i) => i.status !== STATUS.DONE).slice(0, 3)
   if (focusItems.length) {
     arr.push({
       type: 'info', label: '重点推进',
       text: focusItems.map((i) => i.plan.slice(0, 18)).join('、') + '。',
     })
   }
-  const riskItems = currentWeek.value.items.filter((i) => i.status === STATUS.TODO || i.percent < 0.5).slice(0, 2)
+  const riskItems = currentPeriod.value.items.filter((i) => i.status === STATUS.TODO || i.percent < 0.5).slice(0, 2)
   if (riskItems.length) {
     arr.push({
       type: 'warn', label: '风险管控',
       text: riskItems.map((i) => i.plan.slice(0, 18)).join('、') + '，需关注推进。',
     })
   }
-  const dated = currentWeek.value.items.filter((i) => i.finishAt).sort((a, b) => a.finishAt.localeCompare(b.finishAt))[0]
+  const dated = currentPeriod.value.items.filter((i) => i.finishAt).sort((a, b) => a.finishAt.localeCompare(b.finishAt))[0]
   if (dated) {
     arr.push({ type: 'ok', label: '完成节点', text: `所有事项均明确负责人，最早节点 ${dated.finishAt}。` })
   }
@@ -232,10 +287,10 @@ const highlights = computed(() => {
 })
 
 const workshopBrief = computed(() => {
-  if (!currentWeek.value) return []
-  const g = currentWeek.value.stats.groups
+  if (!currentPeriod.value) return []
+  const g = currentPeriod.value.stats.groups
   return Object.keys(g).map((name) => {
-    const items = currentWeek.value.items.filter((i) => i.group === name)
+    const items = currentPeriod.value.items.filter((i) => i.group === name)
     const firstPlans = items.slice(0, 2).map((i) => i.plan.slice(0, 10)).join('、')
     return {
       name,
@@ -257,9 +312,9 @@ async function load() {
     // 过滤掉 items 为空的周
     weeks.value = w.filter((x) => x.items.length > 0)
     workshops.value = ws
-    defaultWeek.value = 0
+    selectedPeriod.value = periods.value[0]?.title || ''
 
-    // 等待两轮 nextTick：先等 v-if(currentWeek) 把 grid 渲染出来，再等浏览器完成布局，
+    // 等待两轮 nextTick：先等 v-if(currentPeriod) 把 grid 渲染出来，再等浏览器完成布局，
     // 然后才创建 ECharts 实例，确保容器尺寸 > 0
     await nextTick()
     await new Promise((r) => requestAnimationFrame(r))

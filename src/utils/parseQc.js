@@ -62,7 +62,7 @@ const COL = {
  *   - +2：总人数  +3：离职人数  +4：离职率（小数）  +5：目标（小数）
  * 无数据周（总人数/离职率缺失或 #DIV/0!）自动剔除，只取最近 limit 周
  */
-export async function parseLeaveRateTrend(limit = 10) {
+export async function parseLeaveRateTrend(limit = 60) {
   const json = await loadData('data')
   const cells = json.sheets?.[0]?.cells || {}
 
@@ -107,6 +107,11 @@ export async function parseLeaveRateTrend(limit = 10) {
     leave: recent.map(o => o.leave),
     rate: recent.map(o => +(o.rate * 100).toFixed(2)),        // 百分比数值
     target: recent.length ? +(recent[recent.length - 1].target || 0) * 100 : 5,
+    // 保留全部有效周明细，供页面按周度/月度重新聚合（月度用总人数/离职人数加权计算）
+    raw: recent.map(o => ({
+      week: o.week, total: o.total, leave: o.leave,
+      target: +(o.target || 0) * 100,
+    })),
   }
 }
 

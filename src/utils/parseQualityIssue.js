@@ -150,6 +150,7 @@ export async function parseQualityIssues() {
       type: get('type'),
       typeColor: TYPE_COLOR[get('type')] || TYPE_COLOR['其他'],
       occurDate: occurDateStr,
+      month: occurDateStr ? occurDateStr.slice(0, 7) : '',
       occurProcess: get('occurProcess'),
       findProcess: get('findProcess'),
       dept: get('dept'),
@@ -190,6 +191,8 @@ export async function parseQualityIssues() {
     ;(byCw[it.cw] = byCw[it.cw] || []).push(it)
   })
   const cwList = Array.from(cwSet).sort((a, b) => b - a)
+  const monthList = Array.from(new Set(items.map((it) => it.month))).filter(Boolean)
+    .sort((a, b) => b.localeCompare(a))
   const currentCw = cwList[0]
   const currentWeekItems = byCw[currentCw] || []
 
@@ -221,6 +224,7 @@ export async function parseQualityIssues() {
     items,
     byCw,
     cwList,
+    monthList,
     currentCw,
     currentWeekItems,
     weekDone,

@@ -1,8 +1,10 @@
 <template>
   <div class="think-screen">
     <!-- 顶部标题栏 -->
-      <ScreenHeader :title="`${activeWeekLabel} 周度思考`" >
+      <ScreenHeader :title="`${dimension === 'month' ? '月度' : '周度'}思考`" >
         <template #right>
+          <DimensionSwitch :model-value="dimension" @update:model-value="setDimension" />
+          <PeriodSelect v-model="activePeriod" :options="periodOptions" all-label="全部周期" title="选择统计周期" />
           <button class="detail-btn" @click="resetFilter">重置筛选</button>
         </template>
     </ScreenHeader>
@@ -23,21 +25,13 @@
     </div>
 
     <template v-else>
-      <!-- 周切换：当前周 = 「周度」列中周序号最大的一周 -->
-      <div class="week-bar">
-        <Tabs v-model="activeWeek" type="segment" class="week-switch">
-          <TabPane
-            v-for="w in parsed.weeks"
-            :key="w.week"
-            :label="`${w.roleText}`"
-            :name="w.week"
-            :badge="w.stats.total ? String(w.stats.total) : ''"
-          />
-        </Tabs>
+      <!-- 周期范围提示：切换器已在顶部统一收敛为 DimensionSwitch + PeriodSelect -->
+      <!-- <div class="week-bar">
         <div class="week-range">
-          当前周 {{ parsed.currentWeek }} · 上周 {{ parsed.lastWeek }} · 共 {{ parsed.weeks.length }} 周数据
+          当前{{ dimension === 'month' ? '月' : '周' }} {{ activePeriodLabel }}
+          · 共 {{ periods.length }} 个{{ dimension === 'month' ? '月' : '周' }}数据
         </div>
-      </div>
+      </div> -->
 
       <!-- KPI 行（均按当前所选周统计） -->
       <div class="kpi-row">
@@ -80,7 +74,7 @@
         <!-- 左列：车间看板 + 风险类型分布（按周） -->
         <div class="left-col">
           <!-- 车间风险等级看板 -->
-          <ScreenCard :title="`车间风险等级看板 · ${activeWeekLabel}`">
+          <ScreenCard :title="`车间风险等级看板 · ${activePeriodLabel}`">
             <div v-if="activeStats.workshopStats.length" class="workshop-grid">
               <div
                 v-for="ws in activeStats.workshopStats"
@@ -111,7 +105,7 @@
 
         <!-- 右列：任务列表（按周） -->
         <div class="right-col">
-          <ScreenCard :title="`重点任务列表 · ${activeWeekLabel}`">
+          <ScreenCard :title="`重点任务列表 · ${activePeriodLabel}`">
             <template #extra>
               <span class="card-extra">共 {{ filteredTasks.length }} 项</span>
             </template>
@@ -189,8 +183,8 @@ import { ref, computed, onMounted, onBeforeUnmount, nextTick, watch } from 'vue'
 import ScreenHeader from '@/components/layout/ScreenHeader.vue'
 import ScreenCard from '@/components/common/ScreenCard.vue'
 import StatCard from '@/components/common/StatCard.vue'
-import Tabs from '@/components/common/Tabs.vue'
-import TabPane from '@/components/common/TabPane.vue'
+import DimensionSwitch from '@/components/common/DimensionSwitch.vue'
+import PeriodSelect from '@/components/common/PeriodSelect.vue'
 import Tag from '@/components/common/Tag.vue'
 import StatusTag from '@/components/common/StatusTag.vue'
 import BaseChart from '@/components/chart/BaseChart.vue'
@@ -206,8 +200,9 @@ const loading = ref(true)
 const error = ref('')
 const parsed = ref(null)
 
-// 当前选中的周（归一化标签，如 W47）
-const activeWeek = ref('')
+// 统计维度与选中周期：周度 W47 / 月度 2026-11 / all 全部
+const dimension = ref('week')
+const activePeriod = ref('')
 
 const filterWorkshop = ref('all')
 const filterRisk = ref('all')
@@ -239,8 +234,8 @@ onMounted(async () => {
     const sheet = await loadSheet('think', 0)
     const result = parseWeeklyThink(sheet)
     parsed.value = result
-    // 默认展示当前周（「周度」列中周序号最大的一周）
-    activeWeek.value = result.currentWeek || (result.weeks[0] && result.weeks[0].week) || ''
+    // 默认展示最新周期（周/月列表均为「最新在前」）
+    activePeriod.value = periods.value[0]?.week || result.currentWeek || ''
   } catch (e) {
     console.error(e)
     error.value = e.message || String(e)
@@ -252,37 +247,61 @@ onMounted(async () => {
   }
 })
 
-// ======== 周维度计算 ========
-const activeWeekObj = computed(() => {
-  if (!parsed.value) return null
-  return parsed.value.weekMap[activeWeek.value] || parsed.value.weeks[0] || null
-})
-const activeWeekLabel = computed(() => (activeWeekObj.value ? activeWeekObj.value.week : ''))
-const activeShort = computed(() => {
-  const w = activeWeekObj.value
-  return w ? w.shortText : '当前周'
-})
-const activeStats = computed(() => {
-  const w = activeWeekObj.value
-  return w ? w.stats : emptyStats()
-})
-
-// 对比周：本周 ↔ 上周 互相对照，历史周对比当前周
-const compareWeekObj = computed(() => {
+// ======== 周期维度计算（周/月统一，均为「最新在前」） ========
+const periods = computed(() => {
   const p = parsed.value
-  const w = activeWeekObj.value
-  if (!p || !w) return null
-  if (w.role === 'current') return p.weekMap[p.lastWeek] || null
-  return p.weekMap[p.currentWeek] || null
+  if (!p) return []
+  return dimension.value === 'month' ? p.months : p.weeks
+})
+const periodOptions = computed(() => periods.value.map((w) => ({
+  value: w.week || w.month,
+  label: w.label || w.week,
+})))
+
+const allPeriod = computed(() => ({
+  week: 'all',
+  label: '全部周期',
+  role: 'all',
+  roleText: '全部周期',
+  shortText: '全部',
+  tasks: parsed.value?.allTasks || [],
+  stats: parsed.value?.allStats || emptyStats(),
+}))
+const activePeriodObj = computed(() => {
+  if (!parsed.value) return null
+  if (activePeriod.value === 'all') return allPeriod.value
+  const hit = periods.value.find((w) => (w.week || w.month) === activePeriod.value)
+  return hit || periods.value[0] || allPeriod.value
+})
+const activePeriodLabel = computed(() => activePeriodObj.value?.label || activePeriodObj.value?.week || '')
+const activeShort = computed(() => activePeriodObj.value?.shortText || '当前周期')
+const activeStats = computed(() => activePeriodObj.value?.stats || emptyStats())
+
+// 对比周期：本周/上月 ↔ 上周/上月 互相对照，历史周期对比当前周期
+const comparePeriodObj = computed(() => {
+  const p = parsed.value
+  const cur = activePeriodObj.value
+  if (!p || !cur || cur.role === 'all') return null
+  if (dimension.value === 'month') {
+    return cur.role === 'current' ? (p.lastMonth || null) : (p.currentMonth || null)
+  }
+  return cur.role === 'current' ? (p.weekMap?.[p.lastWeek] || null) : (p.weekMap?.[p.currentWeek] || null)
 })
 const compareShort = computed(() => {
-  const c = compareWeekObj.value
-  return c ? c.shortText : '对比周'
+  const c = comparePeriodObj.value
+  return c ? c.shortText : '对比周期'
 })
 const compareStats = computed(() => {
-  const c = compareWeekObj.value
+  const c = comparePeriodObj.value
   return c ? c.stats : emptyStats()
 })
+
+function setDimension(d) {
+  if (d === dimension.value) return
+  dimension.value = d
+  activePeriod.value = periods.value[0]?.week || 'all'
+  resetFilter()
+}
 
 /** KPI 副标题：与该周对照的周做差值 */
 function compareTip(label) {
@@ -293,7 +312,7 @@ function compareTip(label) {
     资源需求: ['resourceCount', '项'],
   }
   const [key, unit] = map[label]
-  if (!compareWeekObj.value) return `${label}：无对比周`
+  if (!comparePeriodObj.value) return `${label}：无对比周`
   const d = activeStats.value[key] - compareStats.value[key]
   if (d === 0) return `较${compareShort.value}持平`
   return `较${compareShort.value} ${d > 0 ? '↑' : '↓'}${Math.abs(d)}${unit}`
@@ -307,8 +326,8 @@ function emptyStats() {
   }
 }
 
-// 切换周时，若原车间筛选在新周不存在，则重置筛选，避免列表恒为空
-watch(activeWeek, () => {
+// 切换周期时，若原车间筛选在新周期不存在，则重置筛选，避免列表恒为空
+watch(activePeriod, () => {
   if (filterWorkshop.value === 'all') return
   const exists = activeStats.value.workshopStats.some((w) => w.key === filterWorkshop.value)
   if (!exists) filterWorkshop.value = 'all'
@@ -316,7 +335,7 @@ watch(activeWeek, () => {
 
 // ======== 任务列表 ========
 const filteredTasks = computed(() => {
-  const w = activeWeekObj.value
+  const w = activePeriodObj.value
   if (!w) return []
   const kw = keyword.value.trim().toLowerCase()
   return w.tasks

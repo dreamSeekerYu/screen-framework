@@ -36,6 +36,9 @@
     <!-- 双图区域：5:5 对称 -->
     <div class="chart-row">
       <ScreenCard title="集成CPK达标趋势">
+        <template #extra>
+          <DimensionSwitch v-model="trendDimension" />
+        </template>
         <BaseChart :option="trendOption" class="cpk-chart" />
       </ScreenCard>
       <ScreenCard title="各车间·工序CPK项目达成">
@@ -59,13 +62,16 @@ import StatCard from '@/components/common/StatCard.vue'
 import StatCardRow from '@/components/common/StatCardRow.vue'
 import SummaryBar from '@/components/common/SummaryBar.vue'
 import StatusTag from '@/components/common/StatusTag.vue'
+import DimensionSwitch from '@/components/common/DimensionSwitch.vue'
 import { loadSheet, loadData } from '@/utils/dataLoader.js'
 import { CPK_RULES } from '@/config/businessRules.js'
+import { aggregateWeeks, percentOf } from '@/utils/trendDimension.js'
 import { chartC, axisStyle, valueAxisStyle, tooltipStyle, legendStyle, gridStyle, barGradient, areaGradient } from '@/utils/chartTheme.js'
 
 // ============ 数据 ============
 const processList = ref([]) // 工序列表（来自 过程能力达标率.json）
-const trend = ref({ weeks: [], rates: [], total: [], pass: [] }) // 周度达标趋势（来自 周报源数据.json 合计行）
+const trend = ref({ weeks: [], rates: [], total: [], pass: [], raw: [] }) // 达标趋势原始周数据（来自 周报源数据.json 合计行）
+const trendDimension = ref('week') // 趋势展示维度：week / month
 
 // 解析 process 行
 function normalizeRows(rows) {
@@ -125,7 +131,7 @@ function parseTrend(sheet) {
     if (v === '一、过程能力趋势（每月统计一次)' || v === '一、过程能力趋势（每月统计一次）') blockStart = r
     if (v === '二、防错管理') blockEnd = r
   }
-  if (!blockStart) return { weeks: [], rates: [], total: [], pass: [] }
+  if (!blockStart) return { weeks: [], rates: [], total: [], pass: [], raw: [] }
   // header 在标题下一行；合计区位于「合计」所在行，共4行：总数/合格数/合格率/目标值（B 列为 '/'，A 列为「合计」）
   const headerRow = blockStart + 1
   let totalRow = 0, passRow = 0, rateRow = 0
@@ -155,13 +161,15 @@ function parseTrend(sheet) {
   if (firstIdx < 0) firstIdx = 0
   if (lastIdx < firstIdx) lastIdx = weeks.length - 1
   const valid = weeks.slice(firstIdx, lastIdx + 1)
-  // 只取最近 12 周（周度粒度更合理）
-  const recent = valid.slice(-12)
+  // 保留全部有数据的周，周度/月度展示由 displayTrend 按维度裁剪与聚合
   return {
-    weeks: recent.map(w => w.week.replace(/^CW/, 'WK')),
-    total: recent.map(w => w.total),
-    pass: recent.map(w => w.pass),
-    rates: recent.map(w => w.rate == null ? null : +w.rate.toFixed(2)),
+    weeks: valid.map(w => w.week.replace(/^CW/, 'WK')),
+    total: valid.map(w => w.total),
+    pass: valid.map(w => w.pass),
+    rates: valid.map(w => w.rate == null ? null : +w.rate.toFixed(2)),
+    raw: valid.filter(w => w.total !== null).map(w => ({
+      week: w.week, total: w.total, pass: w.pass,
+    })),
   }
 }
 
@@ -277,10 +285,20 @@ const summary = computed(() => {
   }
 })
 
-// ============ 左图：集成CPK达标趋势（真实周度数据：达标率折线 + 达标项目柱） ============
+// ============ 趋势按周度/月度展示：月度由周数据按 ISO 周归属月份汇总 ============
+const displayTrend = computed(() => {
+  const groups = aggregateWeeks(trend.value.raw, trendDimension.value, 12)
+  return {
+    weeks: groups.map(g => g.key),
+    total: groups.map(g => g.total),
+    pass: groups.map(g => g.pass),
+    rates: groups.map(g => percentOf(g.pass, g.total)),
+  }
+})
+
+// ============ 左图：集成CPK达标趋势（达标率折线 + 达标项目柱） ============
 const trendOption = computed(() => {
-  // console.log('trend....',trend)
-  const t = trend.value
+  const t = displayTrend.value
   const weeks = t.weeks || []
   const rates = t.rates || []
   const pass = t.pass || []

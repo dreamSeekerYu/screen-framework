@@ -58,6 +58,8 @@ const props = defineProps({
   modelValue: { type: [String, Number], default: '' },
   options: { type: Array, default: () => [] },
   allLabel: { type: String, default: '全部' },
+  /** 是否在菜单中显示「全部」项；纯选项型下拉可关闭 */
+  showAll: { type: Boolean, default: true },
   title: { type: String, default: '' },
 })
 const emit = defineEmits(['update:modelValue'])
@@ -69,11 +71,16 @@ const menuRef = ref(null)
 const menuStyle = ref({})
 
 const optionList = computed(() => [
-  { value: 'all', label: props.allLabel },
-  ...props.options.map(o => (typeof o === 'string' ? { value: o, label: o } : o)),
+  ...(props.showAll ? [{ value: 'all', label: props.allLabel }] : []),
+  ...props.options.map((o) => {
+    if (typeof o === 'string' || typeof o === 'number') return { value: o, label: String(o) }
+    // 兼容解析器常见的 { key, label } 结构，避免漏掉 value 导致默认选中显示「全部」
+    return { ...o, value: o.value ?? o.key, label: o.label ?? o.key }
+  }),
 ])
 const currentLabel = computed(() =>
-  optionList.value.find(o => o.value === props.modelValue)?.label || props.allLabel)
+  optionList.value.find(o => o.value === props.modelValue)?.label
+  || (props.showAll ? props.allLabel : (optionList.value[0]?.label ?? '')))
 
 function updatePosition() {
   const el = triggerRef.value

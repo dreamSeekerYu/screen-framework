@@ -24,12 +24,12 @@
         <input v-model="filter.keyword" type="text" class="filter-input" placeholder="输入负责人姓名 / 事项关键字" />
         <button class="filter-reset" @click="resetFilter">重置筛选</button>
       </div>
+       <PeriodSelect v-model="activePeriod" :options="periodOptions" all-label="全部周期" title="选择统计周期" />
     </div>
 
-    <!-- 周切换 Tabs -->
-    <Tabs v-model="activeWeek" type="segment" class="week-tabs">
-      <TabPane v-for="(w, idx) in weeks" :key="idx" :name="idx" :label="w.title" />
-    </Tabs>
+    <!-- 周期下拉：与页面统一，周/月均由父组件聚合后传入 -->
+    <!-- <div class="period-bar">
+    </div> -->
 
     <!-- 表头统计 -->
     <div class="stats-row" v-if="currentWeek">
@@ -103,8 +103,7 @@
 <script setup>
 import { ref, computed, watch } from 'vue'
 import Dialog from './Dialog.vue'
-import Tabs from './Tabs.vue'
-import TabPane from './TabPane.vue'
+import PeriodSelect from './PeriodSelect.vue'
 import Tag from './Tag.vue'
 import Progress from './Progress.vue'
 import RichText from './RichText.vue'
@@ -118,15 +117,23 @@ const props = defineProps({
 })
 const emit = defineEmits(['update:modelValue'])
 
-const activeWeek = ref(props.defaultWeek)
+const activePeriod = ref(props.weeks[props.defaultWeek]?.title || props.weeks[0]?.title || '')
 const filter = ref({ workshop: 'all', status: 'all', keyword: '' })
 
-watch(() => props.defaultWeek, (v) => { activeWeek.value = v })
+watch(() => props.weeks, (list) => {
+  activePeriod.value = list[props.defaultWeek]?.title || list[0]?.title || ''
+})
+watch(() => props.defaultWeek, (idx) => {
+  activePeriod.value = props.weeks[idx]?.title || props.weeks[0]?.title || ''
+})
 watch(() => props.modelValue, (v) => { if (v) resetFilter() })
 
 const workshopOptions = computed(() => props.workshops)
+const periodOptions = computed(() => props.weeks.map((w) => ({ value: w.title, label: w.title })))
 
-const currentWeek = computed(() => props.weeks[activeWeek.value] || null)
+const currentWeek = computed(() =>
+  props.weeks.find((w) => w.title === activePeriod.value) || props.weeks[0] || null,
+)
 
 const hasTag = computed(() =>
   currentWeek.value && currentWeek.value.items.some((i) => i.tag),
@@ -246,7 +253,9 @@ function progressStatus(s) {
   }
 }
 
-.week-tabs {
+.period-bar {
+  display: flex;
+  justify-content: flex-end;
   padding: 10px 16px 0;
 }
 

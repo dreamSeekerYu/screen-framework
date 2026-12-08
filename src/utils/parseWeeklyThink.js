@@ -106,6 +106,7 @@ function workshopKey(name) {
  * @param {Object} sheet indexSheet 之后的 sheet
  */
 import { attachRich } from './richText.js'
+import { weekToMonth } from './period.js'
 
 export function parseWeeklyThink(sheet) {
   const rawRows = (sheet && sheet.rows) || []
@@ -287,6 +288,8 @@ export function parseWeeklyThink(sheet) {
     t.weekRole = roleOf(t.weekNo)
     t.category = t.weekRole // 兼容详情弹窗的分类标签
     t.categoryText = roleTextOf(t.weekRole, t.weekLabel)
+    t.month = weekToMonth(t.weekNo)
+    t.monthLabel = t.month || '未分月'
   }
 
   // ---------- 5. 分组统计（按周） ----------
@@ -309,8 +312,34 @@ export function parseWeeklyThink(sheet) {
   const weekMap = {}
   weeks.forEach((w) => { weekMap[w.week] = w })
 
+  // ---------- 5b. 月度分组（周号 → 周四所在自然月），口径与周维度一致 ----------
+  const monthLabels = [...new Set(allTasks.map((t) => t.monthLabel))].filter(Boolean).sort()
+  const latestMonth = monthLabels[monthLabels.length - 1] || ''
+  const lastMonth = monthLabels.length > 1 ? monthLabels[monthLabels.length - 2] : ''
+  const monthRoleOf = (label) => label === latestMonth ? 'current' : label === lastMonth ? 'last' : 'history'
+  const monthRoleText = (role, label) => role === 'current' ? `本月（${label}）`
+    : role === 'last' ? `上月（${label}）` : label
+  const months = monthLabels.map((label) => {
+    const role = monthRoleOf(label)
+    const tasks = allTasks.filter((t) => t.monthLabel === label)
+    return {
+      week: label,           // 复用周对象的字段名，便于页面通用切换
+      month: label,
+      label,
+      role,
+      roleText: monthRoleText(role, label),
+      shortText: role === 'current' ? '本月' : role === 'last' ? '上月' : label,
+      tasks,
+      stats: calcWeekStats(tasks),
+    }
+  }).reverse() // 最新在前，与下拉其他页面保持一致
+  const monthMap = {}
+  months.forEach((m) => { monthMap[m.month] = m })
+
   const current = weekMap[currentWeek] || null
   const last = weekMap[lastWeek] || null
+  const currentMonthObj = monthMap[latestMonth] || null
+  const lastMonthObj = monthMap[lastMonth] || null
 
   // ---------- 6. 本周 vs 上周 对比 ----------
   const weekCompare = {
@@ -351,8 +380,15 @@ export function parseWeeklyThink(sheet) {
     lastWeekNo,
     current,
     last,
+    months,
+    monthMap,
+    latestMonth,
+    lastMonth,
+    currentMonth: currentMonthObj,
+    lastMonth: lastMonthObj,
     weekCompare,
     allTasks,
+    allStats: calcWeekStats(allTasks),
     workshops,
     riskTypes,
     allRiskTypes: Array.from(allRiskTypes),
@@ -461,8 +497,15 @@ function emptyResult() {
     lastWeekNo: 0,
     current: null,
     last: null,
+    months: [],
+    monthMap: {},
+    latestMonth: '',
+    lastMonth: '',
+    currentMonth: null,
+    lastMonth: null,
     weekCompare: { currentWeek: '', lastWeek: '', current: emptyStats(), last: emptyStats(), delta: diffStats(emptyStats(), emptyStats()) },
     allTasks: [],
+    allStats: emptyStats(),
     workshops: [],
     riskTypes: [],
     allRiskTypes: [],

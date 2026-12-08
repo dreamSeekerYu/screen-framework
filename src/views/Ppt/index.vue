@@ -7,12 +7,9 @@
             <input type="checkbox" v-model="autoPlay" @change="resetTimer" />
             <span>自动轮播</span>
           </label>
-          <select v-model.number="intervalSec" @change="resetTimer" class="pt-select" title="每页停留秒数">
-            <option :value="5">5 秒/页</option>
-            <option :value="8">8 秒/页</option>
-            <option :value="12">12 秒/页</option>
-            <option :value="20">20 秒/页</option>
-          </select>
+          <span class="pt-toolbar-label">停留</span>
+          <PeriodSelect v-model="intervalSec" :options="intervalOptions" :show-all="false"
+                        title="每页停留秒数" @update:model-value="resetTimer" />
           <button class="pt-present-btn" @click="openPresent" title="全屏放映 (F)" :disabled="!currentSlide">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
               <path d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm1 2v10h14V7H5zm3 2h8v2H8V9zm0 4h6v2H8v-2z" />
@@ -152,6 +149,7 @@ import { ref, computed, nextTick, onMounted, onBeforeUnmount, watch } from 'vue'
 import ScreenHeader from '@/components/layout/ScreenHeader.vue'
 import ScreenCard from '@/components/common/ScreenCard.vue'
 import StatusTag from '@/components/common/StatusTag.vue'
+import PeriodSelect from '@/components/common/PeriodSelect.vue'
 import { useFullscreen } from '@/composables/useFullscreen'
 import { loadData } from '@/utils/dataLoader.js'
 
@@ -165,6 +163,12 @@ const deckIdx = ref(0)
 const slideIdx = ref(0)
 const autoPlay = ref(false)
 const intervalSec = ref(8)
+const intervalOptions = [
+  { value: 5, label: '5 秒/页' },
+  { value: 8, label: '8 秒/页' },
+  { value: 12, label: '12 秒/页' },
+  { value: 20, label: '20 秒/页' },
+]
 
 const currentDeck = computed(() => decks.value[deckIdx.value] || null)
 const currentSlide = computed(() => currentDeck.value?.slides?.[slideIdx.value] || null)
@@ -375,15 +379,16 @@ onBeforeUnmount(() => {
 <style scoped lang="scss">
 .pt-screen { width: 100%; height: 100%; display: flex; flex-direction: column; overflow: hidden; }
 
-.pt-toolbar { display: flex; align-items: center; gap: 12px; }
-.pt-auto { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--color-text-secondary); cursor: pointer; user-select: none; }
-.pt-auto input { accent-color: var(--color-primary); width: 15px; height: 15px; cursor: pointer; }
-.pt-select {
-  height: 30px; padding: 0 10px; font-size: 13px; cursor: pointer;
-  color: var(--color-text-primary); background: var(--color-bg-card);
-  border: 1px solid var(--color-border); border-radius: 6px;
-  &:focus { outline: none; border-color: var(--color-primary); }
+.pt-toolbar {
+  display: flex; align-items: center; gap: 10px;
+  padding: 4px 6px 4px 12px;
+  background: var(--color-bg-soft);
+  border: 1px solid var(--color-border-light);
+  border-radius: 20px;
 }
+.pt-toolbar-label { font-size: 12px; font-weight: 600; color: var(--color-text-secondary); white-space: nowrap; }
+.pt-auto { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--color-text-secondary); cursor: pointer; user-select: none; }
+.pt-auto input { accent-color: var(--color-primary); width: 15px; height: 15px; cursor: pointer; }
 .pt-present-btn {
   display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px;
   font-size: 13px; cursor: pointer; color: var(--color-on-primary);

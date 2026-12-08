@@ -188,7 +188,7 @@ const keyword = ref('')
 function defaultPeriodKey() {
   const keys = props.periods.map(p => p.key)
   if (props.initialPeriod && props.initialPeriod !== 'all' && keys.includes(props.initialPeriod)) return props.initialPeriod
-  return 'all'
+  return keys[0] || 'all'
 }
 
 watch(() => props.modelValue, open => {

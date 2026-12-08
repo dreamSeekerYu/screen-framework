@@ -224,8 +224,11 @@ const rootRef = ref(null)
 
 function defaultPeriod() {
   const keys = props.periods.map(p => p.key)
-  if (!props.initialPeriod || props.initialPeriod === 'all') return 'all'
-  return keys.includes(props.initialPeriod) ? props.initialPeriod : 'all'
+  if (props.initialPeriod && props.initialPeriod !== 'all' && keys.includes(props.initialPeriod)) {
+    return props.initialPeriod
+  }
+  // 主页面周期不可用时，取台账最新周期（解析器已按时间倒序，首项即最新）
+  return keys[0] || 'all'
 }
 watch(() => props.modelValue, open => {
   if (!open) return

@@ -7,13 +7,15 @@
           <div class="chg-head">
             <div class="chg-head-main">
               <h2 class="chg-title">变更明细台账</h2>
-              <p class="chg-sub">共 {{ list.length }} 条记录</p>
+              <p class="chg-sub">共 {{ list.length }} 条记录 · {{ periodLabel }}</p>
             </div>
             <div class="chg-head-actions">
-              <!-- 周度筛选（周列表由数据动态收集） -->
-              <button class="chg-pill" :class="{ 'is-active': activeWeek === '' }" @click="activeWeek = ''">全部周</button>
-              <button v-for="w in weekList" :key="w" class="chg-pill"
-                :class="{ 'is-active': activeWeek === w }" @click="activeWeek = activeWeek === w ? '' : w">{{ w }}</button>
+              <!-- 周期下拉：维度跟随主页，弹窗内只切换周次/月份 -->
+              <label class="chg-period-wrap">
+                <span class="chg-period-label">{{ props.dimension === 'week' ? '周次' : '月份' }}</span>
+                <PeriodSelect v-model="selectedPeriod" :options="periodOptions" :all-label="allLabel"
+                              :title="`选择${props.dimension === 'week' ? '周次' : '月份'}`" />
+              </label>
               <span class="chg-divider"></span>
               <!-- 工厂筛选 -->
               <button class="chg-pill" :class="{ 'is-active': activeFactory === '' }" @click="activeFactory = ''">全部</button>
@@ -107,6 +109,8 @@
 <script setup>
 import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import RichText from './RichText.vue'
+import PeriodSelect from './PeriodSelect.vue'
+import { weekNoOf } from '@/utils/period.js'
 
 const props = defineProps({
   modelValue: { type: Boolean, default: false },
@@ -114,20 +118,36 @@ const props = defineProps({
   items: { type: Array, default: () => [] },
   /** 解析器动态收集的分类顺序（保证标签色调与大屏图表同类别同色） */
   typeOrder: { type: Array, default: () => [] },
+  /** 与主页面保持一致的初始维度与周期 */
+  dimension: { type: String, default: 'week' },
+  initialPeriod: { type: String, default: 'all' },
 })
 const emit = defineEmits(['update:modelValue'])
 
-const activeWeek = ref('')
+const selectedPeriod = ref('all')
 const activeFactory = ref('')
 const activeType = ref('')
 const activeIndex = ref(0)
 const tableWrapRef = ref(null)
 
-const weekList = computed(() => {
-  // 周度按周号升序，完全来自数据
-  const seen = [...new Set(props.items.map((it) => it.week).filter(Boolean))]
-  return seen.sort((a, b) => (/W(\d+)/i.exec(a)?.[1] || 0) - (/W(\d+)/i.exec(b)?.[1] || 0))
+const weekPeriods = computed(() => [...new Set(props.items.map(it => it.week).filter(Boolean))]
+  .sort((a, b) => weekNoOf(a) - weekNoOf(b)))
+const monthPeriods = computed(() => [...new Set(props.items.map(it => it.month).filter(Boolean))].sort())
+const periodOptions = computed(() => (props.dimension === 'month' ? monthPeriods.value : weekPeriods.value)
+  .map(p => ({ value: p, label: p })))
+const allLabel = computed(() => props.dimension === 'month' ? '全部月份' : '全部周次')
+const periodLabel = computed(() => {
+  if (selectedPeriod.value === 'all') return allLabel.value
+  return periodOptions.value.find(p => p.value === selectedPeriod.value)?.label || selectedPeriod.value
 })
+
+function defaultPeriodKey() {
+  const keys = props.dimension === 'month' ? monthPeriods.value : weekPeriods.value
+  if (props.initialPeriod && props.initialPeriod !== 'all' && keys.includes(props.initialPeriod)) {
+    return props.initialPeriod
+  }
+  return keys[keys.length - 1] || 'all'
+}
 const factoryList = computed(() => {
   return [...new Set(props.items.map((it) => it.factory).filter(Boolean))].sort()
 })
@@ -137,13 +157,17 @@ const typeList = computed(() => {
   return order.filter((t) => set.has(t)).concat([...set].filter((t) => !order.includes(t)).sort())
 })
 
-const list = computed(() =>
-  props.items.filter((it) =>
-    (!activeWeek.value || it.week === activeWeek.value) &&
-    (!activeFactory.value || it.factory === activeFactory.value) &&
-    (!activeType.value || it.type === activeType.value),
-  ),
-)
+const list = computed(() => {
+  const key = selectedPeriod.value
+  return props.items.filter((it) => {
+    if (key !== 'all') {
+      const rk = props.dimension === 'month' ? it.month : it.week
+      if (rk !== key) return false
+    }
+    return (!activeFactory.value || it.factory === activeFactory.value) &&
+      (!activeType.value || it.type === activeType.value)
+  })
+})
 const current = computed(() => list.value[activeIndex.value] || null)
 
 /** 分类 → 色调（索引与解析器 typeOrder 对齐，跨 6 色循环，新分类自动着色） */
@@ -176,14 +200,22 @@ watch([list, () => list.value.length], () => {
   if (activeIndex.value >= list.value.length) activeIndex.value = 0
 })
 
+watch(selectedPeriod, () => { activeIndex.value = 0 })
+
 watch(() => props.modelValue, (v) => {
   if (v) {
+    selectedPeriod.value = defaultPeriodKey()
+    activeFactory.value = ''
     activeIndex.value = 0
     document.body.style.overflow = 'hidden'
     scrollActiveIntoView()
   } else {
     document.body.style.overflow = ''
   }
+})
+// 主页切换维度/周期时，弹窗保持同步（不在弹窗内单独切维度）
+watch([() => props.dimension, () => props.initialPeriod], () => {
+  if (props.modelValue) selectedPeriod.value = defaultPeriodKey()
 })
 
 function onKeydown(e) {
@@ -263,6 +295,9 @@ onBeforeUnmount(() => {
   background: var(--color-border-light);
   margin: 0 2px;
 }
+
+.chg-period-wrap { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; margin-right: 4px; }
+.chg-period-label { font-size: 12px; font-weight: 600; color: var(--color-text-secondary); white-space: nowrap; }
 
 .chg-pill {
   height: 30px;

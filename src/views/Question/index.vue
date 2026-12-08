@@ -5,6 +5,8 @@
   <div v-else class="question-screen">
     <ScreenHeader title="重大质量异常闭环率">
       <template #right>
+        <DimensionSwitch :model-value="dimension" @update:model-value="setDimension" />
+        <PeriodSelect v-model="selectedPeriod" :options="periodOptions" :all-label="allLabel" title="选择统计周期" />
         <button class="detail-btn" @click="detailVisible = true">
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round"
@@ -52,11 +54,11 @@
           <div class="q-panel-title">异常类型分布</div>
         </template>
         <template #subTitle>
-          <div class="q-panel-sub">本周{{ issueData.currentWeekItems.length }}件异常分类</div>
+          <div class="q-panel-sub">{{ periodLabel }} {{ periodStats.count }}件异常分类</div>
         </template>
         <template #extra>
-          <StatusTag v-if="issueData.mainType" type="warning" effect="light" size="small"
-            :text="`${issueData.mainType.name}/焊接为主`" />
+          <StatusTag v-if="periodMainType" type="warning" effect="light" size="small"
+            :text="`${periodMainType.name}/焊接为主`" />
         </template>
         <div class="q-chart">
           <BaseChart :option="typePieOption" />
@@ -86,14 +88,14 @@
           <div class="q-panel-title">本周异常闭环进度</div>
         </template>
         <template #subTitle>
-          <div class="q-panel-sub">{{ issueData.currentWeekItems.length }}件异常节点跟踪</div>
+          <div class="q-panel-sub">{{ periodStats.count }}件异常节点跟踪</div>
         </template>
         <template #extra>
           <StatusTag type="info" effect="light" size="small"
-            :text="`${issueData.weekDone}/${issueData.currentWeekItems.length}已完成`" />
+            :text="`${periodStats.done}/${periodStats.count}已完成`" />
         </template>
-        <WeekProgressList :items="issueData.currentWeekItems" :total="issueData.currentWeekItems.length"
-          :done="issueData.weekDone" @select="openIssueDetail" />
+        <WeekProgressList :items="periodItems" :total="periodStats.count"
+          :done="periodStats.done" @select="openIssueDetail" />
       </ScreenCard>
 
       <!-- 关键事实 -->
@@ -114,7 +116,8 @@
     </div>
 
     <!-- 明细台账弹窗 -->
-    <QualityIssueDetail v-model="detailVisible" :items="issueData.items" :cw-list="issueData.cwList" />
+    <QualityIssueDetail v-model="detailVisible" :items="issueData?.items || []" :cw-list="issueData?.cwList || []"
+                        :dimension="dimension" :initial-period="selectedPeriod" />
   </div>
 </template>
 
@@ -128,6 +131,8 @@ import StatCardRow from '@/components/common/StatCardRow.vue'
 import SummaryBar from '@/components/common/SummaryBar.vue'
 import ScreenCard from '@/components/common/ScreenCard.vue'
 import StatusTag from '@/components/common/StatusTag.vue'
+import DimensionSwitch from '@/components/common/DimensionSwitch.vue'
+import PeriodSelect from '@/components/common/PeriodSelect.vue'
 import WeekProgressList from '@/components/common/WeekProgressList.vue'
 import QualityIssueDetail from '@/components/common/QualityIssueDetail.vue'
 import { parseQualityCloseRate } from '@/utils/parseQualityCloseRate.js'
@@ -140,6 +145,8 @@ const loading = ref(true)
 const error = ref('')
 const closeData = ref(null)
 const issueData = ref(null)
+const dimension = ref('week')
+const selectedPeriod = ref('')
 const detailVisible = ref(false)
 const route = useRoute()
 const router = useRouter()
@@ -160,6 +167,7 @@ onMounted(async () => {
     ])
     closeData.value = close
     issueData.value = issues
+    selectedPeriod.value = defaultPeriodFor(dimension.value)
   } catch (e) {
     console.error(e)
     error.value = e.message || String(e)
@@ -167,6 +175,50 @@ onMounted(async () => {
     loading.value = false
   }
 })
+
+/* ============ 周期切换（周 / 月），默认选中最新周期 ============ */
+const weekPeriods = computed(() => (issueData.value?.cwList || []).map((w) => `CW${w}`))
+const monthPeriods = computed(() => issueData.value?.monthList || [])
+const periods = computed(() => dimension.value === 'month' ? monthPeriods.value : weekPeriods.value)
+const periodOptions = computed(() => periods.value.map((p) => ({ value: p, label: p })))
+const allLabel = computed(() => dimension.value === 'month' ? '全部月份' : '全部周次')
+const periodLabel = computed(() => selectedPeriod.value === 'all'
+  ? allLabel.value
+  : selectedPeriod.value || (periods.value[0] || ''))
+const periodWord = computed(() => selectedPeriod.value === 'all'
+  ? '本期' : dimension.value === 'month' ? '本月' : '本周')
+
+function defaultPeriodFor(d) {
+  const list = d === 'month' ? monthPeriods.value : weekPeriods.value
+  return list?.[0] || ''
+}
+function setDimension(d) {
+  if (d === dimension.value) return
+  dimension.value = d
+  selectedPeriod.value = defaultPeriodFor(d)
+}
+
+const periodItems = computed(() => {
+  if (!issueData.value) return []
+  if (selectedPeriod.value === 'all') return issueData.value.items
+  return dimension.value === 'month'
+    ? issueData.value.items.filter((it) => it.month === selectedPeriod.value)
+    : issueData.value.items.filter((it) => it.cwLabel === selectedPeriod.value)
+})
+const periodStats = computed(() => {
+  const list = periodItems.value
+  const done = list.filter((i) => i.status === 'done').length
+  const doing = list.filter((i) => i.status === 'doing').length
+  const overdue = list.filter((i) => i.status === 'overdue').length
+  return { count: list.length, done, doing, overdue, rate: list.length ? Math.round(done / list.length * 100) : 0 }
+})
+const periodTypeDist = computed(() => {
+  const dist = {}
+  periodItems.value.forEach((it) => { dist[it.type] = (dist[it.type] || 0) + 1 })
+  return Object.entries(dist).map(([name, value]) => ({ name, value }))
+    .sort((a, b) => b.value - a.value)
+})
+const periodMainType = computed(() => periodTypeDist.value[0] || null)
 
 // KPI 卡片配置（复用 StatCard kpi-top 主题）
 const kpiCards = computed(() => {
@@ -185,14 +237,14 @@ const kpiCards = computed(() => {
       value: k.cumulativeClosed, unit: '件', countUp: true,
     },
     {
-      status: 'warning', title: '本周新增大异常',
-      sub: `CW${c.currentCw} 新增`,
-      value: k.weekNew, unit: '件', countUp: true,
+      status: 'warning', title: `${periodWord.value}新增大异常`,
+      sub: `${periodLabel.value} 新增`,
+      value: periodStats.value.count, unit: '件', countUp: true,
     },
     {
       status: 'cyan', title: '超期未闭环',
-      sub: k.overdue === 0 ? '全部按期关闭' : `${k.overdue}件超期`,
-      value: k.overdue, unit: '件', countUp: true,
+      sub: periodStats.value.overdue === 0 ? '全部按期关闭' : `${periodStats.value.overdue}件超期`,
+      value: periodStats.value.overdue, unit: '件', countUp: true,
     },
     {
       status: 'purple', title: '涉及范围',
@@ -218,12 +270,15 @@ const summaryText = computed(() => {
   const i = issueData.value
   const m6 = c.workshops.find((w) => w.key === 'M6')
   const m6Ratio = c.kpi.cumulativeClosed && m6 ? Math.round((m6.actual / c.kpi.cumulativeClosed) * 100) : 0
-  const m6New = i.currentWeekItems.filter(x => x.workshop === 'M6').length
-  const m6NewRatio = c.kpi.weekNew ? Math.round(m6New / c.kpi.weekNew * 100) : 0
-  const typeStr = i.mainType ? `${i.mainType.name}${i.mainType.value}件` : ''
-  const leakOutCount = i.facts?.leakOutCount ?? 0
+  const m6New = periodItems.value.filter((x) => x.workshop === 'M6').length
+  const m6NewRatio = periodStats.value.count ? Math.round(m6New / periodStats.value.count * 100) : 0
+  const typeDist = {}
+  periodItems.value.forEach((it) => { typeDist[it.type] = (typeDist[it.type] || 0) + 1 })
+  const topType = Object.entries(typeDist).sort((a, b) => b[1] - a[1])[0]
+  const typeStr = topType ? `${topType[0]}${topType[1]}件` : '—'
+  const leakOutCount = periodItems.value.filter((it) => String(it.leakOut).includes('是')).length
   const conclusion = leakOutCount === 0 ? '所有异常均制定永久对策，无流出风险' : `存在 ${leakOutCount} 项流出风险，需重点跟踪闭环`
-  return `<strong>连续${escapeHtml(c.kpi.consecutiveWeeks)}周实现100%按期闭环</strong>，累计关闭${escapeHtml(c.kpi.cumulativeClosed)}件零超期；本周新增${escapeHtml(c.kpi.weekNew)}件全部按期完成，${m6 ? `${escapeHtml(m6.key)}车间${m6New}件（${m6NewRatio}%），` : ''}异常类型集中在${escapeHtml(typeStr)}；${escapeHtml(conclusion)}。`
+  return `<strong>连续${escapeHtml(c.kpi.consecutiveWeeks)}周实现100%按期闭环</strong>，累计关闭${escapeHtml(c.kpi.cumulativeClosed)}件零超期；${escapeHtml(periodWord.value)}新增${escapeHtml(periodStats.value.count)}件，${m6 ? `${escapeHtml(m6.key)}车间${m6New}件（${m6NewRatio}%），` : ''}异常类型集中在${escapeHtml(typeStr)}；${escapeHtml(conclusion)}。`
 })
 
 // 摘要标签（交给 SummaryBar 内的 StatusTag 渲染）
@@ -242,15 +297,18 @@ const facts = computed(() => {
   const i = issueData.value
   const m6 = c.workshops.find((w) => w.key === 'M6')
   const m6Ratio = c.kpi.cumulativeClosed && m6 ? Math.round((m6.actual / c.kpi.cumulativeClosed) * 100) : 0
-  const m6New = i.currentWeekItems.filter(x => x.workshop === 'M6').length
-  const m6NewRatio = c.kpi.weekNew ? Math.round(m6New / c.kpi.weekNew * 100) : 0
+  const m6New = periodItems.value.filter((x) => x.workshop === 'M6').length
+  const m6NewRatio = periodStats.value.count ? Math.round(m6New / periodStats.value.count * 100) : 0
   // 业务字段统一转义后再拼进模板，避免 Excel 来源数据注入；<b> 等安全标签由 sanitizeHtml 白名单保留
   const safe = (v) => escapeHtml(v == null ? '' : v)
-  const typeText = i.typeDistArr.map(t => `${safe(t.name)}${safe(t.value)}件`).join('、')
+  const typeDist = {}
+  periodItems.value.forEach((it) => { typeDist[it.type] = (typeDist[it.type] || 0) + 1 })
+  const typeText = Object.entries(typeDist).sort((a, b) => b[1] - a[1])
+    .map(([name, count]) => `${safe(name)}${safe(count)}件`).join('、') || '—'
   // 结论由数据实时推导，避免数据变化后文案与事实矛盾
   const f = i.facts || {}
   const permanentRate = typeof f.permanentRate === 'number' ? f.permanentRate : 0
-  const leakOutCount = typeof f.leakOutCount === 'number' ? f.leakOutCount : 0
+  const leakOutCount = periodItems.value.filter((it) => String(it.leakOut).includes('是')).length
   const permanentText = permanentRate === 100
     ? '所有异常均制定防错措施，含SOP更新、程序优化、标识区分'
     : `永久对策覆盖 ${permanentRate}%（${f.permanentCovered ?? 0}/${f.total ?? 0}），仍有 ${100 - permanentRate}% 待完善`
@@ -259,7 +317,7 @@ const facts = computed(() => {
     : `本期 ${leakOutCount} 项存在流出风险，需重点跟踪`
   return [
     { color: 'var(--color-success)', text: `<b>连续${safe(c.kpi.consecutiveWeeks)}周100%闭环：</b>${safe(c.kpi.periodRange)}到期${safe(c.kpi.weekDue)}件，实际关闭${safe(c.kpi.cumulativeClosed)}件，零超期` },
-    { color: 'var(--color-warning)', text: `<b>${safe(m6 ? m6.key : 'M6')}为重点车间：</b>累计${safe(m6 ? m6.actual : 0)}件占${m6Ratio}%，本周${m6New}件占新增${m6NewRatio}%` },
+    { color: 'var(--color-warning)', text: `<b>${safe(m6 ? m6.key : 'M6')}为重点车间：</b>累计${safe(m6 ? m6.actual : 0)}件占${m6Ratio}%，${safe(periodWord.value)}${m6New}件占新增${m6NewRatio}%` },
     { color: 'var(--color-primary)', text: `<b>异常类型集中：</b>${typeText}` },
     { color: 'var(--color-accent)', text: `<b>永久对策${permanentRate}%覆盖：</b>${permanentText}` },
     { color: 'var(--chart-text-muted)', text: `<b>${leakOutCount === 0 ? '零流出' : leakOutCount + '项流出风险'}：</b>${leakOutText}` },
@@ -376,7 +434,7 @@ const trendChartOption = computed(() => {
 
 const typePieOption = computed(() => {
   if (!issueData.value) return {}
-  const data = issueData.value.typeDistArr
+  const data = periodTypeDist.value
   // 按类型固定颜色
   // 按类型固定颜色（全部语义变量，随主题联动；color-mix 由 resolveCssVars 统一求值）
   const colorMap = { '装配类': ['color-mix(in srgb, var(--color-warning) 45%, #ffffff)', 'var(--color-warning)'], '焊接类': ['color-mix(in srgb, var(--color-primary) 45%, #ffffff)', 'var(--color-primary)'], '测试类': ['color-mix(in srgb, var(--color-accent) 45%, #ffffff)', 'var(--color-accent)'], '外观类': ['color-mix(in srgb, var(--color-primary-light) 45%, #ffffff)', 'var(--color-primary-light)'], '其他': ['var(--chart-text-muted)', 'var(--color-text-secondary)'] }
@@ -391,7 +449,7 @@ const typePieOption = computed(() => {
       },
     }
   })
-  const total = issueData.value.currentWeekItems.length
+  const total = periodStats.value.count
   return {
     animation: true, animationDuration: 1000, animationEasing: 'cubicOut',
     tooltip: tooltipStyle({ trigger: 'item', formatter: '{b}<br/>{c}件 ({d}%)' }),

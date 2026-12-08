@@ -5,8 +5,9 @@
   <div v-else class="change-screen">
     <ScreenHeader title="体系变更管理">
       <template #right>
-        <!-- 统计维度切换：口径（最新周/最新月）随维度联动 -->
-        <DimensionSwitch v-model="dimension" />
+        <!-- 统计维度 + 周期下拉：默认选中最新周 / 最新月 -->
+        <DimensionSwitch :model-value="dimension" @update:model-value="setDimension" />
+        <PeriodSelect v-model="selectedPeriod" :options="periodOptions" :all-label="allLabel" title="选择统计周期" />
         <button class="detail-btn" @click="detailVisible = true">
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round"
@@ -90,7 +91,8 @@
     </div>
 
     <!-- 明细台账弹窗 -->
-    <ChangeDetail v-model="detailVisible" :items="data.items" :type-order="data.typeOrder" />
+    <ChangeDetail v-model="detailVisible" :items="data?.items || []" :type-order="data?.typeOrder || []"
+                  :dimension="dimension" :initial-period="selectedPeriod" />
   </div>
 </template>
 
@@ -98,6 +100,7 @@
 import { ref, computed, onMounted } from 'vue'
 import ScreenHeader from '@/components/layout/ScreenHeader.vue'
 import DimensionSwitch from '@/components/common/DimensionSwitch.vue'
+import PeriodSelect from '@/components/common/PeriodSelect.vue'
 import BaseChart from '@/components/chart/BaseChart.vue'
 import StatCard from '@/components/common/StatCard.vue'
 import StatCardRow from '@/components/common/StatCardRow.vue'
@@ -116,6 +119,7 @@ const detailVisible = ref(false)
 onMounted(async () => {
   try {
     data.value = await loadChanges()
+    selectedPeriod.value = defaultPeriodFor(dimension.value)
   } catch (e) {
     console.error(e)
     error.value = e.message || String(e)
@@ -124,19 +128,39 @@ onMounted(async () => {
   }
 })
 
-/* ============ 维度切换（周度 / 月度），全部统计口径由数据动态推导 ============ */
+/* ============ 维度切换 + 周期下拉（默认最新周 / 最新月） ============ */
 const dimension = ref('week')
+const selectedPeriod = ref('')
+
+const periods = computed(() => data.value
+  ? (dimension.value === 'month' ? data.value.months : data.value.weeks)
+  : [])
+const periodOptions = computed(() => periods.value.map((p) => ({ value: p, label: p })))
+const allLabel = computed(() => dimension.value === 'month' ? '全部月份' : '全部周次')
+
+function defaultPeriodFor(d) {
+  const list = d === 'month' ? data.value?.months : data.value?.weeks
+  return list?.[list?.length - 1] || ''
+}
+function setDimension(d) {
+  if (d === dimension.value) return
+  dimension.value = d
+  selectedPeriod.value = defaultPeriodFor(d)
+}
 
 const scopeStat = computed(() => {
   if (!data.value) return { total: 0, recordCount: 0, doneRate: 0, factoryDist: [], typeDist: [], factories: [], items: [] }
-  const d = dimension.value
-  const scope = d === 'month' ? { month: data.value.latestMonth } : { week: data.value.latestWeek }
+  if (selectedPeriod.value === 'all') return data.value.scope({})
+  const scope = dimension.value === 'month'
+    ? { month: selectedPeriod.value }
+    : { week: selectedPeriod.value }
   return data.value.scope(scope)
 })
 
 const scopeLabel = computed(() => {
   if (!data.value) return ''
-  return dimension.value === 'month' ? `最新月 ${data.value.latestMonth}` : `最新周 ${data.value.latestWeek}`
+  if (selectedPeriod.value === 'all') return allLabel.value
+  return dimension.value === 'month' ? `${selectedPeriod.value} 月` : `${selectedPeriod.value} 周`
 })
 
 const pct = (n, total) => (total ? Math.round((n / total) * 100) : 0)

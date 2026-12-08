@@ -8,10 +8,17 @@
             <div class="ldg-head-main">
               <h2 class="ldg-title">重大异常明细台账</h2>
               <p class="ldg-sub">
-                共 {{ list.length }} 条记录·上半为主表（可滚动），下半自动展示选中行完整根因与措施
+                共 {{ list.length }} 条记录 · {{ periodLabel }} · 上半为主表（可滚动），下半自动展示选中行完整根因与措施
               </p>
             </div>
             <div class="ldg-head-actions">
+              <!-- 周期下拉：维度跟随主页，弹窗内只切换周次/月份 -->
+              <label class="ldg-period-wrap">
+                <span class="ldg-period-label">{{ props.dimension === 'week' ? '周次' : '月份' }}</span>
+                <PeriodSelect v-model="selectedPeriod" :options="periodOptions" :all-label="allLabel"
+                              :title="`选择${props.dimension === 'week' ? '周次' : '月份'}`" />
+              </label>
+              <span class="ldg-divider"></span>
               <button
                 class="ldg-pill"
                 :class="{ 'is-active': activeFactory === '' }"
@@ -240,6 +247,7 @@
 import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import Image from './Image.vue'
 import RichText from './RichText.vue'
+import PeriodSelect from './PeriodSelect.vue'
 import { previewImage } from '@/utils/imagePreview.js'
 
 const props = defineProps({
@@ -247,13 +255,42 @@ const props = defineProps({
   /** parseQualityIssues() 解析出的全部异常明细 */
   items: { type: Array, default: () => [] },
   cwList: { type: Array, default: () => [] },
+  /** 与主页面保持一致的初始维度与周期 */
+  dimension: { type: String, default: 'week' },
+  initialPeriod: { type: String, default: 'all' },
 })
 const emit = defineEmits(['update:modelValue'])
 
+const selectedPeriod = ref('all')
 const activeFactory = ref('')
 const activeIndex = ref(0)
 const activeImg = ref(-1)
 const tableWrapRef = ref(null)
+
+const weekPeriods = computed(() => {
+  const map = new Map()
+  props.items.forEach((it) => {
+    const key = it.cwLabel
+    if (key) map.set(key, Number(it.cw) || 0)
+  })
+  return [...map.entries()].sort((a, b) => a[1] - b[1]).map(([key]) => key)
+})
+const monthPeriods = computed(() => [...new Set(props.items.map(it => it.month).filter(Boolean))].sort())
+const periodOptions = computed(() => (props.dimension === 'month' ? monthPeriods.value : weekPeriods.value)
+  .map(p => ({ value: p, label: p })))
+const allLabel = computed(() => props.dimension === 'month' ? '全部月份' : '全部周次')
+const periodLabel = computed(() => {
+  if (selectedPeriod.value === 'all') return allLabel.value
+  return periodOptions.value.find(p => p.value === selectedPeriod.value)?.label || selectedPeriod.value
+})
+
+function defaultPeriodKey() {
+  const keys = props.dimension === 'month' ? monthPeriods.value : weekPeriods.value
+  if (props.initialPeriod && props.initialPeriod !== 'all' && keys.includes(props.initialPeriod)) {
+    return props.initialPeriod
+  }
+  return keys[keys.length - 1] || 'all'
+}
 
 /** 工厂（取车间代码，形如 A3 / M6） */
 function factoryName(it) {
@@ -271,10 +308,17 @@ const factoryList = computed(() => {
   return Array.from(s).sort()
 })
 
-/** 主表数据：按工厂筛选 + 最新周次在前 */
+/** 主表数据：按周期/工厂筛选 + 最新周次在前 */
 const list = computed(() => {
+  const key = selectedPeriod.value
   const arr = props.items
-    .filter((it) => !activeFactory.value || factoryName(it) === activeFactory.value)
+    .filter((it) => {
+      if (key !== 'all') {
+        const rk = props.dimension === 'month' ? it.month : it.cwLabel
+        if (rk !== key) return false
+      }
+      return !activeFactory.value || factoryName(it) === activeFactory.value
+    })
     .slice()
   arr.sort((a, b) => b.cw - a.cw || a.row - b.row)
   return arr
@@ -354,11 +398,17 @@ watch(
 watch(current, () => {
   activeImg.value = -1
 })
+watch(selectedPeriod, () => {
+  activeIndex.value = 0
+  activeImg.value = -1
+})
 
 watch(
   () => props.modelValue,
   (v) => {
     if (v) {
+      selectedPeriod.value = defaultPeriodKey()
+      activeFactory.value = ''
       activeIndex.value = 0
       activeImg.value = -1
       document.body.style.overflow = 'hidden'
@@ -368,6 +418,10 @@ watch(
     }
   }
 )
+// 主页切换维度/周期时，弹窗保持同步（不在弹窗内单独切维度）
+watch([() => props.dimension, () => props.initialPeriod], () => {
+  if (props.modelValue) selectedPeriod.value = defaultPeriodKey()
+})
 
 function onKeydown(e) {
   if (!props.modelValue) return
@@ -445,6 +499,10 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 8px;
 }
+
+.ldg-period-wrap { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; margin-right: 4px; }
+.ldg-period-label { font-size: 12px; font-weight: 600; color: var(--color-text-secondary); white-space: nowrap; }
+.ldg-divider { width: 1px; height: 18px; background: var(--color-border-light); margin: 0 2px; }
 
 .ldg-pill {
   height: 30px;
