@@ -21,4 +21,5 @@ pnpm-lock.yaml
 
 public/img
 public/excal
+public/ppt
 public/run_log.txt
