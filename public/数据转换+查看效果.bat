@@ -8,7 +8,9 @@ chcp 65001 >nul
 echo ============================================================
 echo   Step 1. Pull xlsx from shared folder  -^>  excal\
 echo   Step 2. Convert to JSON (data\) + extract images (img\)
-echo   Step 3. Start local file server for LAN access
+echo   Step 3. Pull PPT from shared folder   -^>  ppt\
+echo           Export each slide to ppt\^<name^\>\*.png + data\ppt清单.json
+echo   Step 4. Start local file server for LAN access
 echo.
 echo   ** SETUP: edit the SHARE= line below once **
 echo ============================================================
@@ -37,7 +39,7 @@ if errorlevel 1 (
 )
 node -v
 
-rem ---------- [1/3] pull xlsx from shared folder ----------
+rem ---------- [1/4] pull xlsx from shared folder ----------
 rem NOTE: SHARE is only expanded with delayed expansion !SHARE! so that
 rem       paths containing ) or & can never break the script parsing.
 rem All key events are appended to run_log.txt for troubleshooting.
@@ -51,12 +53,12 @@ if defined SHARE (
 )
 
 if not defined SHARE (
-  echo [1/3] SHARE is empty - skip pulling. Using existing excal folder.
+  echo [1/4] SHARE is empty - skip pulling. Using existing excal folder.
   echo [%date% %time%] SHARE empty, skip pulling >> run_log.txt
   goto pulldone
 )
 
-echo [1/3] Pulling xlsx from: !SHARE!
+echo [1/4] Pulling xlsx from: !SHARE!
 rem Clear excal first for a FRESH pull (old pulled files are removed)
 if exist excal rd /s /q excal
 mkdir excal
@@ -91,8 +93,8 @@ if "%MODE%"=="folder" (
 :pulldone
 echo.
 
-rem ---------- [2/3] convert ----------
-echo [2/3] Converting Excel to JSON + extracting images ...
+rem ---------- [2/4] convert ----------
+echo [2/4] Converting Excel to JSON + extracting images ...
 rem .cjs extension: force CommonJS mode, immune to any package.json "type":"module"
 node convert.cjs excal data img
 if errorlevel 1 (
@@ -102,8 +104,37 @@ if errorlevel 1 (
 echo [%date% %time%] convert exit code=!errorlevel! >> run_log.txt
 echo.
 
-rem ---------- [3/3] file server ----------
-echo [3/3] Starting file server on port 8080 ...
+rem ---------- [3/4] pull PPT + export slides ----------
+echo [3/4] Pulling PPT from: !SHARE!
+echo [%date% %time%] ==== PPT pull start ==== >> run_log.txt
+if "%MODE%"=="folder" (
+  rem Clear ppt folder for a FRESH pull (old slides are removed)
+  if exist ppt rd /s /q ppt
+  mkdir ppt
+  robocopy "!SHARE!" ppt *.ppt *.pptx *.pptm /E /NFL /NDL /NJH /NJS /NP >nul
+  if errorlevel 8 (
+    echo [WARN] Cannot access PPT files in shared folder - using existing ppt folder.
+    echo [%date% %time%] WARN ppt robocopy failed, code=!errorlevel! >> run_log.txt
+  ) else (
+    echo       Done. PPT files now in ppt\
+    echo [%date% %time%] ppt robocopy OK >> run_log.txt
+  )
+) else (
+  echo       SHARE is empty or a single file - skip PPT pulling. Using existing ppt folder.
+  echo [%date% %time%] SHARE empty/file, skip PPT pulling >> run_log.txt
+)
+
+echo [3/4] Exporting PPT slides to images + manifest ...
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0pptConvert.ps1"
+if errorlevel 1 (
+  echo [WARN] PPT export finished with errors. See messages above.
+  echo         Details saved to run_log.txt.
+)
+echo [%date% %time%] ppt export exit code=!errorlevel! >> run_log.txt
+echo.
+
+rem ---------- [4/4] file server ----------
+echo [4/4] Starting file server on port 8080 ...
 echo [%date% %time%] starting file server on 8080 >> run_log.txt
 node server.cjs 8080
 pause

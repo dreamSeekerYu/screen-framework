@@ -113,6 +113,12 @@ export const PAGE_REGISTRY = [
     badge: '盲检 · 通过率', desc: '盲检通过率跟踪、车间人数分布与整改进度，台账明细下钻',
     carousel: null, layout: 'kpi-grid',
   },
+  {
+    view: 'Ppt', path: '/ppt', key: 'Ppt', title: '专题展示', subtitle: 'PPT Showcase',
+    icon: 'ppt', business: true, nav: true,
+    badge: '临时 · 专题', desc: '临时专题界面 PPT 轮播展示，文件由 bat 脚本从共享目录拉取并导出',
+    carousel: null, layout: null,
+  },
   // {
   //   // 未完成页：注册保留路由，但不进翻页白名单与首页环形（上线前置 nav: true）
   //   view: 'LPA', path: '/LPA', key: 'LPA', title: 'LPA', subtitle: 'LPA',
@@ -148,6 +154,7 @@ export const PAGE_ICONS = {
   inspection: '<path d="M9 11l2 2 4-4"/><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4V2M17 4V2"/>',
   review: '<path d="M8 3h8l3 3v15H5V3z"/><path d="M8 3v4h6V3M8 12h8M8 16h8M8 20h5"/>',
   blind: '<path d="M8 3h8l3 3v15H5V3z"/><path d="M8 3v4h6V3"/><path d="M9 13l2 2 4-4"/>',
+  ppt: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M3 9h18M9 13h6"/>',
   default: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18"/>',
 }
 
