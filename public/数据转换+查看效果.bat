@@ -39,6 +39,13 @@ if errorlevel 1 (
 )
 node -v
 
+rem ---------- fullscreen browser (optional) ----------
+rem Auto-detect covers C/D/E... common Chrome/Edge folders + registry.
+rem If your Chrome is in a custom folder and is NOT auto-detected, uncomment
+rem the line below and set the full path to chrome.exe (Chrome is preferred):
+rem   set "CHROME_PATH=D:\Program Files\Google\Chrome\Application\chrome.exe"
+rem   set "EDGE_PATH=D:\Program Files\Microsoft\Edge\Application\msedge.exe"
+
 rem ---------- [1/4] pull xlsx from shared folder ----------
 rem NOTE: SHARE is only expanded with delayed expansion !SHARE! so that
 rem       paths containing ) or & can never break the script parsing.

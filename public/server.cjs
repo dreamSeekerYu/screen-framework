@@ -200,28 +200,68 @@ function openBrowser(url) {
     const pf = process.env.ProgramFiles || 'C:\\Program Files';
     const pf86 = process.env['ProgramFiles(x86)'] || 'C:\\Program Files (x86)';
     const lad = process.env.LOCALAPPDATA || '';
-    // 通过注册表 App Paths 反查真实安装位置，兼容自定义/非标准安装目录
+
+    // 1) 环境变量直接指定（最高优先级，装任意盘都可在此指定）
+    //    例：set "CHROME_PATH=D:\Program Files\Google\Chrome\Application\chrome.exe"
+    const envChrome = (process.env.CHROME_PATH || '').replace(/^"|"$/g, '');
+    const envEdge = (process.env.EDGE_PATH || '').replace(/^"|"$/g, '');
+
+    // 2) 注册表 App Paths 反查（HKLM + HKCU），兼容自定义安装目录
     const regAppPath = name => {
-      try {
-        const out = child.execSync(
-          'reg query "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\App Paths\\' + name + '" /ve',
-          { encoding: 'utf8' });
-        const m = out && out.match(/REG_SZ\s+(.+)$/m);
-        if (m) {
-          const p = m[1].trim().replace(/^"|"$/g, '');
-          if (fs.existsSync(p)) return p;
-        }
-      } catch (e) {}
+      for (const hive of ['HKLM', 'HKCU']) {
+        try {
+          const out = child.execSync(
+            'reg query "' + hive + '\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\App Paths\\' + name + '" /ve',
+            { encoding: 'utf8' });
+          const m = out && out.match(/REG_SZ\s+(.+)$/m);
+          if (m) {
+            const p = m[1].trim().replace(/^"|"$/g, '');
+            if (fs.existsSync(p)) return p;
+          }
+        } catch (e) {}
+      }
       return '';
     };
+
+    // 3) 扫描所有本地盘符的常见安装子路径（兼容 D/E/F 盘自定义安装）
+    const driveRoots = [];
+    for (let c = 67; c <= 90; c++) { // C..Z
+      const root = String.fromCharCode(c) + ':\\';
+      try { if (fs.existsSync(root)) driveRoots.push(root); } catch (e) {}
+    }
+    const chromeSubs = [
+      'Program Files\\Google\\Chrome\\Application\\chrome.exe',
+      'Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
+      'Google\\Chrome\\Application\\chrome.exe',
+      'Google\\Chrome\\Bin\\chrome.exe',
+      'Chrome\\Application\\chrome.exe'
+    ];
+    const edgeSubs = [
+      'Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
+      'Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
+      'Microsoft\\Edge\\Application\\msedge.exe'
+    ];
+    const scanDrives = subs => {
+      const found = [];
+      for (const root of driveRoots) for (const s of subs) {
+        const p = root + s;
+        try { if (fs.existsSync(p)) found.push(p); } catch (e) {}
+      }
+      return found;
+    };
+
     // 优先 Chrome（谷歌），再 Edge
     const candidates = [
+      envChrome,
       regAppPath('chrome.exe'),
-      regAppPath('msedge.exe'),
+      ...scanDrives(chromeSubs),
       pf86 + '\\Google\\Chrome\\Application\\chrome.exe',
       pf + '\\Google\\Chrome\\Application\\chrome.exe',
       lad + '\\Google\\Chrome\\Application\\chrome.exe',
       lad + '\\Google\\Chrome\\Bin\\chrome.exe',
+      envEdge,
+      regAppPath('msedge.exe'),
+      ...scanDrives(edgeSubs),
       pf86 + '\\Microsoft\\Edge\\Application\\msedge.exe',
       pf + '\\Microsoft\\Edge\\Application\\msedge.exe',
       lad + '\\Microsoft\\Edge\\Application\\msedge.exe'

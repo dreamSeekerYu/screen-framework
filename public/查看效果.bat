@@ -20,6 +20,13 @@ if errorlevel 1 (
 )
 node -v
 
+rem ---------- fullscreen browser (optional) ----------
+rem Auto-detect covers C/D/E... common Chrome/Edge folders + registry.
+rem If your Chrome is in a custom folder and is NOT auto-detected, uncomment
+rem the line below and set the full path to chrome.exe (Chrome is preferred):
+rem   set "CHROME_PATH=D:\Program Files\Google\Chrome\Application\chrome.exe"
+rem   set "EDGE_PATH=D:\Program Files\Microsoft\Edge\Application\msedge.exe"
+
 rem ---------- file server ----------
 echo Starting file server on port 8080 ...
 echo [%date% %time%] starting file server on 8080 >> run_log.txt
