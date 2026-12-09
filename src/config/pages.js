@@ -27,17 +27,18 @@ export const PAGE_REGISTRY = [
     badge: '', desc: '', carousel: null, layout: null,
   },
   {
-    view: 'Defect', path: '/defect', key: 'Defect', title: '错漏检统计', subtitle: 'Defect',
-    icon: 'defect', business: true, nav: true,
-    badge: '错检 · 漏检', desc: '错漏检台账统计、问题集中度、闭环进度与明细下钻，月度/周度多维分析',
-    carousel: null, layout: 'kpi-grid',
-  },
-  {
     view: 'Pack', path: '/pack', key: 'Pack', title: '客户表现', subtitle: 'PACK',
     icon: 'pack', business: true, nav: true,
     badge: 'PACK · 客户', desc: '5 大客户交付质量表现，月度/周度趋势分析',
     carousel: { interval: 12000 }, layout: 'kpi-grid',
   },
+  {
+    view: 'Defect', path: '/defect', key: 'Defect', title: '错漏检统计', subtitle: 'Defect',
+    icon: 'defect', business: true, nav: true,
+    badge: '错检 · 漏检', desc: '错漏检台账统计、问题集中度、闭环进度与明细下钻，月度/周度多维分析',
+    carousel: null, layout: 'kpi-grid',
+  },
+
   {
     view: 'Question', path: '/question', key: 'Question', title: '异常闭环', subtitle: 'Question',
     icon: 'question', business: true, nav: true,
@@ -45,16 +46,16 @@ export const PAGE_REGISTRY = [
     carousel: null, layout: 'kpi-grid',
   },
   {
-    view: 'Cpk', path: '/cpk', key: 'Cpk', title: '过程能力', subtitle: 'CPK',
-    icon: 'cpk', business: true, nav: true,
-    badge: '过程 · 能力', desc: '关键工序过程能力指数 Cpk 达标率与趋势',
-    carousel: null, layout: 'kpi-grid',
-  },
-  {
     view: 'FirstInspection', path: '/first-inspection', key: 'FirstInspection',
     title: '一次交检问题', subtitle: 'First Inspection',
     icon: 'inspection', business: true, nav: true,
     badge: '一次 · 交检', desc: '一次交检问题台账，措施明细一对多还原与合并单元格展示，月度/周度动态统计',
+    carousel: null, layout: 'kpi-grid',
+  },
+  {
+    view: 'Cpk', path: '/cpk', key: 'Cpk', title: '过程能力', subtitle: 'CPK',
+    icon: 'cpk', business: true, nav: true,
+    badge: '过程 · 能力', desc: '关键工序过程能力指数 Cpk 达标率与趋势',
     carousel: null, layout: 'kpi-grid',
   },
   {

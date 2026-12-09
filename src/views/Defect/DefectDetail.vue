@@ -18,9 +18,11 @@
                 <PeriodSelect v-model="selectedPeriod" :options="periodSelectOptions" :all-label="allLabel"
                               :title="`选择${dimension === 'week' ? '周次' : '月份'}`" />
               </label>
-              <button class="dtd-pill" :class="{ 'is-active': !activeWorkshop }" @click="setFilter('')">全部</button>
-              <button v-for="w in workshopList" :key="w" class="dtd-pill"
-                      :class="{ 'is-active': activeWorkshop === w }" @click="setFilter(w)">{{ w }}</button>
+              <label class="dtd-period-wrap">
+                <span class="dtd-period-label">车间</span>
+                <PeriodSelect v-model="activeWorkshop" :options="workshopList" all-label="全部车间"
+                              title="选择车间" />
+              </label>
               <button class="dtd-back" @click="close">返回大屏</button>
             </div>
           </div>
@@ -206,7 +208,7 @@ const emit = defineEmits(['update:modelValue'])
 const periodSelectOptions = computed(() => props.periods.map(p => ({ value: p.key, label: p.label })))
 const allLabel = computed(() => props.dimension === 'week' ? '全部周次' : '全部月份')
 
-const activeWorkshop = ref('')
+const activeWorkshop = ref('all')
 const activeIndex = ref(0)
 const activeImg = ref('')
 const selectedPeriod = ref('all')
@@ -237,7 +239,7 @@ const list = computed(() => {
       const rk = props.dimension === 'week' ? r.weekKey : r.monthKey
       if (rk !== key) return false
     }
-    return !activeWorkshop.value || r.workshop === activeWorkshop.value
+    return activeWorkshop.value === 'all' || r.workshop === activeWorkshop.value
   })
 })
 
@@ -265,12 +267,6 @@ function statusClass(s) {
   if (/已闭环|已完成|关闭/.test(s || '')) return 'is-done'
   if (/待处理|未开始/.test(s || '')) return 'is-warn'
   return 'is-doing'
-}
-
-function setFilter(w) {
-  activeWorkshop.value = w
-  activeIndex.value = 0
-  activeImg.value = ''
 }
 
 function selectRow(i) {
@@ -310,6 +306,10 @@ watch(selectedPeriod, () => {
   activeIndex.value = 0
   activeImg.value = ''
 })
+watch(activeWorkshop, () => {
+  activeIndex.value = 0
+  activeImg.value = ''
+})
 watch(() => props.periods, ps => {
   const keys = ps.map(p => p.key)
   if (selectedPeriod.value !== 'all' && !keys.includes(selectedPeriod.value)) {
@@ -319,7 +319,7 @@ watch(() => props.periods, ps => {
 watch(() => props.modelValue, v => {
   if (v) {
     selectedPeriod.value = defaultPeriodKey()
-    activeWorkshop.value = ''
+    activeWorkshop.value = 'all'
     activeIndex.value = 0
     activeImg.value = ''
     document.body.style.overflow = 'hidden'
@@ -426,15 +426,6 @@ onBeforeUnmount(() => {
   transition: border-color .2s, box-shadow .2s;
   &:hover { border-color: var(--color-border); }
   &:focus { outline: none; border-color: var(--color-primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 14%, transparent); }
-}
-.dtd-pill {
-  height: 30px; min-width: 54px; padding: 0 15px; border: 1px solid var(--color-border-light);
-  border-radius: 15px; background: var(--color-bg-card); color: var(--color-text-secondary);
-  font-size: 13px; font-family: inherit; cursor: pointer;
-  transition: transform .16s, border-color .16s, color .16s, box-shadow .16s;
-  &:hover { border-color: var(--color-border); color: var(--color-text-primary); transform: translateY(-1px); box-shadow: var(--shadow-card); }
-  &:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
-  &.is-active { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-on-primary); box-shadow: var(--shadow-hover); }
 }
 .dtd-back {
   height: 32px; padding: 0 20px; margin-left: 14px; border: none; border-radius: 16px;

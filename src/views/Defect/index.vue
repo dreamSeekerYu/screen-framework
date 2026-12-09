@@ -35,60 +35,50 @@
         </SummaryBar>
 
         <div class="df-grid">
-          <!-- 各车间错漏检分布 -->
+          <!-- 左上：各车间错漏检分布（漏检件数车间级占比） -->
           <ScreenCard class="df df-workshop" :show-corners="false">
             <template #title><div class="df-title">各车间错漏检分布</div></template>
-            <template #subTitle><div class="df-sub">{{ periodLabel }} · 件数 / 问题条数</div></template>
+            <template #subTitle><div class="df-sub">{{ periodLabel }} · 漏检件数车间占比</div></template>
             <template #extra>
               <StatusTag type="info" effect="light" size="small" :text="`${stats.workshopCount} 个车间`" round />
             </template>
             <BaseChart :option="workshopBarOpt" class="df-chart" />
           </ScreenCard>
 
-          <!-- 整改闭环 · 措施类型 -->
-          <ScreenCard class="df df-measure" :show-corners="false">
-            <template #title><div class="df-title">整改闭环 · {{ measureLabel }}</div></template>
-            <template #subTitle><div class="df-sub">{{ stats.measureDist.length }} 类措施 · 动态识别</div></template>
-            <div class="df-progress-list">
-              <div class="df-subtitle">{{ measureLabel }}分布</div>
-              <div v-for="m in stats.measureDist.slice(0, 7)" :key="m.name" class="wprog">
-                <div class="wprog__head">
-                  <span class="wprog__name">{{ m.name }}</span>
-                  <span class="wprog__val">{{ m.value }} 条 · {{ pct(m.value, stats.totalCount) }}%</span>
-                </div>
-                <div class="wprog__bar"><div class="wprog__fill" :style="{ width: pct(m.value, maxMeasure) + '%' }"></div></div>
-              </div>
-              <div class="df-divider"></div>
-              <div class="df-subtitle">闭环进度</div>
-              <div v-for="s in stats.statusDist" :key="s.name" class="wprog wprog--sm">
-                <div class="wprog__head">
-                  <span class="wprog__name">{{ s.name }}</span>
-                  <span class="wprog__val">{{ s.value }} 条 · {{ pct(s.value, stats.totalCount) }}%</span>
-                </div>
-                <div class="wprog__bar">
-                  <div class="wprog__fill wprog__fill--info" :style="{ width: pct(s.value, stats.totalCount) + '%' }"></div>
-                </div>
-              </div>
-            </div>
-          </ScreenCard>
-
-          <!-- 线体错漏检对比 -->
-          <ScreenCard class="df df-line" :show-corners="false">
-            <template #title><div class="df-title">线体错漏检对比</div></template>
-            <template #subTitle>
-              <div class="df-sub">{{ stats.topLine ? stats.topLine.name + ' 居首' : '—' }} · 零缺陷 {{ stats.zeroLineCount }} 条</div>
-            </template>
-            <BaseChart :option="lineBarOpt" class="df-chart" />
-          </ScreenCard>
-
-          <!-- 周期趋势 -->
+          <!-- 中上：漏检件数趋势 -->
           <ScreenCard class="df df-trend" :show-corners="false">
             <template #title><div class="df-title">漏检件数趋势</div></template>
             <template #subTitle><div class="df-sub">{{ dimension === 'week' ? '各周次' : '各月份' }} · 全量口径</div></template>
             <BaseChart :option="trendOpt" class="df-chart" />
           </ScreenCard>
 
-          <!-- 关键事实 -->
+          <!-- 右上：线体错漏检对比 -->
+          <ScreenCard class="df df-line" :show-corners="false">
+            <template #title><div class="df-title">线体错漏检对比</div></template>
+            <template #subTitle>
+              <div class="df-sub">{{ periodLabel }} · 漏检件数线体占比 · 零缺陷 {{ stats.zeroLineCount }} 条</div>
+            </template>
+            <BaseChart :option="lineBarOpt" class="df-chart" />
+          </ScreenCard>
+
+          <!-- 左下：措施类型分布饼图 -->
+          <ScreenCard class="df df-measure" :show-corners="false">
+            <template #title><div class="df-title">措施类型分布</div></template>
+            <template #subTitle><div class="df-sub">{{ periodLabel }} · {{ measureLabel }} · 按问题条数</div></template>
+            <template #extra>
+              <StatusTag type="info" effect="light" size="small" :text="`${stats.measureDist.length} 类`" round />
+            </template>
+            <BaseChart :option="measurePieOpt" class="df-chart" />
+          </ScreenCard>
+
+          <!-- 中下：重点线体周期趋势 -->
+          <ScreenCard class="df df-linetrend" :show-corners="false">
+            <template #title><div class="df-title">重点线体周期趋势</div></template>
+            <template #subTitle><div class="df-sub">按全量件数取前 {{ topLines.length }} 条线体</div></template>
+            <BaseChart :option="lineTrendOpt" class="df-chart" />
+          </ScreenCard>
+
+          <!-- 右下：关键事实 -->
           <ScreenCard class="df df-facts" :show-corners="false">
             <template #title><div class="df-title">关键事实</div></template>
             <template #subTitle><div class="df-sub">{{ periodLabel }} · 数据要点</div></template>
@@ -101,13 +91,6 @@
                 <span v-html="f"></span>
               </p>
             </div>
-          </ScreenCard>
-
-          <!-- 重点线体周期趋势 -->
-          <ScreenCard class="df df-linetrend" :show-corners="false">
-            <template #title><div class="df-title">重点线体周期趋势</div></template>
-            <template #subTitle><div class="df-sub">按全量件数取前 {{ topLines.length }} 条线体</div></template>
-            <BaseChart :option="lineTrendOpt" class="df-chart" />
           </ScreenCard>
         </div>
       </div>
@@ -136,7 +119,7 @@ import { loadData } from '@/utils/dataLoader.js'
 import { parseDefect, statsForPeriod, recordsForPeriod } from '@/utils/parseDefect.js'
 import {
   chartC, axisStyle, valueAxisStyle, tooltipStyle, legendStyle,
-  gridStyle, barGradient, areaGradient, paletteAt, lineStyle,
+  gridStyle, barGradient, areaGradient, paletteAt, lineStyle, pieItemStyle,
 } from '@/utils/chartTheme.js'
 import { showLabel } from '@/utils/chartOption.js'
 import { escapeHtml } from '@/utils/html.js'
@@ -193,8 +176,6 @@ const stats = computed(() => statsForPeriod(model.value, dimension.value, select
   topWorkshop: null, topLine: null, workshopDist: [], lineDist: [],
   measureDist: [], statusDist: [], categoryDist: [], causeDist: [], deptDist: [], attributeDist: [],
 })
-const maxMeasure = computed(() => Math.max(1, ...stats.value.measureDist.map(m => m.value)))
-
 const kpiCards = computed(() => {
   const s = stats.value
   const top = s.topWorkshop
@@ -240,6 +221,12 @@ const facts = computed(() => {
   const list = []
   const top = s.topWorkshop
   if (top) list.push(`<b>${escapeHtml(top.name)}车间最集中：</b>漏检 ${top.qty} 件，占本期 ${pct(top.qty, s.totalQty)}%，${top.count} 条问题记录。`)
+  // 闭环进度由措施卡收纳至此，置于靠前位置确保首屏可见
+  if (s.statusDist.length) {
+    const statusText = s.statusDist.map(x => `${escapeHtml(x.name)} ${x.value} 条（${pct(x.value, s.totalCount)}%）`).join('、')
+    const rateTone = s.closeRate >= 80 ? '按计划推进' : '需加快闭环'
+    list.push(`<b>闭环进度：</b>完成率 ${s.closeRate}%（${s.closedCount}/${s.totalCount} 条），${rateTone}；${statusText}。`)
+  }
   if (s.concentration >= 50) list.push(`<b>关键少数明显：</b>Top2 车间合计占 ${s.concentration}%，优先资源应投向高发车间。`)
   if (s.causeDist.length) {
     const c = s.causeDist[0]
@@ -256,59 +243,79 @@ const facts = computed(() => {
 })
 
 /* ============ 图表 ============ */
-const workshopBarOpt = computed(() => {
-  const d = stats.value.workshopDist
+/** 全量车间/线体顺序（周/月切换时保持扇区配色稳定） */
+const allWorkshopNames = computed(() => (model.value?.overall?.workshopDist || []).map(w => w.name))
+const allLineNames = computed(() => (model.value?.overall?.lineDist || []).map(l => l.name))
+const allMeasureNames = computed(() => (model.value?.overall?.measureDist || []).map(m => m.name))
+
+/** 措施类型分布环形图（按问题条数） */
+const measurePieOpt = computed(() => {
+  const d = stats.value.measureDist.filter(x => x.value > 0)
+  const names = allMeasureNames.value
   return {
-    tooltip: tooltipStyle({ trigger: 'axis', axisPointer: { type: 'shadow' } }),
-    legend: legendStyle({ data: ['漏检件数', '问题条数'], top: 0 }),
-    grid: gridStyle({ top: 34, right: 16, bottom: 4, left: 4 }),
-    xAxis: { type: 'category', data: d.map(x => x.name), ...axisStyle() },
-    yAxis: { type: 'value', ...valueAxisStyle() },
-    series: [
-      {
-        name: '漏检件数', type: 'bar', barWidth: '34%', barMaxWidth: 36,
-        data: d.map(x => x.qty),
-        itemStyle: { color: barGradient(chartC.primary), borderRadius: [4, 4, 0, 0] },
-        ...showLabel(chartC.onPrimary),
-      },
-      {
-        name: '问题条数', type: 'bar', barWidth: '34%', barMaxWidth: 36,
-        data: d.map(x => x.count),
-        itemStyle: { color: barGradient(chartC.accent), borderRadius: [4, 4, 0, 0] },
-        label: { show: true, position: 'top', color: chartC.textMuted, fontSize: 9 },
-      },
-    ],
+    tooltip: tooltipStyle({ trigger: 'item', formatter: '{b}: {c}条 ({d}%)' }),
+    legend: legendStyle({ bottom: 0, left: 'center', type: 'scroll', itemWidth: 10, itemHeight: 10 }),
+    series: [{
+      type: 'pie',
+      radius: ['42%', '68%'],
+      center: ['50%', '43%'],
+      avoidLabelOverlap: true,
+      itemStyle: pieItemStyle(),
+      label: { color: 'var(--color-text-secondary)', fontSize: 10, formatter: '{b} {d}%' },
+      labelLine: { lineStyle: { color: chartC.axisLine } },
+      data: d.map(x => ({
+        name: x.name,
+        value: x.value,
+        itemStyle: { color: paletteAt(Math.max(0, names.indexOf(x.name))) },
+      })),
+    }],
   }
 })
 
-/** 线体严重程度配色：零缺陷绿、低量主色、中量警告、高量危险 */
-function lineBarColor(v, max) {
-  if (!v) return chartC.success
-  if (max > 0 && v >= max * 0.6) return chartC.danger
-  if (max > 0 && v >= max * 0.25) return chartC.warning
-  return chartC.primary
-}
-
-const lineBarOpt = computed(() => {
-  const d = [...stats.value.lineDist].reverse()
-  const max = Math.max(1, ...d.map(x => x.qty))
+/** 漏检件数 · 车间级占比环形图 */
+const workshopBarOpt = computed(() => {
+  const d = stats.value.workshopDist.filter(x => x.qty > 0)
+  const names = allWorkshopNames.value
   return {
-    tooltip: tooltipStyle({
-      trigger: 'axis', axisPointer: { type: 'shadow' },
-      formatter: params => {
-        const p = params?.[0]
-        if (!p) return ''
-        return `${escapeHtml(String(p.name))}<br/>漏检 ${p.value} 件`
-      },
-    }),
-    grid: gridStyle({ top: 10, right: 34, bottom: 4, left: 4 }),
-    xAxis: { type: 'value', name: '件', ...valueAxisStyle() },
-    yAxis: { type: 'category', data: d.map(x => x.name), ...axisStyle() },
+    tooltip: tooltipStyle({ trigger: 'item', formatter: '{b}: {c}件 ({d}%)' }),
+    legend: legendStyle({ bottom: 0, left: 'center', type: 'scroll', itemWidth: 10, itemHeight: 10 }),
     series: [{
-      name: '漏检件数', type: 'bar', barWidth: '58%', barMaxWidth: 22, barMinHeight: 2,
-      data: d.map(x => ({ value: x.qty, itemStyle: { color: barGradient(lineBarColor(x.qty, max)) } })),
-      itemStyle: { borderRadius: [0, 4, 4, 0] },
-      label: { show: true, position: 'right', color: chartC.textMuted, fontSize: 9 },
+      type: 'pie',
+      radius: ['42%', '68%'],
+      center: ['50%', '43%'],
+      avoidLabelOverlap: true,
+      itemStyle: pieItemStyle(),
+      label: { color: 'var(--color-text-secondary)', fontSize: 11, formatter: '{b} {d}%' },
+      labelLine: { lineStyle: { color: chartC.axisLine } },
+      data: d.map(x => ({
+        name: x.name,
+        value: x.qty,
+        itemStyle: { color: paletteAt(Math.max(0, names.indexOf(x.name))) },
+      })),
+    }],
+  }
+})
+
+/** 漏检件数 · 线体占比环形图（过滤零缺陷线体） */
+const lineBarOpt = computed(() => {
+  const d = stats.value.lineDist.filter(x => x.qty > 0)
+  const names = allLineNames.value
+  return {
+    tooltip: tooltipStyle({ trigger: 'item', formatter: '{b}: {c}件 ({d}%)' }),
+    legend: legendStyle({ bottom: 0, left: 'center', type: 'scroll', itemWidth: 10, itemHeight: 10 }),
+    series: [{
+      type: 'pie',
+      radius: ['42%', '68%'],
+      center: ['50%', '43%'],
+      avoidLabelOverlap: true,
+      itemStyle: pieItemStyle(),
+      label: { color: 'var(--color-text-secondary)', fontSize: 10, formatter: '{b} {d}%' },
+      labelLine: { lineStyle: { color: chartC.axisLine } },
+      data: d.map(x => ({
+        name: x.name.replace('·', ' '),
+        value: x.qty,
+        itemStyle: { color: paletteAt(Math.max(0, names.indexOf(x.name))) },
+      })),
     }],
   }
 })
@@ -317,16 +324,15 @@ const trendOpt = computed(() => {
   const ps = periods.value
   const values = ps.map(p => p.stats.totalQty)
   return {
-    tooltip: tooltipStyle({ trigger: 'axis' }),
+    tooltip: tooltipStyle({ trigger: 'axis', axisPointer: { type: 'shadow' } }),
     grid: gridStyle({ top: 16, right: 16, bottom: 4, left: 4 }),
-    xAxis: { type: 'category', boundaryGap: false, data: ps.map(p => p.label), ...axisStyle() },
+    xAxis: { type: 'category', data: ps.map(p => p.label), ...axisStyle() },
     yAxis: { type: 'value', name: '件', ...valueAxisStyle() },
     series: [{
-      name: '漏检件数', type: 'line', smooth: true, symbolSize: 6,
+      name: '漏检件数', type: 'bar', barMaxWidth: 40,
       data: values,
-      lineStyle: lineStyle(chartC.primary),
-      itemStyle: { color: chartC.primary },
-      areaStyle: areaGradient(chartC.primary, 24, 2),
+      itemStyle: { color: barGradient(chartC.primary), borderRadius: [4, 4, 0, 0] },
+      ...showLabel(chartC.onPrimary),
       markLine: {
         silent: true,
         symbol: 'none',
@@ -415,13 +421,14 @@ function openDetail() { detailVisible.value = true }
 .df-body { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0 $spacing-md 12px; gap: 12px; }
 .df-grid {
   flex: 1; min-height: 0; display: grid;
-  grid-template-columns: 5fr 3fr 4fr; grid-template-rows: 1fr 1fr; gap: 12px;
-  .df-workshop { grid-column: 1; grid-row: 1; }
-  .df-measure  { grid-column: 2; grid-row: 1; }
-  .df-line     { grid-column: 3; grid-row: 1; }
-  .df-trend    { grid-column: 1; grid-row: 2; }
-  .df-facts    { grid-column: 2; grid-row: 2; }
-  .df-linetrend{ grid-column: 3; grid-row: 2; }
+  grid-template-columns: 3.5fr 4.2fr 3.6fr; grid-template-rows: 1fr 1fr; gap: 12px;
+  > * { min-width: 0; min-height: 0; }
+  .df-workshop { grid-column: 1; grid-row: 1; } /* 左上：各车间错漏检分布 */
+  .df-trend    { grid-column: 2; grid-row: 1; } /* 中上：漏检件数趋势 */
+  .df-line     { grid-column: 3; grid-row: 1; } /* 右上：线体错漏检对比 */
+  .df-measure  { grid-column: 1; grid-row: 2; } /* 左下：整改闭环 · 措施类型 */
+  .df-linetrend{ grid-column: 2; grid-row: 2; } /* 中下：重点线体周期趋势 */
+  .df-facts    { grid-column: 3; grid-row: 2; } /* 右下：关键事实 */
 }
 .df {
   min-height: 0; display: flex; flex-direction: column;
@@ -432,32 +439,14 @@ function openDetail() { detailVisible.value = true }
 .df-sub { font-size: 11px; letter-spacing: .1px; color: var(--color-text-muted); }
 .df-chart { flex: 1; min-height: 100px; width: 100%; }
 
-.df-progress-list, .df-facts-list {
+.df-facts-list {
+  display: flex; flex-direction: column; gap: 10px;
   flex: 1; min-height: 0; overflow-y: auto; padding-right: 6px;
   scrollbar-width: thin; scrollbar-color: var(--color-border) transparent;
   &::-webkit-scrollbar { width: 5px; }
   &::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 3px; }
   &::-webkit-scrollbar-track { background: transparent; }
 }
-.df-progress-list { display: flex; flex-direction: column; gap: 12px; }
-.df-subtitle { font-size: 12px; font-weight: 600; color: var(--color-text-secondary); }
-.df-divider { height: 1px; background: linear-gradient(90deg, transparent, var(--color-border), transparent); margin: 2px 0; }
-.wprog {
-  padding: 7px 9px; border-radius: 8px; transition: background .2s;
-  &:hover { background: var(--color-bg-hover); }
-  &__head { display: flex; align-items: center; justify-content: space-between; font-size: 12px; margin-bottom: 6px; font-variant-numeric: tabular-nums; }
-  &__name { position: relative; padding-left: 11px; font-weight: 600; color: var(--color-text-primary);
-    &::before { content: ''; position: absolute; left: 0; top: 50%; width: 5px; height: 5px; border-radius: 50%; background: var(--color-primary); transform: translateY(-50%); }
-  }
-  &__val { color: var(--color-success); font-weight: 700; font-variant-numeric: tabular-nums; }
-  &__bar { height: 8px; border-radius: 5px; overflow: hidden; background: var(--color-bg-soft); border: 1px solid var(--color-border-light); }
-  &__fill { height: 100%; border-radius: 5px; transition: width .5s ease; background: linear-gradient(90deg, var(--color-success), var(--color-primary));
-    &--info { background: linear-gradient(90deg, var(--color-info), var(--color-accent)); }
-  }
-  &--sm { .wprog__head { margin-bottom: 4px; font-size: 11px; } .wprog__name::before { background: var(--color-info); } .wprog__bar { height: 5px; } }
-}
-
-.df-facts-list { display: flex; flex-direction: column; gap: 10px; }
 .df-fact {
   display: flex; gap: 10px; padding: 9px 11px;
   border: 1px solid var(--color-border-light); border-left: 3px solid var(--color-primary); border-radius: 8px;
