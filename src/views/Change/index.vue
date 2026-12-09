@@ -30,8 +30,8 @@
 
     <!-- 主体网格 -->
     <div class="chg-main-grid">
-      <!-- 各车间变更数量 -->
-      <ScreenCard class="chg-panel" :show-corners="false">
+      <!-- 左上：各车间变更数量 -->
+      <ScreenCard class="chg-panel chg-panel-factory" :show-corners="false">
         <template #title><div class="chg-panel-title">各车间变更数量</div></template>
         <template #subTitle><div class="chg-panel-sub">{{ scopeLabel }} 变更次数对比</div></template>
         <template #extra>
@@ -40,7 +40,7 @@
         <div class="chg-chart"><BaseChart :option="factoryBarOption" /></div>
       </ScreenCard>
 
-      <!-- 变更趋势（周度/月度） -->
+      <!-- 中上：变更趋势（周度/月度） -->
       <ScreenCard class="chg-panel chg-panel-trend" :show-corners="false">
         <template #title><div class="chg-panel-title">{{ dimension === 'month' ? '月度变更趋势' : '周度变更趋势' }}</div></template>
         <template #subTitle><div class="chg-panel-sub">各工厂变更次数堆叠对比</div></template>
@@ -50,8 +50,8 @@
         <div class="chg-chart"><BaseChart :option="trendOption" /></div>
       </ScreenCard>
 
-      <!-- 变更类型分布 -->
-      <ScreenCard class="chg-panel" :show-corners="false">
+      <!-- 右上：变更类型分布 -->
+      <ScreenCard class="chg-panel chg-panel-type" :show-corners="false">
         <template #title><div class="chg-panel-title">变更类型分布</div></template>
         <template #subTitle><div class="chg-panel-sub">{{ scopeLabel }} 变更分类占比</div></template>
         <template #extra>
@@ -61,7 +61,17 @@
         <div class="chg-chart"><BaseChart :option="typePieOption" /></div>
       </ScreenCard>
 
-      <!-- 各车间变更摘要 -->
+      <!-- 左下：变更总量 / 已完成 汇总趋势 -->
+      <ScreenCard class="chg-panel chg-panel-summarytrend" :show-corners="false">
+        <template #title><div class="chg-panel-title">{{ dimension === 'month' ? '月度' : '周度' }}变更汇总趋势</div></template>
+        <template #subTitle><div class="chg-panel-sub">各周期变更次数与已完成次数 · 总量/完成双线</div></template>
+        <template #extra>
+          <StatusTag type="info" effect="light" size="small" :text="`共 ${trendSeries.length} 个周期`" />
+        </template>
+        <div class="chg-chart"><BaseChart :option="summaryTrendOption" /></div>
+      </ScreenCard>
+
+      <!-- 中下：各车间变更摘要 -->
       <ScreenCard class="chg-panel chg-panel-summary" :show-corners="false">
         <template #title><div class="chg-panel-title">各车间变更摘要</div></template>
         <template #subTitle><div class="chg-panel-sub">{{ scopeLabel }} 变更数量与核心内容</div></template>
@@ -88,6 +98,21 @@
           </table>
         </div>
       </ScreenCard>
+
+      <!-- 右下：关键事实 -->
+      <ScreenCard class="chg-panel chg-panel-facts" :show-corners="false">
+        <template #title><div class="chg-panel-title">关键事实</div></template>
+        <template #subTitle><div class="chg-panel-sub">{{ scopeLabel }} · 数据要点</div></template>
+        <template #extra>
+          <StatusTag type="primary" effect="light" size="small" :text="`${facts.length} 条`" round />
+        </template>
+        <div class="chg-facts-list">
+          <p v-for="(f, i) in facts" :key="i" class="chg-fact">
+            <span class="chg-fact__dot" :style="{ background: factColors[i % factColors.length] }"></span>
+            <span v-html="f"></span>
+          </p>
+        </div>
+      </ScreenCard>
     </div>
 
     <!-- 明细台账弹窗 -->
@@ -110,6 +135,8 @@ import StatusTag from '@/components/common/StatusTag.vue'
 import ChangeDetail from '@/components/common/ChangeDetail.vue'
 import { loadChanges } from '@/utils/parseChange.js'
 import { chartC, tooltipStyle, legendStyle, gridStyle, axisStyle, valueAxisStyle } from '@/utils/chartTheme.js'
+import { buildSummaryTrendOption } from '@/utils/summaryTrend.js'
+import { escapeHtml } from '@/utils/html.js'
 
 const loading = ref(true)
 const error = ref('')
@@ -225,6 +252,17 @@ const summaryTags = computed(() => {
 /* ============ 图表（序列 / 类别全部来自数据，新值自动出现） ============ */
 const trendSeries = computed(() => data.value?.trend(dimension.value) || [])
 
+/** 汇总趋势（总量=变更次数 / 完成=已完成变更次数），与现有分工厂趋势并存 */
+const summaryTrendOption = computed(() => {
+  const items = data.value?.items || []
+  const points = trendSeries.value.map((w) => {
+    const inPeriod = items.filter((it) => (dimension.value === 'month' ? it.month : it.week) === w.key)
+    const doneCount = inPeriod.filter((it) => it.done).reduce((s, it) => s + (it.count || 0), 0)
+    return { label: w.label, total: w.total || 0, done: doneCount }
+  })
+  return buildSummaryTrendOption({ points, totalName: '变更次数', doneName: '已完成', unit: '次' })
+})
+
 // 类别 → 色板索引：按解析器 typeOrder 全局固定，保证饼图/标签/弹窗同类别同色
 const toneOf = (type) => Math.max(0, data.value?.typeOrder.indexOf(type) ?? 0)
 const PALETTE = [chartC.primary, chartC.success, chartC.warning, chartC.danger, chartC.accent, chartC.primaryL]
@@ -305,6 +343,35 @@ const typePieOption = computed(() => {
       })),
     }],
   }
+})
+
+/* ============ 关键事实（scope 内动态聚合，随周期联动） ============ */
+const factColors = [chartC.success, chartC.primary, chartC.accent, chartC.warning, chartC.info, chartC.textMuted]
+const facts = computed(() => {
+  const s = scopeStat.value
+  if (!s.total) return []
+  const list = []
+  const pending = Math.max(0, s.recordCount - Math.round(s.recordCount * s.doneRate / 100))
+  list.push(pending === 0
+    ? `<b>变更全闭环：</b>${scopeLabel.value}共 ${s.total} 项变更全部按期完成，完成率 ${s.doneRate}%。`
+    : `<b>执行总体可控：</b>${scopeLabel.value}共 ${s.total} 项变更，完成率 ${s.doneRate}%，${pending} 条待闭环。`)
+  const f = s.factoryDist[0]
+  if (f) list.push(`<b>${escapeHtml(f.name)}变更最集中：</b>${f.count} 次，占 ${pct(f.count, s.total)}%。`)
+  const t = s.typeDist[0]
+  if (t) {
+    const others = s.typeDist.slice(1, 3).map((d) => `${escapeHtml(d.name)} ${d.count}次`).join('、')
+    list.push(`<b>以${escapeHtml(t.name)}为主：</b>${t.count} 次（占 ${pct(t.count, s.total)}%）${others ? `，其次 ${others}` : ''}。`)
+  }
+  list.push(`<b>覆盖 ${s.factories.length} 个车间：</b>${s.factories.map(escapeHtml).join(' / ')}。`)
+  // 峰值周期（跟踪维度）
+  const ts = trendSeries.value
+  if (ts.length) {
+    const peak = [...ts].sort((a, b) => (b.total || 0) - (a.total || 0))[0]
+    if (peak && peak.total) {
+      list.push(`<b>变更高峰：</b>${escapeHtml(peak.label || peak.key)}达 ${peak.total} 次，为跟踪期内最高。`)
+    }
+  }
+  return list
 })
 
 /* ============ 车间摘要（scope 内动态聚合） ============ */
@@ -399,12 +466,13 @@ const summary = computed(() => {
   margin-top: 10px;
 }
 
+/* 两行三列：行1=车间数量/变更趋势/类型分布，行2=汇总趋势/车间摘要/关键事实 */
 .chg-main-grid {
   flex: 1;
   min-height: 0;
   margin-top: 12px;
   display: grid;
-  grid-template-columns: 1fr 1.15fr;
+  grid-template-columns: 1.05fr 1.2fr 1fr;
   grid-template-rows: 1fr 1fr;
   gap: 12px;
 }
@@ -416,13 +484,12 @@ const summary = computed(() => {
   flex-direction: column;
 }
 
-.chg-panel-trend {
-  grid-column: 2;
-}
-
-.chg-panel-summary {
-  grid-column: 2;
-}
+.chg-panel-factory      { grid-column: 1; grid-row: 1; }
+.chg-panel-trend        { grid-column: 2; grid-row: 1; }
+.chg-panel-type         { grid-column: 3; grid-row: 1; }
+.chg-panel-summarytrend { grid-column: 1; grid-row: 2; }
+.chg-panel-summary      { grid-column: 2; grid-row: 2; }
+.chg-panel-facts        { grid-column: 3; grid-row: 2; }
 
 .chg-chart {
   flex: 1;
@@ -440,6 +507,48 @@ const summary = computed(() => {
   color: var(--color-text-muted);
 }
 
+
+/* 关键事实卡片 */
+.chg-facts-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-right: 6px;
+
+  &::-webkit-scrollbar { width: 4px; }
+  &::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 3px; }
+  &::-webkit-scrollbar-track { background: transparent; }
+}
+.chg-fact {
+  display: flex;
+  gap: 10px;
+  padding: 9px 11px;
+  border: 1px solid var(--color-border-light);
+  border-left: 3px solid var(--color-primary);
+  border-radius: 8px;
+  background: var(--color-bg-soft);
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--color-text-secondary);
+  transition: background .2s, border-color .2s;
+
+  :deep(b) { color: var(--color-text-primary); font-weight: 700; }
+
+  &:hover {
+    background: var(--color-bg-hover);
+    border-color: var(--color-border);
+  }
+}
+.chg-fact__dot {
+  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  margin-top: 7px;
+}
 
 /* 车间摘要表 */
 .chg-summary-wrap {

@@ -39,17 +39,27 @@
         />
       </div>
 
-      <!-- 核心内容 2x2 -->
+      <!-- 核心内容 -->
       <div class="main-grid">
-        <!-- 左上：各车间计划完成对比柱状图 -->
-        <ScreenCard :title="`各车间${lastPeriodWord}计划完成统计`" class="grid-card">
+        <!-- 顶部：计划总量 / 已完成 汇总趋势（跨两列） -->
+        <ScreenCard class="grid-card trend-card grid-trend" :title="`${dimension === 'month' ? '月度' : '周度'}计划总量趋势`">
+          <template #subTitle>
+            <div class="trend-sub">各周期计划/完成双柱对比 + 完成率折线 · 共 {{ trendPoints.length }} {{ dimension === 'month' ? '月' : '周' }}</div>
+          </template>
+          <div class="chart-box">
+            <BaseChart :option="trendOption" />
+          </div>
+        </ScreenCard>
+
+        <!-- 左下：各车间计划完成对比柱状图 -->
+        <ScreenCard :title="`各车间${lastPeriodWord}计划完成统计`" class="grid-card grid-workshop">
           <div class="chart-box" ref="barRef">
             <BaseChart v-if="barReady" ref="barChartRef" :option="barOption" @chart-ready="onChartReady" />
           </div>
         </ScreenCard>
 
-        <!-- 右上：核心进展与重点 -->
-        <ScreenCard title="核心进展与重点" class="grid-card">
+        <!-- 右下：核心进展与重点 -->
+        <ScreenCard title="核心进展与重点" class="grid-card grid-highlight">
           <ul class="highlight-list">
             <li v-for="(h, i) in highlights" :key="i" :class="'h-' + h.type">
               <span class="dot" />
@@ -59,15 +69,15 @@
           </ul>
         </ScreenCard>
 
-        <!-- 左下：计划完成状态占比饼图 -->
-        <ScreenCard :title="`${lastPeriodWord}计划完成状态`" class="grid-card">
+        <!-- 右上：计划完成状态占比饼图 -->
+        <ScreenCard :title="`${lastPeriodWord}计划完成状态`" class="grid-card grid-status">
           <div class="chart-box" ref="pieRef">
             <BaseChart v-if="pieReady" ref="pieChartRef" :option="pieOption" @chart-ready="onChartReady" />
           </div>
         </ScreenCard>
 
-        <!-- 右下：核心计划简表 -->
-        <ScreenCard :title="`${periodWord}核心计划简表`" class="grid-card">
+        <!-- 中列独占：核心计划简表 -->
+        <ScreenCard :title="`${periodWord}核心计划简表`" class="grid-card grid-brief">
           <table class="brief-table">
             <thead>
               <tr>
@@ -120,7 +130,10 @@ import WeeklyPlanDetail from '@/components/common/WeeklyPlanDetail.vue'
 import { loadSheet } from '@/utils/dataLoader.js'
 import { parseWeeklyPlan, STATUS } from '@/utils/parseWeeklyPlan.js'
 import { weekNoOf, weekToMonth } from '@/utils/period.js'
-import { chartC, axisStyle, valueAxisStyle, tooltipStyle, legendStyle, gridStyle, pieItemStyle } from '@/utils/chartTheme.js'
+import {
+  chartC, axisStyle, valueAxisStyle, tooltipStyle, legendStyle, gridStyle, pieItemStyle,
+  barGradient, lineStyle,
+} from '@/utils/chartTheme.js'
 import { showLabel } from '@/utils/chartOption.js'
 
 const loading = ref(true)
@@ -229,6 +242,74 @@ const barOption = computed(() => {
       {...showLabel(chartC.onSuccess), name: '已完成', type: 'bar', stack: 'a', data: done, itemStyle: { color: chartC.success, borderRadius: [3, 3, 0, 0] }, barWidth: 24 },
       {...showLabel(chartC.onWarning), name: '推进中', type: 'bar', stack: 'a', data: doing, itemStyle: { color: chartC.warning } },
       {...showLabel('var(--color-on-accent)'), name: '待启动', type: 'bar', stack: 'a', data: todo, itemStyle: { color: chartC.textMuted } },
+    ],
+  }
+})
+
+/** 汇总趋势点：升序（早→晚）；总量=计划项数，完成=已完成数，完成率=已完成/计划 */
+const trendPoints = computed(() => {
+  const list = dimension.value === 'month' ? monthPeriods.value : weeks.value
+  return [...list].reverse()
+    .filter(p => p.title !== 'all')
+    .map(p => {
+      const total = p.stats.total || 0
+      const done = p.stats.done || 0
+      return { label: p.title, total, done, rate: total > 0 ? Math.round(done / total * 100) : 0 }
+    })
+})
+const trendOption = computed(() => {
+  const pts = trendPoints.value
+  const labels = pts.map(p => p.label)
+  const totals = pts.map(p => p.total)
+  const dones = pts.map(p => p.done)
+  const rates = pts.map(p => p.rate)
+
+  return {
+    grid: gridStyle({ top: 34, right: 6, bottom: 4, left: 4 }),
+    tooltip: tooltipStyle({
+      trigger: 'axis',
+      axisPointer: { type: 'shadow' },
+      formatter: params => {
+        if (!params?.length) return ''
+        const name = params[0].axisValueLabel ?? ''
+        const rows = params.map(p => {
+          const val = p.seriesName === '完成率' ? `${p.value}%` : `${p.value} 项`
+          return `${p.marker}${p.seriesName}：${val}`
+        })
+        return `${name}<br/>${rows.join('<br/>')}`
+      },
+    }),
+    legend: legendStyle({ top: 0, left: 'center', data: ['计划数量', '已完成', '完成率'], itemWidth: 12, itemHeight: 8 }),
+    xAxis: { type: 'category', data: labels, ...axisStyle() },
+    yAxis: [
+      { type: 'value', name: '项', ...valueAxisStyle() },
+      {
+        type: 'value', min: 0, max: 100, interval: 25,
+        axisLabel: { color: chartC.textMuted, fontSize: 11, formatter: '{value}%' },
+        ...valueAxisStyle({ splitLine: { show: false } }),
+      },
+    ],
+    series: [
+      {
+        name: '计划数量', type: 'bar', barMaxWidth: 20, barGap: '10%',
+        data: totals,
+        itemStyle: { ...barGradient(chartC.primary), borderRadius: [3, 3, 0, 0] },
+        emphasis: { focus: 'series' },
+      },
+      {
+        name: '已完成', type: 'bar', barMaxWidth: 20,
+        data: dones,
+        itemStyle: { ...barGradient(chartC.success), borderRadius: [3, 3, 0, 0] },
+        emphasis: { focus: 'series' },
+      },
+      {
+        name: '完成率', type: 'line', yAxisIndex: 1, data: rates,
+        smooth: true, symbol: 'circle', symbolSize: 7,
+        lineStyle: lineStyle(chartC.warning, { width: 2.5 }),
+        itemStyle: { color: chartC.warning, borderWidth: 2, borderColor: chartC.cardBg },
+        label: { show: true, position: 'top', color: chartC.warning, fontSize: 10, fontWeight: 700, formatter: '{c}%' },
+        emphasis: { focus: 'series' },
+      },
     ],
   }
 })
@@ -396,18 +477,26 @@ onMounted(load)
   flex-shrink: 0;
 }
 
+/* 三列两行：左列上汇总趋势/下车间完成统计，中列核心计划简表独占跨两行，右列上完成状态/下核心进展 */
 .main-grid {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 4.5fr 4fr 3.5fr;
   grid-template-rows: 1fr 1fr;
   gap: 16px;
+  > * { min-width: 0; min-height: 0; }
+  .grid-trend    { grid-column: 1; grid-row: 1; }
+  .grid-workshop { grid-column: 1; grid-row: 2; }
+  .grid-brief    { grid-column: 2; grid-row: 1 / span 2; }
+  .grid-status   { grid-column: 3; grid-row: 1; }
+  .grid-highlight{ grid-column: 3; grid-row: 2; }
 }
 .grid-card {
   min-height: 0;
   box-sizing: border-box;
 }
+.trend-sub { font-size: 11px; color: var(--color-text-muted); }
 .chart-box {
   width: 100%;
   height: 100%;

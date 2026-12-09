@@ -37,17 +37,17 @@
 
         <!-- 主图表区 12 列网格 -->
         <div class="train-grid">
-          <!-- 各车间培训场次 -->
+          <!-- 各车间培训分布：一张堆叠图同时表达「场次总量」与「周内分布」 -->
           <ScreenCard class="tp tp-workshop" :show-corners="false">
-            <template #title><div class="tp-title">各车间培训场次分布</div></template>
-            <template #subTitle><div class="tp-sub">{{ periodLabel }} · 按车间</div></template>
+            <template #title><div class="tp-title">各车间培训分布</div></template>
+            <template #subTitle><div class="tp-sub">{{ periodLabel }} · 柱高为场次总量，分段为周一至周日</div></template>
             <template #extra>
-              <StatusTag type="success" effect="light" size="small" :text="`${stats.workshopCount} 个车间`" round />
+              <StatusTag type="success" effect="light" size="small" :text="`${stats.workshopCount} 个车间 · ${stats.totalSessions} 场`" round />
             </template>
-            <BaseChart :option="workshopBarOpt" class="tp-chart" />
+            <BaseChart :option="workshopWeekdayStackOpt" class="tp-chart" />
           </ScreenCard>
 
-          <!-- 培训完成进度（跨两行） -->
+          <!-- 培训完成进度（中列独占跨两行，列表有完整高度） -->
           <ScreenCard class="tp tp-progress" :show-corners="false">
             <template #title><div class="tp-title">培训完成进度</div></template>
             <template #subTitle><div class="tp-sub">各车间场次 / 人次</div></template>
@@ -79,21 +79,14 @@
             </div>
           </ScreenCard>
 
-          <!-- 各车间培训人次排名 -->
-          <ScreenCard class="tp tp-person" :show-corners="false">
-            <template #title><div class="tp-title">各车间培训人次排名</div></template>
-            <template #subTitle><div class="tp-sub">{{ topWorkshop ? topWorkshop.name + ' 居首' : '—' }}</div></template>
-            <BaseChart :option="personBarOpt" class="tp-chart" />
-          </ScreenCard>
-
-          <!-- 各车间周内 1-7 堆叠分布 -->
-          <ScreenCard class="tp tp-weekday" :show-corners="false">
-            <template #title><div class="tp-title">各车间周内培训分布</div></template>
-            <template #subTitle><div class="tp-sub">按车间 · 周一至周日堆叠（场次）</div></template>
+          <!-- 培训场次/人次 汇总趋势（总量 + 合格） -->
+          <ScreenCard class="tp tp-trend" :show-corners="false">
+            <template #title><div class="tp-title">{{ dimension === 'month' ? '月度' : '周度' }}培训汇总趋势</div></template>
+            <template #subTitle><div class="tp-sub">各周期考核人次与合格人次 · 总量/完成双线</div></template>
             <template #extra>
-              <StatusTag type="info" effect="light" size="small" :text="`${stats.totalSessions} 场`" round />
+              <StatusTag type="info" effect="light" size="small" :text="`近 ${trendPoints.length} ${dimension === 'month' ? '月' : '周'}`" round />
             </template>
-            <BaseChart :option="workshopWeekdayStackOpt" class="tp-chart" />
+            <BaseChart :option="trendOption" class="tp-chart" />
           </ScreenCard>
 
           <!-- 培训主题类型占比 -->
@@ -144,10 +137,10 @@ import { loadData } from '@/utils/dataLoader.js'
 import { parseTraining, statsForPeriod, recordsForPeriod } from '@/utils/parseTraining.js'
 import {
   chartC, axisStyle, valueAxisStyle, tooltipStyle, legendStyle,
-  gridStyle, barGradient, pieItemStyle, paletteAt, chartPalette,
+  gridStyle, pieItemStyle, paletteAt, chartPalette,
 } from '@/utils/chartTheme.js'
-import { showLabel } from '@/utils/chartOption.js'
 import { escapeHtml } from '@/utils/html.js'
+import { buildSummaryTrendOption } from '@/utils/summaryTrend.js'
 import { useThemeStore } from '@/stores/theme.js'
 
 const themeStore = useThemeStore()
@@ -308,43 +301,6 @@ const facts = computed(() => {
 })
 
 /* ============ 图表 ============ */
-const workshopBarOpt = computed(() => {
-  const d = stats.value.workshopDist
-  return {
-    tooltip: tooltipStyle({ trigger: 'axis', axisPointer: { type: 'shadow' } }),
-    grid: gridStyle({ top: 16, right: 16, bottom: 4, left: 4 }),
-    xAxis: { type: 'category', data: d.map(x => x.name), ...axisStyle() },
-    yAxis: { type: 'value', name: '场次', ...valueAxisStyle() },
-    series: [{
-      name: '培训场次', type: 'bar', barWidth: '46%', barMaxWidth: 44,
-      // 各车间用主色→强调色的同色系阶梯，既区分又不过度跳跃
-      data: d.map((x, i) => ({
-        value: x.count,
-        itemStyle: { color: barGradient(rampColor(i, d.length)) },
-      })),
-      itemStyle: { borderRadius: [4, 4, 0, 0] },
-      ...showLabel(chartC.onPrimary),
-    }],
-  }
-})
-
-const personBarOpt = computed(() => {
-  const d = [...stats.value.workshopDist].reverse()
-  return {
-    tooltip: tooltipStyle({ trigger: 'axis', axisPointer: { type: 'shadow' } }),
-    grid: gridStyle({ top: 10, right: 30, bottom: 4, left: 8 }),
-    xAxis: { type: 'value', name: '人次', ...valueAxisStyle() },
-    yAxis: { type: 'category', data: d.map(x => x.name), ...axisStyle() },
-    series: [{
-      name: '培训人次', type: 'bar', barWidth: '52%', barMaxWidth: 26,
-      data: d.map(x => x.person),
-      // 人次与场次统一到主色系，强调用强调色，避免绿色语义干扰
-      itemStyle: { color: barGradient(chartC.accent), borderRadius: [0, 4, 4, 0] },
-      label: { show: true, position: 'right', color: chartC.text, fontSize: 10 },
-    }],
-  }
-})
-
 const typePieOpt = computed(() => {
   const d = stats.value.typeDist
   return {
@@ -361,9 +317,14 @@ const typePieOpt = computed(() => {
   }
 })
 
-/** 各车间 × 周内 1-7 培训场次矩阵：x 轴为车间，series 按周一~周日堆叠 */
-const weekdayStackSeries = computed(() => {
-  const workshops = model.value?.workshops || []
+/**
+ * 各车间 × 周内 1-7 培训场次矩阵（合并后的单图）：
+ * - x 轴车间与统计口径 workshopDist 一致，柱高=该车间本期总场次（等价原「场次分布」图）
+ * - series 按周一~周日堆叠，分段展现周内结构（等价原「周内分布」图）
+ * 一张图同时承载两个原本一致的维度。
+ */
+const workshopWeekdayStackOpt = computed(() => {
+  const workshops = stats.value.workshopDist.map(w => w.name)
   const counts = new Map(workshops.map(w => [w, Array(7).fill(0)]))
   for (const r of detailRecords.value) {
     const row = counts.get(r.workshop)
@@ -371,7 +332,10 @@ const weekdayStackSeries = computed(() => {
     if (!row || day < 1 || day > 7) continue
     row[day - 1] += 1
   }
-  return weekdayLabels.map((label, i) => ({
+  // 柱顶总量兜底：以统计口径 count 为准，避免明细/统计口径差异导致标签与进度卡片不一致
+  const totals = Object.fromEntries(stats.value.workshopDist.map(w => [w.name, w.count]))
+
+  const stackSeries = weekdayLabels.map((label, i) => ({
     name: label,
     type: 'bar',
     stack: 'weekday',
@@ -383,18 +347,27 @@ const weekdayStackSeries = computed(() => {
     itemStyle: { color: weekdayColors.value[i % weekdayColors.value.length], borderColor: chartC.cardBg, borderWidth: 1.5 },
     emphasis: { focus: 'series' },
   }))
-})
+  // 顶部透明系列仅用于显示每根柱的合计场次（柱顶标签）
+  const totalLabelSeries = {
+    name: '合计', type: 'bar', stack: 'weekday', silent: true,
+    itemStyle: { color: 'transparent' },
+    data: workshops.map(() => 0),
+    label: {
+      show: true, position: 'top', distance: 4,
+      color: chartC.text, fontSize: 11, fontWeight: 600,
+      formatter: p => totals[workshops[p.dataIndex]] ?? '',
+    },
+  }
 
-const workshopWeekdayStackOpt = computed(() => {
-  const workshops = model.value?.workshops || []
   return {
     tooltip: tooltipStyle({
       trigger: 'axis',
       axisPointer: { type: 'shadow' },
       formatter: params => {
         if (!params?.length) return ''
-        const total = params.reduce((s, p) => s + (Number(p.value) || 0), 0)
-        const rows = params
+        const visible = params.filter(p => p.seriesName !== '合计')
+        const total = visible.reduce((s, p) => s + (Number(p.value) || 0), 0)
+        const rows = visible
           .filter(p => Number(p.value) > 0)
           .map(p => `${p.marker}${escapeHtml(p.seriesName)}：${p.value} 场`)
         const name = escapeHtml(String(params[0].axisValueLabel ?? ''))
@@ -405,9 +378,23 @@ const workshopWeekdayStackOpt = computed(() => {
     grid: gridStyle({ top: 34, right: 12, bottom: 4, left: 4 }),
     xAxis: { type: 'category', data: workshops, ...axisStyle() },
     yAxis: { type: 'value', name: '场次', ...valueAxisStyle() },
-    series: weekdayStackSeries.value,
+    series: [...stackSeries, totalLabelSeries],
   }
 })
+
+/** 汇总趋势点：升序（早→晚），总量=考核人次，完成=合格人次（完成率即合格率） */
+const trendPoints = computed(() => {
+  const list = dimension.value === 'month' ? model.value?.months : model.value?.weeks
+  return [...(list || [])].reverse().map(p => ({
+    label: p.label,
+    total: p.stats?.totalExam ?? 0,
+    done: p.stats?.totalPass ?? 0,
+  }))
+})
+const trendOption = computed(() => buildSummaryTrendOption({
+  points: trendPoints.value,
+  totalName: '考核人次', doneName: '合格人次', unit: '人次',
+}))
 
 function openDetail() { detailVisible.value = true }
 </script>
@@ -479,18 +466,18 @@ function openDetail() { detailVisible.value = true }
   padding: 0 $spacing-md 12px; gap: 12px;
 }
 
-/* 双排网格：上排 场次/进度/人次，下排 周内分布/主题类型/关键事实 */
+/* 三列两行：左列上汇总趋势/下培训分布，中列进度独占跨两行，右列上主题占比/下关键事实 */
 .train-grid {
   flex: 1; min-height: 0;
   display: grid;
-  grid-template-columns: 5fr 3fr 4fr;
+  grid-template-columns: 4.5fr 4fr 3.5fr;
   grid-template-rows: 1fr 1fr;
   gap: 12px;
-  .tp-workshop   { grid-column: 1; grid-row: 1; }
-  .tp-progress   { grid-column: 2; grid-row: 1; }
-  .tp-person     { grid-column: 3; grid-row: 1; }
-  .tp-weekday    { grid-column: 1; grid-row: 2; }
-  .tp-type       { grid-column: 2; grid-row: 2; }
+  > * { min-width: 0; min-height: 0; }
+  .tp-trend      { grid-column: 1; grid-row: 1; }
+  .tp-workshop   { grid-column: 1; grid-row: 2; }
+  .tp-progress   { grid-column: 2; grid-row: 1 / span 2; }
+  .tp-type       { grid-column: 3; grid-row: 1; }
   .tp-facts-card { grid-column: 3; grid-row: 2; }
 }
 .tp {

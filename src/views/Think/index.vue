@@ -5,7 +5,12 @@
         <template #right>
           <DimensionSwitch :model-value="dimension" @update:model-value="setDimension" />
           <PeriodSelect v-model="activePeriod" :options="periodOptions" all-label="全部周期" title="选择统计周期" />
-          <button class="detail-btn" @click="resetFilter">重置筛选</button>
+          <button class="detail-btn" @click="resetFilter">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5" />
+            </svg>
+            重置筛选
+          </button>
         </template>
     </ScreenHeader>
 
@@ -33,65 +38,56 @@
         </div>
       </div> -->
 
-      <!-- KPI 行（均按当前所选周统计） -->
-      <div class="kpi-row">
+      <!-- KPI 行（统一 kpi-top 主题 + StatCardRow，与其他页面风格一致） -->
+      <StatCardRow class="think-kpi-row" :gap="16" :min-card-width="200" :max-card-width="460">
         <StatCard
-          theme="classic"
-          status="primary"
-          :title="`${activeShort}重点任务`"
-          :value="activeStats.total"
-          unit="项"
-          :explain="compareTip('总任务数')"
+          v-for="(k, i) in kpiCards"
+          :key="k.title"
+          class="think-kpi"
+          theme="kpi-top"
+          :status="k.status"
+          :title="k.title"
+          :sub-title="k.sub"
+          :value="k.value"
+          :unit="k.unit"
+          :count-up="true"
+          :fit-value="false"
+          animated
+          :animation-delay="i * 80"
         />
-        <StatCard
-          theme="classic"
-          status="danger"
-          :title="`${activeShort}高风险任务`"
-          :value="activeStats.high"
-          unit="项"
-          :explain="compareTip('高风险任务')"
-        />
-        <StatCard
-          theme="classic"
-          status="warning"
-          :title="`${activeShort}核心风险卡点`"
-          :value="activeStats.coreCount"
-          unit="个"
-          :explain="compareTip('核心卡点')"
-        />
-        <StatCard
-          theme="classic"
-          status="success"
-          :title="`${activeShort}需协调资源`"
-          :value="activeStats.resourceCount"
-          unit="项"
-          :explain="compareTip('资源需求')"
-        />
-      </div>
+      </StatCardRow>
 
-      <!-- 主内容区 -->
+      <!-- 摘要横幅：复用 SummaryBar，统一大屏视觉语言 -->
+      <SummaryBar class="think-banner" type="primary" icon="check" :content="summaryText" :tags="summaryTags" />
+
+      <!-- 主内容区：2x2 四宫格 -->
       <div class="main-content">
-        <!-- 左列：车间看板 + 风险类型分布（按周） -->
-        <div class="left-col">
-          <!-- 车间风险等级看板 -->
-          <ScreenCard :title="`车间风险等级看板 · ${activePeriodLabel}`">
-            <div v-if="activeStats.workshopStats.length" class="workshop-grid">
-              <div
-                v-for="ws in activeStats.workshopStats"
-                :key="ws.key"
-                class="workshop-card"
-                :class="ws.level"
-              >
-                <div class="workshop-name">{{ ws.name }}</div>
-                <div class="risk-tag" :class="ws.level">{{ ws.levelText }}风险</div>
-                <div class="workshop-count">{{ ws.total }}项</div>
-              </div>
+          <!-- 右上：风险等级占比（高/中/低 任务数） -->
+          <ScreenCard class="mind-workshop" :title="`风险等级占比 · ${activePeriodLabel}`">
+            <template #extra>
+              <span class="card-extra">
+                高 {{ activeStats.high }} · 中 {{ activeStats.mid }} · 低 {{ activeStats.low }} 项
+              </span>
+            </template>
+            <div v-if="activeStats.total" class="chart-box">
+              <BaseChart :option="riskLevelPieOpt" />
             </div>
-            <div v-else class="empty-tip">该周暂无车间数据</div>
+            <div v-else class="empty-tip">该周期暂无任务数据</div>
           </ScreenCard>
 
-          <!-- 风险类型分布饼图 -->
-          <ScreenCard title="风险类型分布" class="pie-card">
+          <!-- 左上：汇总趋势：重点任务总量 + 已完成计划 -->
+          <ScreenCard class="trend-card mind-trend">
+            <template #title>{{ dimension === 'month' ? '月度' : '周度' }}任务总量趋势</template>
+            <template #extra>
+              <span class="card-extra">各周期计划/完成双柱对比 + 完成率折线 · 共 {{ periods.length }} {{ dimension === 'month' ? '月' : '周' }}</span>
+            </template>
+            <div class="chart-box">
+              <BaseChart :option="trendOption" />
+            </div>
+          </ScreenCard>
+
+          <!-- 左下：风险类型分布饼图 -->
+          <ScreenCard title="风险类型分布" class="pie-card mind-pie">
             <template #extra>
               <span class="card-extra">
                 卡点 {{ activeStats.riskPointCount }} 个 · 计划完成率 {{ activeStats.planRate }}%
@@ -101,34 +97,22 @@
               <BaseChart v-if="pieReady" :option="pieOption" @chart-ready="onPieReady" />
             </div>
           </ScreenCard>
-        </div>
 
-        <!-- 右列：任务列表（按周） -->
-        <div class="right-col">
-          <ScreenCard :title="`重点任务列表 · ${activePeriodLabel}`">
+          <!-- 右下：重点任务列表（按周） -->
+          <ScreenCard class="mind-tasks" :title="`重点任务列表 · ${activePeriodLabel}`">
             <template #extra>
               <span class="card-extra">共 {{ filteredTasks.length }} 项</span>
             </template>
 
             <div class="filter-bar">
-              <select v-model="filterWorkshop" class="filter-select">
-                <option value="all">全部车间</option>
-                <option v-for="ws in activeStats.workshopStats" :key="ws.key" :value="ws.key">
-                  {{ ws.name }}
-                </option>
-              </select>
-              <select v-model="filterRisk" class="filter-select">
-                <option value="all">全部风险</option>
-                <option value="high">高风险</option>
-                <option value="mid">中风险</option>
-                <option value="low">低风险</option>
-              </select>
-              <input
-                v-model="keyword"
-                class="filter-input"
-                type="text"
-                placeholder="搜索任务 / 负责人"
-              />
+              <PeriodSelect v-model="filterWorkshop" :options="workshopOptions" all-label="全部车间" title="选择车间" />
+              <PeriodSelect v-model="filterRisk" :options="riskOptions" all-label="全部风险" title="选择风险等级" />
+              <label class="think-search">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" stroke-linecap="round" />
+                </svg>
+                <input v-model="keyword" type="text" placeholder="搜索任务 / 负责人" />
+              </label>
             </div>
 
             <div class="task-list">
@@ -156,7 +140,9 @@
                     <span>计划 {{ t.donePlanCount }}/{{ t.plans.length }}</span>
                   </div>
                 </div>
-                <div class="task-risk-badge" :class="t.riskLevel">{{ t.riskText }}</div>
+                <div class="task-risk-badge" :class="t.riskLevel">
+                  <span class="risk-dot"></span>{{ t.riskText }}
+                </div>
               </div>
 
               <div v-if="!filteredTasks.length" class="empty-tip">
@@ -164,7 +150,6 @@
               </div>
             </div>
           </ScreenCard>
-        </div>
       </div>
     </template>
 
@@ -183,16 +168,22 @@ import { ref, computed, onMounted, onBeforeUnmount, nextTick, watch } from 'vue'
 import ScreenHeader from '@/components/layout/ScreenHeader.vue'
 import ScreenCard from '@/components/common/ScreenCard.vue'
 import StatCard from '@/components/common/StatCard.vue'
+import StatCardRow from '@/components/common/StatCardRow.vue'
+import SummaryBar from '@/components/common/SummaryBar.vue'
 import DimensionSwitch from '@/components/common/DimensionSwitch.vue'
 import PeriodSelect from '@/components/common/PeriodSelect.vue'
 import Tag from '@/components/common/Tag.vue'
 import StatusTag from '@/components/common/StatusTag.vue'
 import BaseChart from '@/components/chart/BaseChart.vue'
 import ThinkTaskDetail from '@/components/common/ThinkTaskDetail.vue'
-import { chartC, tooltipStyle, legendStyle, pieItemStyle } from '@/utils/chartTheme.js'
+import {
+  chartC, tooltipStyle, legendStyle, pieItemStyle,
+  axisStyle, valueAxisStyle, gridStyle, barGradient, lineStyle,
+} from '@/utils/chartTheme.js'
 import { loadSheet } from '@/utils/dataLoader.js'
 import { parseWeeklyThink } from '@/utils/parseWeeklyThink.js'
 import { getCssVar } from '@/utils/color.js'
+import { escapeHtml } from '@/utils/html.js'
 import { useThemeStore } from '@/stores/theme'
 
 // ======== 状态 ========
@@ -326,6 +317,105 @@ function emptyStats() {
   }
 }
 
+// ======== 汇总趋势（计划数量 + 已完成 双柱对比 + 完成率折线，随周/月切换联动） ========
+const trendOption = computed(() => {
+  const list = periods.value || []
+  // 升序排列（早→晚）：周按 weekNo，月按 label
+  const asc = [...list].sort((a, b) => {
+    if (dimension.value === 'month') return String(a.month || a.label).localeCompare(String(b.month || b.label))
+    return (a.weekNo || 0) - (b.weekNo || 0)
+  })
+  const labels = asc.map(w => w.label || w.week || w.month)
+  const planTotals = asc.map(w => w.stats?.planTotal ?? 0)
+  const planDones = asc.map(w => w.stats?.planDone ?? 0)
+  const rates = asc.map(w => w.stats?.planRate ?? 0)
+
+  return {
+    grid: gridStyle({ top: 34, right: 6, bottom: 4, left: 4 }),
+    tooltip: tooltipStyle({
+      trigger: 'axis',
+      axisPointer: { type: 'shadow' },
+      formatter: params => {
+        if (!params?.length) return ''
+        const name = params[0].axisValueLabel ?? ''
+        const rows = params.map(p => {
+          const val = p.seriesName === '完成率' ? `${p.value}%` : `${p.value} 项`
+          return `${p.marker}${p.seriesName}：${val}`
+        })
+        return `${name}<br/>${rows.join('<br/>')}`
+      },
+    }),
+    legend: legendStyle({ top: 0, left: 'center', data: ['计划数量', '已完成', '完成率'], itemWidth: 12, itemHeight: 8 }),
+    xAxis: { type: 'category', data: labels, ...axisStyle() },
+    yAxis: [
+      { type: 'value', name: '项', ...valueAxisStyle() },
+      {
+        type: 'value', min: 0, max: 100, interval: 25,
+        axisLabel: { color: chartC.textMuted, fontSize: 11, formatter: '{value}%' },
+        ...valueAxisStyle({ splitLine: { show: false } }),
+      },
+    ],
+    series: [
+      {
+        name: '计划数量', type: 'bar', barMaxWidth: 20, barGap: '10%',
+        data: planTotals,
+        itemStyle: { ...barGradient(chartC.primary), borderRadius: [3, 3, 0, 0] },
+        emphasis: { focus: 'series' },
+      },
+      {
+        name: '已完成', type: 'bar', barMaxWidth: 20,
+        data: planDones,
+        itemStyle: { ...barGradient(chartC.success), borderRadius: [3, 3, 0, 0] },
+        emphasis: { focus: 'series' },
+      },
+      {
+        name: '完成率', type: 'line', yAxisIndex: 1, data: rates,
+        smooth: true, symbol: 'circle', symbolSize: 7,
+        lineStyle: lineStyle(chartC.warning, { width: 2.5 }),
+        itemStyle: { color: chartC.warning, borderWidth: 2, borderColor: chartC.cardBg },
+        label: { show: true, position: 'top', color: chartC.warning, fontSize: 10, fontWeight: 700, formatter: '{c}%' },
+        emphasis: { focus: 'series' },
+      },
+    ],
+  }
+})
+
+// ======== KPI 卡配置（统一 kpi-top） ========
+const kpiCards = computed(() => [
+  { status: 'primary', title: `${activeShort.value}重点任务`, sub: compareTip('总任务数'), value: activeStats.value.total, unit: '项' },
+  { status: 'danger', title: `${activeShort.value}高风险任务`, sub: compareTip('高风险任务'), value: activeStats.value.high, unit: '项' },
+  { status: 'warning', title: `${activeShort.value}核心风险卡点`, sub: compareTip('核心卡点'), value: activeStats.value.coreCount, unit: '个' },
+  { status: 'success', title: `${activeShort.value}需协调资源`, sub: compareTip('资源需求'), value: activeStats.value.resourceCount, unit: '项' },
+])
+
+// ======== 摘要横幅 ========
+const summaryText = computed(() => {
+  const s = activeStats.value
+  const safe = (v) => escapeHtml(v == null ? '' : String(v))
+  const topRisk = s.workshopStats.find((w) => w.level === 'high')
+  const focus = topRisk ? `${safe(topRisk.name)}为高风险车间` : '各车间风险可控'
+  const conclusion = s.high > 0
+    ? `其中 ${safe(s.high)} 项高风险需重点跟踪闭环`
+    : '暂无高风险任务，保持当前推进节奏'
+  return `<strong>${safe(activePeriodLabel.value)}共 ${safe(s.total)} 项重点任务</strong>，高风险 ${safe(s.high)} 项、核心卡点 ${safe(s.coreCount)} 个，计划完成率 ${safe(s.planRate)}%；${focus}，${conclusion}。`
+})
+const summaryTags = computed(() => {
+  const s = activeStats.value
+  const base = { type: 'info', effect: 'plain', size: 'small' }
+  const tags = [{ ...base, text: `计划完成率 ${s.planRate}%` }]
+  if (s.high === 0) tags.push({ ...base, type: 'success', text: '零高风险' })
+  if (s.resourceCount > 0) tags.push({ ...base, type: 'warning', text: `待协调 ${s.resourceCount} 项` })
+  return tags
+})
+
+// ======== 筛选栏选项 ========
+const workshopOptions = computed(() => activeStats.value.workshopStats.map((w) => ({ value: w.key, label: w.name })))
+const riskOptions = [
+  { value: 'high', label: '高风险' },
+  { value: 'mid', label: '中风险' },
+  { value: 'low', label: '低风险' },
+]
+
 // 切换周期时，若原车间筛选在新周期不存在，则重置筛选，避免列表恒为空
 watch(activePeriod, () => {
   if (filterWorkshop.value === 'all') return
@@ -354,6 +444,37 @@ const filteredTasks = computed(() => {
 function levelOrder(l) {
   return l === 'high' ? 3 : l === 'mid' ? 2 : 1
 }
+
+// ======== 风险等级占比饼图（高/中/低 任务数，按当前周期） ========
+const riskLevelPieOpt = computed(() => {
+  // 依赖主题，切换主题时重新取色
+  const themeKey = themeStore.currentTheme
+  const s = activeStats.value
+  const data = [
+    { name: '高风险', value: s.high || 0, itemStyle: { color: 'var(--color-danger)' } },
+    { name: '中风险', value: s.mid || 0, itemStyle: { color: 'var(--color-warning)' } },
+    { name: '低风险', value: s.low || 0, itemStyle: { color: 'var(--color-success)' } },
+  ].filter(d => d.value > 0)
+
+  return {
+    tooltip: tooltipStyle({ trigger: 'item', formatter: '{b}: {c}项 ({d}%)' }),
+    legend: legendStyle({ bottom: 0, left: 'center', data: data.map(d => d.name) }),
+    series: [
+      {
+        name: '风险等级',
+        type: 'pie',
+        radius: ['48%', '70%'],
+        center: ['50%', '45%'],
+        avoidLabelOverlap: true,
+        itemStyle: pieItemStyle(),
+        label: { show: true, fontSize: 12, color: chartC.text, formatter: '{b}\n{d}%' },
+        labelLine: { length: 8, length2: 8 },
+        data,
+      },
+    ],
+    __themeKey: themeKey,
+  }
+})
 
 // ======== 风险类型饼图（按周） ========
 function cssVar(name, fallback) {
@@ -510,86 +631,61 @@ function onPlanToggle() {
   white-space: nowrap;
 }
 
-// ======== KPI 行 ========
-.kpi-row {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: $spacing-md;
-  padding: 0 $spacing-md $spacing-md;
+// ======== KPI 行（统一 kpi-top + StatCardRow） ========
+.think-kpi-row {
   flex-shrink: 0;
+  height: 88px;
+  margin-bottom: 4px;
 }
 
-// ======== 主区 ========
+.think-kpi-row .think-kpi {
+  height: 100%;
+  background: var(--color-bg-card);
+  border-color: color-mix(in srgb, var(--color-primary) 12%, transparent);
+  border-radius: 12px;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px color-mix(in srgb, var(--color-primary) 10%, transparent), 0 2px 6px color-mix(in srgb, var(--color-primary) 6%, transparent);
+  }
+}
+
+// ======== 摘要横幅 ========
+.think-banner {
+  flex-shrink: 0;
+  margin-bottom: $spacing-md;
+  border-radius: 12px;
+
+  :deep(.summary-bar__content) {
+    font-size: 12px;
+    line-height: 1.6;
+  }
+}
+
+// ======== 主区：2x2 四宫格 ========
+// 左上=任务总量趋势，右上=车间风险等级看板，左下=风险类型分布，右下=重点任务列表
+// 任务列表内容最多，右列/下行给略大占比
 .main-content {
   flex: 1;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr 1.15fr;
+  grid-template-rows: 1fr 1.1fr;
   gap: $spacing-md;
   padding: 0 $spacing-md $spacing-md;
   min-height: 0;
   overflow: hidden;
-}
 
-// 关键：给车间看板固定行高，饼图吃掉剩余高度（否则首张卡片 height:100% 会把饼图挤成 0 高）
-.left-col {
-  display: grid;
-  grid-template-rows: auto 1fr;
-  gap: $spacing-md;
-  min-height: 0;
-  overflow: hidden;
+  > * { min-width: 0; min-height: 0; }
+  .mind-trend    { grid-column: 1; grid-row: 1; }
+  .mind-workshop { grid-column: 2; grid-row: 1; }
+  .mind-pie      { grid-column: 1; grid-row: 2; }
+  .mind-tasks    { grid-column: 2; grid-row: 2; }
 }
-
-.right-col {
-  min-height: 0;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-}
+.trend-card .chart-box { height: 100%; min-height: 0; }
 
 .card-extra {
   font-size: $font-xs;
   color: var(--color-text-secondary);
-}
-
-// ======== 车间看板 ========
-.workshop-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: $spacing-md;
-}
-
-.workshop-card {
-  border-radius: $radius-md;
-  padding: $spacing-sm;
-  text-align: center;
-  border: 1px solid;
-
-  &.high { background: var(--color-danger-bg); border-color: var(--color-danger); }
-  &.mid { background: var(--color-warning-bg); border-color: var(--color-warning); }
-  &.low { background: var(--color-success-bg); border-color: var(--color-success); }
-
-  .workshop-name {
-    font-size: $font-md;
-    font-weight: bold;
-    margin-bottom: 4px;
-    color: var(--color-text-primary);
-  }
-  .risk-tag {
-    display: inline-block;
-    padding: 1px 10px;
-    border-radius: 4px;
-    font-size: $font-xs;
-    margin-bottom: 4px;
-
-    &.high { background: var(--color-danger); color: var(--color-on-danger); }
-    &.mid { background: var(--color-warning); color: var(--color-on-warning); }
-    &.low { background: var(--color-success); color: var(--color-on-success); }
-  }
-  .workshop-count {
-    font-size: 20px;
-    font-weight: bold;
-    color: var(--color-text-primary);
-  }
 }
 
 // ======== 饼图 ========
@@ -603,34 +699,44 @@ function onPlanToggle() {
   min-height: 0;
 }
 
-// ======== 筛选栏 ========
+// ======== 筛选栏（统一 PeriodSelect + 搜索框） ========
 .filter-bar {
   display: flex;
+  align-items: center;
   gap: $spacing-sm;
   margin-bottom: $spacing-sm;
   flex-shrink: 0;
   flex-wrap: wrap;
 }
 
-.filter-select,
-.filter-input {
-  padding: 6px 12px;
-  border: 1px solid var(--color-border, #dcdfe6);
-  border-radius: $radius-sm;
-  font-size: $font-sm;
-  background: var(--color-bg-card, #fff);
-  color: var(--color-text-primary);
-  outline: none;
-}
-
-.filter-input {
+.think-search {
   flex: 1;
-  min-width: 120px;
-}
+  min-width: 140px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--color-border-light);
+  border-radius: 15px;
+  background: var(--color-bg-card);
+  color: var(--color-text-muted);
+  transition: border-color 0.15s;
 
-.filter-select:focus,
-.filter-input:focus {
-  border-color: var(--color-primary, #409eff);
+  &:focus-within { border-color: var(--color-primary); }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--color-text-primary);
+    font-size: $font-sm;
+    font-family: inherit;
+
+    &::placeholder { color: var(--color-text-muted); }
+  }
 }
 
 // ======== 任务列表 ========
@@ -708,15 +814,27 @@ function onPlanToggle() {
     color: var(--color-text-muted);
   }
   .task-risk-badge {
-    padding: 2px 8px;
-    border-radius: 4px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 12px;
     font-size: $font-xs;
+    font-weight: 600;
     flex-shrink: 0;
     margin-left: 6px;
+    background: var(--color-bg-card);
 
-    &.high { background: var(--color-danger); color: var(--color-on-danger); }
-    &.mid { background: var(--color-warning); color: var(--color-on-warning); }
-    &.low { background: var(--color-success); color: var(--color-on-success); }
+    .risk-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    &.high { color: var(--color-danger); border: 1px solid color-mix(in srgb, var(--color-danger) 30%, transparent); .risk-dot { background: var(--color-danger); } }
+    &.mid { color: var(--color-warning); border: 1px solid color-mix(in srgb, var(--color-warning) 30%, transparent); .risk-dot { background: var(--color-warning); } }
+    &.low { color: var(--color-success); border: 1px solid color-mix(in srgb, var(--color-success) 30%, transparent); .risk-dot { background: var(--color-success); } }
   }
 }
 

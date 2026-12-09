@@ -120,44 +120,79 @@
     </div>
 
     <!-- 查看明细弹窗：直接从 qc人力.json 还原 Excel 原始表格（含最左合并标题列，行列动态适配） -->
-    <Dialog v-model="detailVisible" :title="excelTable.title || '各车间人力明细'"
-            :width="'min(94vw, 1760px)'" top="3vh">
-      <div class="qc-detail" v-if="excelTable.rows.length">
-        <table class="qc-detail__table qc-detail__table--excel">
-          <colgroup>
-            <col v-for="(p, i) in excelTable.colPercents" :key="i" :style="p ? { width: p + '%' } : {}" />
-          </colgroup>
-          <thead>
-            <tr>
-              <template v-for="(col, i) in excelTable.cols" :key="col.col">
-                <th v-if="!col.head.skip"
-                    :rowspan="col.head.rowSpan" :colspan="col.head.colSpan"
-                    :style="col.head.css">
-                  <RichText v-if="col.head.runs" :runs="col.head.runs" :text="col.head.text" />
-                  <template v-else>{{ col.head.text }}</template>
-                </th>
-              </template>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="row in excelTable.rows" :key="row.key" :class="{ 'is-total': row.isTotal }">
-              <template v-for="(c, ci) in row.cells" :key="ci">
-                <td v-if="!c.skip"
-                    :rowspan="c.rowSpan" :colspan="c.colSpan"
-                    :style="c.css" :class="{ 'qc-detail__title-cell': c.rowSpan > 1 }">
-                  <RichText v-if="c.runs" :runs="c.runs" :text="c.text" />
-                  <template v-else>{{ c.empty ? '\u00A0' : c.text }}</template>
-                </td>
-              </template>
-            </tr>
-          </tbody>
-        </table>
-        <p class="qc-detail__note">
-          注：本表由 Excel 原始数据（qc人力.json）动态还原，行列与源表保持一致，源表增减行列后自动适配。
-        </p>
-      </div>
-      <div v-else class="qc-detail qc-detail--loading">明细数据加载中...</div>
-    </Dialog>
+    <Teleport to="body">
+      <Transition name="qc-fade">
+        <div v-if="detailVisible" class="qc-mask">
+          <div class="qc-panel">
+            <!-- 头部 -->
+            <div class="qc-head">
+              <div class="qc-head-main">
+                <h2 class="qc-title">{{ excelTable.title || '各车间人力明细' }}</h2>
+                <p class="qc-sub">
+                  共 {{ excelTable.rows.length }} 行 · {{ excelTable.cols.length }} 列 · Excel 原表动态还原（含合并单元格）
+                </p>
+              </div>
+              <div class="qc-head-actions">
+                <span class="qc-head-tag">源表还原</span>
+                <button class="qc-back" @click="detailVisible = false">返回大屏</button>
+              </div>
+            </div>
+
+            <!-- 表格 -->
+            <div class="qc-table-wrap" v-if="excelTable.rows.length">
+              <table class="qc-detail__table qc-detail__table--excel">
+                <colgroup>
+                  <col v-for="(p, i) in excelTable.colPercents" :key="i" :style="p ? { width: p + '%' } : {}" />
+                </colgroup>
+                <thead>
+                  <tr>
+                    <template v-for="(col, i) in excelTable.cols" :key="col.col">
+                      <th v-if="!col.head.skip"
+                          :rowspan="col.head.rowSpan" :colspan="col.head.colSpan"
+                          :style="col.head.css">
+                        <RichText v-if="col.head.runs" :runs="col.head.runs" :text="col.head.text" />
+                        <template v-else>{{ col.head.text }}</template>
+                      </th>
+                    </template>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="row in dataRows" :key="row.key">
+                    <template v-for="(c, ci) in row.cells" :key="ci">
+                      <td v-if="!c.skip"
+                          :rowspan="c.rowSpan" :colspan="c.colSpan"
+                          :style="c.css" :class="{ 'qc-detail__title-cell': c.rowSpan > 1 }">
+                        <RichText v-if="c.runs" :runs="c.runs" :text="c.text" />
+                        <template v-else>{{ c.empty ? '\u00A0' : c.text }}</template>
+                      </td>
+                    </template>
+                  </tr>
+                </tbody>
+                <!-- 合计行独立置于 tfoot：滚动时吸底固定 -->
+                <tfoot v-if="totalRow">
+                  <tr class="is-total">
+                    <template v-for="(c, ci) in totalRow.cells" :key="ci">
+                      <td v-if="!c.skip"
+                          :rowspan="c.rowSpan" :colspan="c.colSpan"
+                          :style="c.css">
+                        <RichText v-if="c.runs" :runs="c.runs" :text="c.text" />
+                        <template v-else>{{ c.empty ? '\u00A0' : c.text }}</template>
+                      </td>
+                    </template>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+            <div v-else class="qc-detail qc-detail--loading">明细数据加载中...</div>
+
+            <!-- 底部说明 -->
+            <div class="qc-foot">
+              <span>注：本表由 Excel 原始数据（qc人力.json）动态还原，行列与源表保持一致，源表增减行列后自动适配。</span>
+            </div>
+          </div>
+        </div>
+      </Transition>
+    </Teleport>
   </div>
 </template>
 
@@ -171,7 +206,6 @@ import StatCardRow from '@/components/common/StatCardRow.vue'
 import SummaryBar from '@/components/common/SummaryBar.vue'
 import StatusTag from '@/components/common/StatusTag.vue'
 import DimensionSwitch from '@/components/common/DimensionSwitch.vue'
-import Dialog from '@/components/common/Dialog.vue'
 import RichText from '@/components/common/RichText.vue'
 import { parseQcData, parseLeaveRateTrend } from '@/utils/parseQc'
 import { parseQcTable } from '@/utils/parseQcTable'
@@ -203,6 +237,9 @@ const leaveTrend = computed(() => {
 const detailVisible = ref(false)
 // 从 qc人力.json 还原的 Excel 原始表格（行列动态适配）
 const excelTable = reactive({ title: '', cols: [], colPercents: [], rows: [] })
+// 合计行拆到 tfoot 吸底，其余为可滚动的数据行
+const totalRow = computed(() => excelTable.rows.find(r => r.isTotal) || null)
+const dataRows = computed(() => excelTable.rows.filter(r => !r.isTotal))
 const leaveColors = { A1: 'var(--color-primary)', A2: 'var(--color-danger)', A3: 'var(--color-success)', M5: 'var(--color-warning)', M6: 'var(--color-accent)' }
 
 // ============ 辅助函数 ============
@@ -446,6 +483,13 @@ onMounted(async () => {
     console.error('QC 数据加载失败:', e)
   }
 })
+
+/* 明细弹窗：Esc 关闭 */
+function onQcKeydown(e) {
+  if (e.key === 'Escape' && detailVisible.value) detailVisible.value = false
+}
+window.addEventListener('keydown', onQcKeydown)
+onUnmounted(() => window.removeEventListener('keydown', onQcKeydown))
 </script>
 
 <style lang="scss" scoped>
@@ -572,42 +616,185 @@ onMounted(async () => {
   flex-shrink: 0;
 }
 
-/* 明细弹窗：尽量大化展示原始表格内容，滚动交给 Dialog body 处理 */
+/* ========== 明细弹窗：自定义精致面板 ========== */
+.qc-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: var(--overlay-bg);
+}
+
+.qc-panel {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(94vw, 1760px);
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-bg-card);
+  color: var(--color-text-primary);
+  overflow: hidden;
+  border-radius: 12px;
+  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.12);
+  border: 1px solid var(--color-border-light);
+}
+
+.qc-head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 22px 12px;
+}
+
+.qc-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--color-text-primary);
+}
+
+.qc-sub {
+  margin: 5px 0 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--color-text-muted);
+}
+
+.qc-head-actions {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.qc-head-tag {
+  padding: 3px 10px;
+  border: 1px solid var(--color-border-light);
+  border-radius: 12px;
+  background: var(--color-bg-soft);
+  color: var(--color-text-secondary);
+  font-size: 12px;
+}
+
+.qc-back {
+  height: 32px;
+  padding: 0 20px;
+  border: none;
+  border-radius: 16px;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-size: 13px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.15s;
+
+  &:hover { background: var(--color-primary-dark); }
+}
+
 .qc-detail { font-size: $font-sm; color: var(--color-text-primary); }
-.qc-detail--loading { padding: 48px 0; text-align: center; color: var(--color-text-secondary); font-size: $font-sm; }
+.qc-detail--loading { flex: 1; padding: 48px 0; text-align: center; color: var(--color-text-secondary); font-size: $font-sm; }
+
+/* 表格滚动区 */
+.qc-table-wrap {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow: auto;
+  /* 不设 padding-bottom：overflow 容器底部内边距会显示滚动内容，导致吸底合计行下方漏出数据行 */
+  padding: 0 22px;
+}
 
 /* Excel 原表还原表格：主体只还原「文本 + 字体颜色」，表头/合计/边框使用主题样式，
    保证四套主题下均有良好表现 */
 .qc-detail__table--excel {
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
   table-layout: fixed;
+  border: 1px solid var(--color-border-light);
+  border-radius: 6px;
+  /* 不设 overflow:hidden：否则表格成为局部滚动容器，th/tfoot 的 sticky 会失效 */
+
   :deep(th), :deep(td) {
-    padding: 8px 8px;
-    border: 1px solid var(--color-border);
-    line-height: 1.4;
+    padding: 10px 10px;
+    border-right: 1px solid var(--color-border-light);
+    border-bottom: 1px solid var(--color-border-light);
+    line-height: 1.45;
     vertical-align: middle;
     word-break: break-word;
     /* Excel 换行符 / 表头两行文案正常折行展示 */
     white-space: pre-line;
+
+    &:last-child { border-right: none; }
   }
-  /* 表头：主题化（不使用 Excel 蓝底白字） */
-  :deep(th) {
+
+  /* 表头：主题化、吸顶（不使用 Excel 蓝底白字） */
+  :deep(thead th) {
+    position: sticky;
+    top: 0;
+    z-index: 3;
     background: var(--color-bg-soft);
     color: var(--color-text-secondary);
     font-weight: 600;
     font-size: $font-xs;
+    box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--color-primary) 45%, transparent);
   }
+
   /* 单元格默认正文色（Excel 还原的字体颜色以行内样式覆盖） */
   :deep(td) { color: var(--color-text-primary); }
-  /* 合计行：主题化强调 */
-  :deep(tr.is-total td) {
-    background: var(--color-bg-soft);
+
+  /* 数据行斑马纹 + 悬浮高亮 */
+  :deep(tbody tr:not(.is-total):nth-child(even) td) {
+    background: color-mix(in srgb, var(--color-primary) 4%, transparent);
+  }
+  :deep(tbody tr:not(.is-total):hover td) {
+    background: var(--color-bg-hover);
+  }
+
+  /* 合计行：主题化强调 + 吸底固定（背景不透明，避免滚动时透出数据行） */
+  :deep(tfoot tr.is-total td) {
+    position: sticky;
+    bottom: 0;
+    z-index: 3;
+    background: var(--color-bg-elevated);
     color: var(--color-text-primary);
+    font-weight: 600;
+    border-top: 1px solid var(--color-primary);
+    box-shadow: inset 0 2px 0 color-mix(in srgb, var(--color-primary) 55%, transparent);
+  }
+
+  /* 合并标题单元格 */
+  :deep(.qc-detail__title-cell) {
+    background: color-mix(in srgb, var(--color-primary) 8%, var(--color-bg-card));
     font-weight: 600;
   }
 }
-.qc-detail__note { margin: $spacing-sm 0 0; font-size: $font-xs; color: var(--color-text-secondary); line-height: 1.6; }
+
+/* 底部说明 */
+.qc-foot {
+  flex: 0 0 auto;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  padding: 0 22px;
+  border-top: 1px solid var(--color-border-light);
+  font-size: $font-xs;
+  color: var(--color-text-muted);
+}
+
+/* 过渡 */
+.qc-fade-enter-active,
+.qc-fade-leave-active { transition: opacity 0.18s ease; }
+.qc-fade-enter-from,
+.qc-fade-leave-to { opacity: 0; }
+.qc-fade-enter-active .qc-panel,
+.qc-fade-leave-active .qc-panel { transition: opacity 0.18s ease, margin-top 0.18s ease; }
+.qc-fade-enter-from .qc-panel,
+.qc-fade-leave-to .qc-panel { margin-top: 12px; }
 
 /* 文字颜色工具类 */
 .text-primary { color: var(--color-primary) !important; }

@@ -17,10 +17,12 @@
                               :title="`选择${props.dimension === 'week' ? '周次' : '月份'}`" />
               </label>
               <span class="chg-divider"></span>
-              <!-- 工厂筛选 -->
-              <button class="chg-pill" :class="{ 'is-active': activeFactory === '' }" @click="activeFactory = ''">全部</button>
-              <button v-for="f in factoryList" :key="f" class="chg-pill"
-                :class="{ 'is-active': activeFactory === f }" @click="activeFactory = f">{{ f }}</button>
+              <!-- 车间下拉：选项由明细数据动态生成 -->
+              <label class="chg-period-wrap">
+                <span class="chg-period-label">车间</span>
+                <PeriodSelect v-model="activeFactory" :options="factoryOptions" all-label="全部车间"
+                              title="选择车间" />
+              </label>
               <span class="chg-divider"></span>
               <!-- 分类筛选 -->
               <!-- <button v-for="t in typeList" :key="t" class="chg-pill chg-pill--type"
@@ -125,7 +127,7 @@ const props = defineProps({
 const emit = defineEmits(['update:modelValue'])
 
 const selectedPeriod = ref('all')
-const activeFactory = ref('')
+const activeFactory = ref('all')
 const activeType = ref('')
 const activeIndex = ref(0)
 const tableWrapRef = ref(null)
@@ -151,6 +153,7 @@ function defaultPeriodKey() {
 const factoryList = computed(() => {
   return [...new Set(props.items.map((it) => it.factory).filter(Boolean))].sort()
 })
+const factoryOptions = computed(() => factoryList.value.map(f => ({ value: f, label: f })))
 const typeList = computed(() => {
   const set = new Set(props.items.map((it) => it.type).filter(Boolean))
   const order = props.typeOrder
@@ -164,7 +167,7 @@ const list = computed(() => {
       const rk = props.dimension === 'month' ? it.month : it.week
       if (rk !== key) return false
     }
-    return (!activeFactory.value || it.factory === activeFactory.value) &&
+    return (activeFactory.value === 'all' || it.factory === activeFactory.value) &&
       (!activeType.value || it.type === activeType.value)
   })
 })
@@ -200,12 +203,12 @@ watch([list, () => list.value.length], () => {
   if (activeIndex.value >= list.value.length) activeIndex.value = 0
 })
 
-watch(selectedPeriod, () => { activeIndex.value = 0 })
+watch([selectedPeriod, activeFactory], () => { activeIndex.value = 0 })
 
 watch(() => props.modelValue, (v) => {
   if (v) {
     selectedPeriod.value = defaultPeriodKey()
-    activeFactory.value = ''
+    activeFactory.value = 'all'
     activeIndex.value = 0
     document.body.style.overflow = 'hidden'
     scrollActiveIntoView()
@@ -298,37 +301,6 @@ onBeforeUnmount(() => {
 
 .chg-period-wrap { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; margin-right: 4px; }
 .chg-period-label { font-size: 12px; font-weight: 600; color: var(--color-text-secondary); white-space: nowrap; }
-
-.chg-pill {
-  height: 30px;
-  min-width: 52px;
-  padding: 0 14px;
-  border: 1px solid var(--color-border-light);
-  border-radius: 15px;
-  background: var(--color-bg-card);
-  color: var(--color-text-secondary);
-  font-size: 13px;
-  font-family: inherit;
-  cursor: pointer;
-  transition: all 0.15s;
-
-  &:hover {
-    border-color: var(--color-border);
-    color: var(--color-text-primary);
-  }
-
-  &.is-active {
-    background: var(--color-primary);
-    border-color: var(--color-primary);
-    color: var(--color-on-primary);
-  }
-
-  &--type.is-active {
-    background: var(--color-primary-emphasis);
-    border-color: var(--color-primary-emphasis);
-    color: var(--color-on-primary);
-  }
-}
 
 .chg-back {
   height: 32px;
