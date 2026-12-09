@@ -76,7 +76,7 @@
           </div>
         </ScreenCard>
 
-        <!-- 中列独占：核心计划简表 -->
+        <!-- 中列独占：核心计划简表（暂隐藏，后期规划功能改造后再恢复）
         <ScreenCard :title="`${periodWord}核心计划简表`" class="grid-card grid-brief">
           <table class="brief-table">
             <thead>
@@ -100,6 +100,7 @@
             </tbody>
           </table>
         </ScreenCard>
+        -->
       </div>
 
       <!-- <div class="footer-tip">
@@ -477,20 +478,19 @@ onMounted(load)
   flex-shrink: 0;
 }
 
-/* 三列两行：左列上汇总趋势/下车间完成统计，中列核心计划简表独占跨两行，右列上完成状态/下核心进展 */
+/* 核心计划简表暂隐藏，剩余 4 卡改两行两列：左列=趋势/车间统计，右列=完成状态/核心进展 */
 .main-grid {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: 4.5fr 4fr 3.5fr;
+  grid-template-columns: 1.1fr 1fr;
   grid-template-rows: 1fr 1fr;
   gap: 16px;
   > * { min-width: 0; min-height: 0; }
   .grid-trend    { grid-column: 1; grid-row: 1; }
   .grid-workshop { grid-column: 1; grid-row: 2; }
-  .grid-brief    { grid-column: 2; grid-row: 1 / span 2; }
-  .grid-status   { grid-column: 3; grid-row: 1; }
-  .grid-highlight{ grid-column: 3; grid-row: 2; }
+  .grid-status   { grid-column: 2; grid-row: 1; }
+  .grid-highlight{ grid-column: 2; grid-row: 2; }
 }
 .grid-card {
   min-height: 0;

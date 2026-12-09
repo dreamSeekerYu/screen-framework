@@ -55,39 +55,28 @@
           </SummaryBar>
 
           <div class="inc-grid inc-grid--overview">
-            <ScreenCard class="inc inc-workshop" :show-corners="false">
-              <template #title><div class="inc-title">各车间不良分布</div></template>
-              <template #subTitle><div class="inc-sub">{{ periodLabel }} · 全量不良数 / TOP问题条数</div></template>
-              <template #extra>
-                <StatusTag type="info" effect="light" size="small" :text="`${volume.workshopCount} 个车间`" round />
-              </template>
-              <BaseChart :option="workshopBarOpt" class="inc-chart" />
-            </ScreenCard>
-
+            <!-- 左上：不良类型分布 -->
             <ScreenCard class="inc inc-defect" :show-corners="false">
               <template #title><div class="inc-title">不良类型分布</div></template>
               <template #subTitle><div class="inc-sub">TOP 重点问题 · {{ defectTypeDist.length }} 类</div></template>
               <BaseChart :option="defectPieOpt" class="inc-chart" />
             </ScreenCard>
 
-            <ScreenCard class="inc inc-supplier" :show-corners="false">
-              <template #title><div class="inc-title">供应商不良 TOP</div></template>
-              <template #subTitle><div class="inc-sub">TOP 重点问题 · {{ stats.topSupplier ? stats.topSupplier.name + ' 居首' : '—' }}</div></template>
-              <BaseChart :option="supplierBarOpt" class="inc-chart" />
-            </ScreenCard>
-
+            <!-- 中上：不良与质量趋势 -->
             <ScreenCard class="inc inc-trend" :show-corners="false">
               <template #title><div class="inc-title">不良与质量趋势</div></template>
               <template #subTitle><div class="inc-sub">{{ dimension === 'week' ? '各周次' : '各月份' }} · 全量口径 + 良率/PPM</div></template>
               <BaseChart :option="trendOpt" class="inc-chart" />
             </ScreenCard>
 
-            <ScreenCard class="inc inc-ppm" :show-corners="false">
-              <template #title><div class="inc-title">电芯 PPM 监控</div></template>
-              <template #subTitle><div class="inc-sub">{{ dimension === 'week' ? '各周次' : '各月份' }} · 目标 ≤ 5 · 加权 PPM</div></template>
-              <BaseChart :option="ppmOpt" class="inc-chart" />
+            <!-- 右上：供应商不良 TOP -->
+            <ScreenCard class="inc inc-supplier" :show-corners="false">
+              <template #title><div class="inc-title">供应商不良 TOP</div></template>
+              <template #subTitle><div class="inc-sub">TOP 重点问题 · {{ stats.topSupplier ? stats.topSupplier.name + ' 居首' : '—' }}</div></template>
+              <BaseChart :option="supplierBarOpt" class="inc-chart" />
             </ScreenCard>
 
+            <!-- 左下：重大高风险问题追踪 -->
             <ScreenCard class="inc inc-risk" :show-corners="false">
               <template #title><div class="inc-title">重大高风险问题追踪</div></template>
               <template #subTitle><div class="inc-sub">未闭环 · 按进度与不良数动态识别</div></template>
@@ -108,6 +97,17 @@
               </div>
             </ScreenCard>
 
+            <!-- 中下：各车间不良分布 -->
+            <ScreenCard class="inc inc-workshop" :show-corners="false">
+              <template #title><div class="inc-title">各车间不良分布</div></template>
+              <template #subTitle><div class="inc-sub">{{ periodLabel }} · 全量不良数 / TOP问题条数</div></template>
+              <template #extra>
+                <StatusTag type="info" effect="light" size="small" :text="`${volume.workshopCount} 个车间`" round />
+              </template>
+              <BaseChart :option="workshopBarOpt" class="inc-chart" />
+            </ScreenCard>
+
+            <!-- 右下：关键事实 -->
             <ScreenCard class="inc inc-facts" :show-corners="false">
               <template #title><div class="inc-title">关键事实</div></template>
               <template #subTitle><div class="inc-sub">{{ periodLabel }} · 数据要点</div></template>
@@ -336,7 +336,7 @@ import BaseChart from '@/components/chart/BaseChart.vue'
 import IncomingDetail from './IncomingDetail.vue'
 import { loadData } from '@/utils/dataLoader.js'
 import {
-  parseIncoming, statsForPeriod, ppmSeries,
+  parseIncoming, statsForPeriod,
   workshopYieldSeries, cellModelOptions, cellBaseBoard, supplierCloseDist, riskRecords,
 } from '@/utils/parseIncoming.js'
 import {
@@ -749,29 +749,6 @@ const trendOpt = computed(() => {
   }
 })
 
-const ppmOpt = computed(() => {
-  const series = ppmSeries(model.value, 'all', dimension.value).sort((a, b) => (a.no || 0) - (b.no || 0))
-  return {
-    tooltip: tooltipStyle({ trigger: 'axis' }),
-    legend: legendStyle({ data: ['加权PPM', '达标率'], top: 0 }),
-    grid: gridStyle({ top: 34, right: 40, bottom: 4, left: 4 }),
-    xAxis: { type: 'category', data: series.map(p => p.label), ...axisStyle() },
-    yAxis: [
-      { type: 'value', name: 'PPM', ...valueAxisStyle() },
-      { type: 'value', name: '%', min: 0, max: 100, ...valueAxisStyle({ splitLine: { show: false } }) },
-    ],
-    series: [
-      { name: '加权PPM', type: 'bar', barMaxWidth: 26, data: series.map(p => ({
-          value: p.ppm, itemStyle: { color: barGradient(p.ppm > 5 ? chartC.danger : chartC.success), borderRadius: [4, 4, 0, 0] },
-        })), ...showLabel(chartC.onPrimary),
-        markLine: { silent: true, symbol: 'none', lineStyle: { type: 'dashed', color: chartC.warning, width: 1 },
-          label: { color: chartC.warning, fontSize: 10, formatter: '目标 5' }, data: [{ yAxis: 5 }] } },
-      { name: '达标率', type: 'line', yAxisIndex: 1, smooth: true, symbolSize: 5,
-        data: series.map(p => p.passRate), lineStyle: lineStyle(chartC.info), itemStyle: { color: chartC.info } },
-    ],
-  }
-})
-
 const wsYieldOpt = computed(() => {
   const d = wsYield.value
   return {
@@ -990,14 +967,13 @@ function openDetail(tab = '', id = '') {
 /* 网格 */
 .inc-grid { flex: 1; min-height: 0; display: grid; gap: 12px; }
 .inc-grid--overview {
-  grid-template-columns: 5fr 3.4fr 3.6fr; grid-template-rows: 1fr 1fr .62fr;
-  .inc-workshop { grid-column: 1; grid-row: 1; }
-  .inc-defect   { grid-column: 2; grid-row: 1; }
-  .inc-supplier { grid-column: 3; grid-row: 1; }
-  .inc-trend    { grid-column: 1; grid-row: 2; }
-  .inc-ppm      { grid-column: 2; grid-row: 2; }
-  .inc-risk     { grid-column: 3; grid-row: 2; }
-  .inc-facts    { grid-column: 1 / 4; grid-row: 3; }
+  grid-template-columns: 3.4fr 4.2fr 3.4fr; grid-template-rows: 1fr 1fr;
+  .inc-defect   { grid-column: 1; grid-row: 1; } /* 左上：不良类型分布 */
+  .inc-trend    { grid-column: 2; grid-row: 1; } /* 中上：不良与质量趋势 */
+  .inc-supplier { grid-column: 3; grid-row: 1; } /* 右上：供应商不良 TOP */
+  .inc-risk     { grid-column: 1; grid-row: 2; } /* 左下：重大高风险问题追踪 */
+  .inc-workshop { grid-column: 2; grid-row: 2; } /* 中下：各车间不良分布 */
+  .inc-facts    { grid-column: 3; grid-row: 2; } /* 右下：关键事实 */
 }
 .inc-grid--workshop {
   grid-template-columns: 1fr 1fr; grid-template-rows: 1fr .9fr;
@@ -1111,7 +1087,7 @@ function openDetail(tab = '', id = '') {
 }
 
 /* 关键事实 */
-.inc-facts-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; flex: 1; min-height: 0; overflow-y: auto; padding-right: 6px;
+.inc-facts-list { display: grid; grid-template-columns: 1fr; gap: 8px; flex: 1; min-height: 0; overflow-y: auto; padding-right: 6px;
   scrollbar-width: thin; scrollbar-color: var(--color-border) transparent;
   &::-webkit-scrollbar { width: 5px; } &::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 3px; }
 }

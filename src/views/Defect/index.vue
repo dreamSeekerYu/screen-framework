@@ -72,9 +72,9 @@
             </div>
           </ScreenCard>
 
-          <!-- 线体错漏检排名 -->
+          <!-- 线体错漏检对比 -->
           <ScreenCard class="df df-line" :show-corners="false">
-            <template #title><div class="df-title">线体错漏检排名</div></template>
+            <template #title><div class="df-title">线体错漏检对比</div></template>
             <template #subTitle>
               <div class="df-sub">{{ stats.topLine ? stats.topLine.name + ' 居首' : '—' }} · 零缺陷 {{ stats.zeroLineCount }} 条</div>
             </template>

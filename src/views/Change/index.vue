@@ -30,20 +30,20 @@
 
     <!-- 主体网格 -->
     <div class="chg-main-grid">
-      <!-- 左上：各车间变更数量 -->
+      <!-- 左上：各车间变更占比 -->
       <ScreenCard class="chg-panel chg-panel-factory" :show-corners="false">
-        <template #title><div class="chg-panel-title">各车间变更数量</div></template>
-        <template #subTitle><div class="chg-panel-sub">{{ scopeLabel }} 变更次数对比</div></template>
+        <template #title><div class="chg-panel-title">各车间变更占比</div></template>
+        <template #subTitle><div class="chg-panel-sub">{{ scopeLabel }} 各车间变更次数占比</div></template>
         <template #extra>
           <StatusTag type="info" effect="light" size="small" :text="`${scopeStat.factoryDist[0]?.name || '—'} 最多`" />
         </template>
-        <div class="chg-chart"><BaseChart :option="factoryBarOption" /></div>
+        <div class="chg-chart"><BaseChart :option="factoryPieOption" /></div>
       </ScreenCard>
 
-      <!-- 中上：变更趋势（周度/月度） -->
+      <!-- 中列独占：变更趋势（周度/月度）— 堆柱=各周期变更总数按工厂拆分，折线=已完成 -->
       <ScreenCard class="chg-panel chg-panel-trend" :show-corners="false">
         <template #title><div class="chg-panel-title">{{ dimension === 'month' ? '月度变更趋势' : '周度变更趋势' }}</div></template>
-        <template #subTitle><div class="chg-panel-sub">各工厂变更次数堆叠对比</div></template>
+        <template #subTitle><div class="chg-panel-sub">堆柱为各周期变更总数（按工厂拆分）· 折线为完成率</div></template>
         <template #extra>
           <StatusTag type="success" effect="light" size="small" :text="`共 ${trendSeries.length} 个${dimension === 'month' ? '月' : '周'}跟踪`" />
         </template>
@@ -61,17 +61,7 @@
         <div class="chg-chart"><BaseChart :option="typePieOption" /></div>
       </ScreenCard>
 
-      <!-- 左下：变更总量 / 已完成 汇总趋势 -->
-      <ScreenCard class="chg-panel chg-panel-summarytrend" :show-corners="false">
-        <template #title><div class="chg-panel-title">{{ dimension === 'month' ? '月度' : '周度' }}变更汇总趋势</div></template>
-        <template #subTitle><div class="chg-panel-sub">各周期变更次数与已完成次数 · 总量/完成双线</div></template>
-        <template #extra>
-          <StatusTag type="info" effect="light" size="small" :text="`共 ${trendSeries.length} 个周期`" />
-        </template>
-        <div class="chg-chart"><BaseChart :option="summaryTrendOption" /></div>
-      </ScreenCard>
-
-      <!-- 中下：各车间变更摘要 -->
+      <!-- 左下：各车间变更摘要 -->
       <ScreenCard class="chg-panel chg-panel-summary" :show-corners="false">
         <template #title><div class="chg-panel-title">各车间变更摘要</div></template>
         <template #subTitle><div class="chg-panel-sub">{{ scopeLabel }} 变更数量与核心内容</div></template>
@@ -135,7 +125,6 @@ import StatusTag from '@/components/common/StatusTag.vue'
 import ChangeDetail from '@/components/common/ChangeDetail.vue'
 import { loadChanges } from '@/utils/parseChange.js'
 import { chartC, tooltipStyle, legendStyle, gridStyle, axisStyle, valueAxisStyle } from '@/utils/chartTheme.js'
-import { buildSummaryTrendOption } from '@/utils/summaryTrend.js'
 import { escapeHtml } from '@/utils/html.js'
 
 const loading = ref(true)
@@ -252,73 +241,103 @@ const summaryTags = computed(() => {
 /* ============ 图表（序列 / 类别全部来自数据，新值自动出现） ============ */
 const trendSeries = computed(() => data.value?.trend(dimension.value) || [])
 
-/** 汇总趋势（总量=变更次数 / 完成=已完成变更次数），与现有分工厂趋势并存 */
-const summaryTrendOption = computed(() => {
-  const items = data.value?.items || []
-  const points = trendSeries.value.map((w) => {
-    const inPeriod = items.filter((it) => (dimension.value === 'month' ? it.month : it.week) === w.key)
-    const doneCount = inPeriod.filter((it) => it.done).reduce((s, it) => s + (it.count || 0), 0)
-    return { label: w.label, total: w.total || 0, done: doneCount }
-  })
-  return buildSummaryTrendOption({ points, totalName: '变更次数', doneName: '已完成', unit: '次' })
-})
-
 // 类别 → 色板索引：按解析器 typeOrder 全局固定，保证饼图/标签/弹窗同类别同色
 const toneOf = (type) => Math.max(0, data.value?.typeOrder.indexOf(type) ?? 0)
 const PALETTE = [chartC.primary, chartC.success, chartC.warning, chartC.danger, chartC.accent, chartC.primaryL]
 const colorOf = (type) => PALETTE[toneOf(type) % PALETTE.length]
 
-// 各车间横向条形
-const factoryBarOption = computed(() => {
+// 各车间变更占比环形图（颜色按全期工厂顺序取 PALETTE，与趋势图堆柱保持一致）
+const factoryPieOption = computed(() => {
   const dist = scopeStat.value.factoryDist
+  const facs = data.value?.factories || []
   return {
-    grid: gridStyle({ left: 8, right: 44, top: 8, bottom: 0, containLabel: true }),
-    tooltip: tooltipStyle({ trigger: 'axis', axisPointer: { type: 'shadow' } }),
-    xAxis: { type: 'value', name: '变更次数', splitLine: { show: false }, axisLabel: { show: false }, axisLine: { show: false } },
-    yAxis: {
-      type: 'category',
-      data: dist.map((d) => d.name),
-      inverse: true,
-      ...axisStyle(),
-    },
+    tooltip: tooltipStyle({ trigger: 'item', formatter: '{b}: {c}次 ({d}%)' }),
+    legend: legendStyle({ bottom: 0, left: 'center', itemWidth: 10, itemHeight: 10 }),
     series: [{
-      type: 'bar',
-      data: dist.map((d) => d.count),
-      barWidth: 14,
-      itemStyle: {
-        borderRadius: [0, 7, 7, 0],
-        color: {
-          type: 'linear', x: 0, y: 0, x2: 1, y2: 0,
-          colorStops: [
-            { offset: 0, color: chartC.primary },
-            { offset: 1, color: chartC.primaryL },
-          ],
-        },
-      },
-      label: { show: true, position: 'right', formatter: '{c} 次', color: 'var(--color-text-secondary)', fontSize: 12 },
+      type: 'pie',
+      radius: ['42%', '68%'],
+      center: ['50%', '44%'],
+      avoidLabelOverlap: true,
+      itemStyle: { borderColor: 'transparent', borderWidth: 2 },
+      label: { color: 'var(--color-text-secondary)', fontSize: 11, formatter: '{b} {d}%' },
+      labelLine: { lineStyle: { color: 'var(--chart-axis-line)' } },
+      data: dist.map((d) => ({
+        name: d.name,
+        value: d.count,
+        itemStyle: { color: PALETTE[Math.max(0, facs.indexOf(d.name)) % PALETTE.length] },
+      })),
     }],
   }
 })
 
-// 趋势：按维度切换周/月，各工厂堆叠（工厂序列为全期工厂，新工厂自动出现）
+// 趋势：按维度切换周/月；各工厂堆叠柱（柱高=该周期变更总数），叠加"完成率"折线（右轴百分比）+ 柱顶总数
 const trendOption = computed(() => {
   const ts = trendSeries.value
   const facs = data.value?.factories || []
+  const items = data.value?.items || []
+  const totals = ts.map((w) => w.total || 0)
+  const doneByKey = ts.map((w) => items
+    .filter((it) => (dimension.value === 'month' ? it.month : it.week) === w.key)
+    .filter((it) => it.done)
+    .reduce((s, it) => s + (it.count || 0), 0))
+  const rateByKey = doneByKey.map((d, i) => (totals[i] ? Math.round((d / totals[i]) * 100) : 0))
+  const barW = Math.max(14, Math.min(22, Math.round(220 / Math.max(1, ts.length))))
   return {
-    grid: gridStyle({ top: 30 }),
-    tooltip: tooltipStyle({ trigger: 'axis' }),
-    legend: legendStyle({ top: 0, right: 8, itemWidth: 10, itemHeight: 10 }),
+    grid: gridStyle({ top: 52, right: 24 }),
+    tooltip: tooltipStyle({
+      trigger: 'axis',
+      formatter: (params) => {
+        if (!params?.length) return ''
+        const name = escapeHtml(String(params[0].axisValueLabel ?? ''))
+        const rows = params
+          .filter((p) => p.seriesName !== '总数')
+          .map((p) => {
+            const isRate = p.seriesName === '完成率'
+            const val = isRate ? `${p.value}%` : `${p.value} 次`
+            return `${p.marker}${escapeHtml(p.seriesName)}：${val}`
+          })
+        return `${name}<br/>${rows.join('<br/>')}`
+      },
+    }),
+    legend: legendStyle({ top: 0, left: 'center', itemWidth: 10, itemHeight: 10, data: [...facs, '完成率'] }),
     xAxis: { type: 'category', data: ts.map((w) => w.label), ...axisStyle() },
-    yAxis: { type: 'value', name: '变更次数', ...valueAxisStyle() },
-    series: facs.map((f, i) => ({
-      name: f,
-      type: 'bar',
-      stack: 'total',
-      barWidth: Math.max(14, Math.min(22, Math.round(220 / Math.max(1, ts.length)))),
-      emphasis: { focus: 'series' },
-      data: ts.map((w) => w.byFactory[f] || 0),
-      itemStyle: { color: PALETTE[i % PALETTE.length], borderRadius: i === facs.length - 1 ? [4, 4, 0, 0] : 0 },
-    })),
+    yAxis: [
+      { type: 'value', name: '变更次数', ...valueAxisStyle() },
+      {
+        type: 'value', min: 0, max: 100, interval: 25,
+        ...valueAxisStyle({ splitLine: { show: false } }),
+        axisLabel: { color: chartC.textMuted, fontSize: 11, formatter: '{value}%' },
+      },
+    ],
+    series: [
+      ...facs.map((f, i) => ({
+        name: f,
+        type: 'bar',
+        stack: 'total',
+        barWidth: barW,
+        emphasis: { focus: 'series' },
+        data: ts.map((w) => w.byFactory[f] || 0),
+        itemStyle: { color: PALETTE[i % PALETTE.length], borderRadius: i === facs.length - 1 ? [4, 4, 0, 0] : 0 },
+      })),
+      // 透明柱：仅用于在堆顶显示该周期总数，不参与图例/tooltip
+      {
+        name: '总数', type: 'bar', stack: 'total', barWidth: barW,
+        data: totals.map(() => 0),
+        itemStyle: { color: 'transparent' },
+        label: { show: true, position: 'top', color: chartC.text, fontSize: 11, fontWeight: 600,
+          formatter: (p) => totals[p.dataIndex] ?? '' },
+        tooltip: { show: false },
+        z: 1,
+      },
+      // 完成率折线（右轴百分比）；百分比由右轴刻度体现，不在顶部标注以避免与图例拥挤
+      {
+        name: '完成率', type: 'line', yAxisIndex: 1, data: rateByKey,
+        smooth: true, symbol: 'circle', symbolSize: 7, z: 3,
+        lineStyle: { color: chartC.accent, width: 2 },
+        itemStyle: { color: chartC.accent },
+        label: { show: false },
+      },
+    ],
   }
 })
 
@@ -466,13 +485,13 @@ const summary = computed(() => {
   margin-top: 10px;
 }
 
-/* 两行三列：行1=车间数量/变更趋势/类型分布，行2=汇总趋势/车间摘要/关键事实 */
+/* 两行三列：左列=车间数量/车间摘要，中列=变更趋势独占两行，右列=类型分布/关键事实 */
 .chg-main-grid {
   flex: 1;
   min-height: 0;
   margin-top: 12px;
   display: grid;
-  grid-template-columns: 1.05fr 1.2fr 1fr;
+  grid-template-columns: 1fr 1.25fr 1fr;
   grid-template-rows: 1fr 1fr;
   gap: 12px;
 }
@@ -484,12 +503,11 @@ const summary = computed(() => {
   flex-direction: column;
 }
 
-.chg-panel-factory      { grid-column: 1; grid-row: 1; }
-.chg-panel-trend        { grid-column: 2; grid-row: 1; }
-.chg-panel-type         { grid-column: 3; grid-row: 1; }
-.chg-panel-summarytrend { grid-column: 1; grid-row: 2; }
-.chg-panel-summary      { grid-column: 2; grid-row: 2; }
-.chg-panel-facts        { grid-column: 3; grid-row: 2; }
+.chg-panel-factory { grid-column: 1; grid-row: 1; }
+.chg-panel-trend   { grid-column: 2; grid-row: 1 / span 2; }
+.chg-panel-type    { grid-column: 3; grid-row: 1; }
+.chg-panel-summary { grid-column: 1; grid-row: 2; }
+.chg-panel-facts   { grid-column: 3; grid-row: 2; }
 
 .chg-chart {
   flex: 1;
