@@ -81,10 +81,12 @@ export async function parseQualityCloseRate() {
     else break
   }
 
-  // 3. 连续 N 周趋势（默认 6 周，不足时取有数据的周）
+  // 3. 全年有效周的累计快照：合计行 + 各车间行。
+  //    源数据本身就是逐周累加的堆积数据；页面按周/月聚合后只取最近 7 个周期展示，
+  //    因此这里不再截取最近 12 周，避免月度视图因数据窗口不足而只显示 3 个月。
   const trendWeeks = []
-  const startW = Math.max(validCws[0], currentCw - (consecutiveWeeks > 0 ? Math.min(consecutiveWeeks, 6) - 1 : 5))
-  for (let w = currentCw - 5; w <= currentCw; w++) {
+  const workshopTrend = Object.fromEntries(WORKSHOPS.map(ws => [ws.key, []]))
+  for (const w of validCws) {
     const col = cwColMap[w]
     if (!col) continue
     const due = Math.round(toNum(cellAt(sheet, `${col}${DUE_ROW}`)))
@@ -98,6 +100,15 @@ export async function parseQualityCloseRate() {
       actual,
       rate: rate <= 1 ? rate * 100 : rate,
     })
+    for (const ws of WORKSHOPS) {
+      workshopTrend[ws.key].push({
+        cw: w,
+        label: `CW${w}`,
+        total: Math.round(toNum(cellAt(sheet, `${col}${ws.startRow}`))),
+        due: Math.round(toNum(cellAt(sheet, `${col}${ws.startRow + 1}`))),
+        actual: Math.round(toNum(cellAt(sheet, `${col}${ws.startRow + 2}`))),
+      })
+    }
   }
 
   // 4. KPI 数据
@@ -159,6 +170,7 @@ export async function parseQualityCloseRate() {
     lastCw,
     kpi,
     trendWeeks,
+    workshopTrend,
     workshops,
     mainWorkshop,
     scope,

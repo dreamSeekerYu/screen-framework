@@ -28,20 +28,17 @@
 
     <!-- 主体网格：复用 ScreenCard -->
     <div class="q-main-grid">
-      <!-- 累计闭环趋势（跨两行） -->
+      <!-- 累计闭环趋势（跨两行）：跟随主页周/月切换，汇总口径堆积 -->
       <ScreenCard class="q-panel q-panel-trend" :show-corners="false">
         <template #title>
           <div class="q-panel-title">累计闭环趋势</div>
         </template>
         <template #subTitle>
-          <div class="q-trend-legend">
-            <div class="q-legend-item"><span class="q-ldot q-ldot-gray"></span>到期关闭数量</div>
-            <div class="q-legend-item"><span class="q-ldot q-ldot-green"></span>实际关闭数量</div>
-            <div class="q-legend-item"><span class="q-lline q-lline-red"></span>按期闭环率</div>
-          </div>
+          <div class="q-panel-sub">近 {{ closeTrend.points.length }} {{ dimension === 'month' ? '月' : '周' }} · 三指标堆积对比</div>
         </template>
         <template #extra>
-          <StatusTag type="success" effect="light" size="small" :text="`连续${closeData.kpi.consecutiveWeeks}周100%`" />
+          <StatusTag type="success" effect="light" size="small"
+                     :text="`实际关闭 ${closeTrend.latest?.actual?.cumulative || 0} 件`" />
         </template>
         <div class="q-chart">
           <BaseChart :option="trendChartOption" />
@@ -71,10 +68,15 @@
           <div class="q-panel-title">车间闭环达成</div>
         </template>
         <template #subTitle>
-          <div class="q-panel-sub">到期/实际关闭数量对比</div>
+          <div class="q-panel-sub">
+            {{ periodLabel }}<span v-if="workshopDataPeriod && workshopDataPeriod !== periodLabel" class="ws-data-period">（数据截至 {{ workshopDataPeriod }}）</span> · 累计关闭堆积
+            <span class="ws-legend"><i class="ws-legend__base"></i>往期累计</span>
+            <span class="ws-legend"><i class="ws-legend__new"></i>本期新增</span>
+          </div>
         </template>
         <template #extra>
-          <StatusTag type="info" effect="light" size="small" text="全车间达标" />
+          <StatusTag type="success" effect="light" size="small"
+            :text="`本期新增 ${workshopNewTotal} 件`" />
         </template>
         <div class="q-chart">
           <BaseChart :option="workshopBarOption" />
@@ -94,7 +96,7 @@
           <StatusTag type="info" effect="light" size="small"
             :text="`${periodStats.done}/${periodStats.count}已完成`" />
         </template>
-        <WeekProgressList :items="periodItems" :total="periodStats.count"
+        <WeekProgressList :items="sortedPeriodItems" :total="periodStats.count"
           :done="periodStats.done" @select="openIssueDetail" />
       </ScreenCard>
 
@@ -137,8 +139,10 @@ import WeekProgressList from '@/components/common/WeekProgressList.vue'
 import QualityIssueDetail from '@/components/common/QualityIssueDetail.vue'
 import { parseQualityCloseRate } from '@/utils/parseQualityCloseRate.js'
 import { parseQualityIssues } from '@/utils/parseQualityIssue.js'
-import { getCssVar } from '@/utils/color.js'
-import { chartC, tooltipStyle } from '@/utils/chartTheme.js'
+import { weekNoOf, weekToMonth } from '@/utils/period.js'
+import {
+  chartC, tooltipStyle, legendStyle, gridStyle, axisStyle, valueAxisStyle, paletteAt,
+} from '@/utils/chartTheme.js'
 import { sanitizeHtml, escapeHtml } from '@/utils/html.js'
 
 const loading = ref(true)
@@ -205,6 +209,11 @@ const periodItems = computed(() => {
     ? issueData.value.items.filter((it) => it.month === selectedPeriod.value)
     : issueData.value.items.filter((it) => it.cwLabel === selectedPeriod.value)
 })
+// 进度列表排序：超期最优先、未完成（推进中）居中、已完成置底；同状态保持原有顺序
+const PROGRESS_STATUS_ORDER = { overdue: 0, doing: 1, done: 2 }
+const sortedPeriodItems = computed(() => [...periodItems.value].sort((a, b) =>
+  (PROGRESS_STATUS_ORDER[a.status] ?? 1) - (PROGRESS_STATUS_ORDER[b.status] ?? 1)))
+
 const periodStats = computed(() => {
   const list = periodItems.value
   const done = list.filter((i) => i.status === 'done').length
@@ -220,24 +229,91 @@ const periodTypeDist = computed(() => {
 })
 const periodMainType = computed(() => periodTypeDist.value[0] || null)
 
+/* ============ KPI 联动：按当前选中的周/月周期取累计快照 ============ */
+// 源数据逐周累加，按维度展开后周度=该周快照、月度=该月最后一个快照（月末累计）
+const allPeriodSnapshots = computed(() => {
+  const snapshots = closeData.value?.trendWeeks || []
+  if (!snapshots.length) return []
+  if (dimension.value === 'month') {
+    const byMonth = new Map()
+    snapshots.forEach(s => {
+      const key = weekToMonth(weekNoOf(s.label))
+      if (key) byMonth.set(key, { ...s, label: key })
+    })
+    return [...byMonth.keys()].sort().map(key => byMonth.get(key))
+  }
+  return snapshots.map(s => ({ ...s }))
+})
+
+const kpiSnapshot = computed(() => {
+  const list = allPeriodSnapshots.value
+  if (!list.length) return null
+  const found = list.findIndex(p => p.label === periodLabel.value)
+  const idx = found >= 0 ? found : list.length - 1
+  const point = list[idx]
+  const dataPeriod = point.label
+  const dataMismatch = found < 0 && periodLabel.value !== allLabel.value
+
+  // 连续按期闭环：从当前周期往前数闭环率 100% 的连续周期
+  let consecutive = 0
+  for (let i = idx; i >= 0; i--) {
+    if (Number(list[i].rate) >= 100) consecutive++
+    else break
+  }
+  const startLabel = consecutive ? list[idx - consecutive + 1].label : dataPeriod
+  const periodUnit = dimension.value === 'month' ? '月' : '周'
+
+  // 涉及范围：按对应周期各车间累计快照中总数>0 的车间动态统计
+  const wsTrend = closeData.value?.workshopTrend || {}
+  const activeWs = Object.entries(wsTrend).filter(([, rows]) => {
+    const hit = dimension.value === 'month'
+      ? rows.filter(r => weekToMonth(weekNoOf(r.label)) === dataPeriod).pop()
+      : rows.find(r => r.cw === weekNoOf(dataPeriod))
+    return Number(hit?.total) > 0
+  }).map(([key]) => key)
+  const due = Number(point.due) || 0
+  const actual = Number(point.actual) || 0
+  return {
+    ...point,
+    dataPeriod,
+    dataMismatch,
+    consecutive,
+    periodUnit,
+    range: `${startLabel}—${dataPeriod}`,
+    consecutiveText: consecutive > 0
+      ? `${startLabel}—${dataPeriod} 连续${consecutive}${periodUnit}`
+      : `${dataPeriod} 未连续达标`,
+    rate: Math.round(Number(point.rate) || 0),
+    due,
+    actual,
+    overdue: Math.max(0, due - actual),
+    scope: {
+      workshopCount: activeWs.length,
+      lineCount: activeWs.length,
+      text: activeWs.join('/') || '—',
+    },
+  }
+})
+
 // KPI 卡片配置（复用 StatCard kpi-top 主题）
 const kpiCards = computed(() => {
-  if (!closeData.value) return []
-  const c = closeData.value
-  const k = c.kpi
+  const s = kpiSnapshot.value
+  if (!closeData.value || !s) return []
+  const word = dimension.value === 'month' ? '本月' : '本周'
+  const mismatch = s.dataMismatch ? `（数据截至 ${s.dataPeriod}）` : ''
   return [
     {
       status: 'success', title: '连续按期闭环率',
-      sub: `${k.periodRange} 连续${k.consecutiveWeeks}周`,
-      value: k.consecutiveRate, unit: '%', countUp: true,
+      sub: `${s.consecutiveText}${mismatch}`,
+      value: s.rate, unit: '%', countUp: true,
     },
     {
       status: 'primary', title: '累计闭环重大异常',
-      sub: '到期关闭=实际关闭',
-      value: k.cumulativeClosed, unit: '件', countUp: true,
+      sub: `${s.dataPeriod} · 到期关闭=实际关闭`,
+      value: s.actual, unit: '件', countUp: true,
     },
     {
-      status: 'warning', title: `${periodWord.value}新增大异常`,
+      status: 'warning', title: `${word}新增大异常`,
       sub: `${periodLabel.value} 新增`,
       value: periodStats.value.count, unit: '件', countUp: true,
     },
@@ -248,16 +324,12 @@ const kpiCards = computed(() => {
     },
     {
       status: 'purple', title: '涉及范围',
-      sub: `${c.scope.workshopCount} 车间 · ${c.scope.lineCount} 线体`,
-      value: c.scope.text, countUp: false,
+      sub: `${s.scope.workshopCount} 车间 · ${s.scope.lineCount} 线体`,
+      value: s.scope.text, countUp: false,
     },
   ]
 })
 
-const periodRange = computed(() => {
-  if (!closeData.value) return ''
-  return closeData.value.kpi.periodRange.replace('—', ' — ')
-})
 const updateTime = computed(() => {
   const d = new Date()
   const pad = (n) => String(n).padStart(2, '0')
@@ -266,10 +338,8 @@ const updateTime = computed(() => {
 
 const summaryText = computed(() => {
   if (!closeData.value || !issueData.value) return ''
-  const c = closeData.value
   const i = issueData.value
-  const m6 = c.workshops.find((w) => w.key === 'M6')
-  const m6Ratio = c.kpi.cumulativeClosed && m6 ? Math.round((m6.actual / c.kpi.cumulativeClosed) * 100) : 0
+  const s = kpiSnapshot.value
   const m6New = periodItems.value.filter((x) => x.workshop === 'M6').length
   const m6NewRatio = periodStats.value.count ? Math.round(m6New / periodStats.value.count * 100) : 0
   const typeDist = {}
@@ -278,14 +348,19 @@ const summaryText = computed(() => {
   const typeStr = topType ? `${topType[0]}${topType[1]}件` : '—'
   const leakOutCount = periodItems.value.filter((it) => String(it.leakOut).includes('是')).length
   const conclusion = leakOutCount === 0 ? '所有异常均制定永久对策，无流出风险' : `存在 ${leakOutCount} 项流出风险，需重点跟踪闭环`
-  return `<strong>连续${escapeHtml(c.kpi.consecutiveWeeks)}周实现100%按期闭环</strong>，累计关闭${escapeHtml(c.kpi.cumulativeClosed)}件零超期；${escapeHtml(periodWord.value)}新增${escapeHtml(periodStats.value.count)}件，${m6 ? `${escapeHtml(m6.key)}车间${m6New}件（${m6NewRatio}%），` : ''}异常类型集中在${escapeHtml(typeStr)}；${escapeHtml(conclusion)}。`
+  const headline = s && s.consecutive > 0
+    ? `连续${s.consecutive}${s.periodUnit}实现100%按期闭环`
+    : `${s ? s.dataPeriod : ''}按期闭环率${s ? s.rate : 0}%`
+  const overdueText = s && s.overdue === 0 ? '零超期' : `超期${s ? s.overdue : 0}件`
+  return `<strong>${escapeHtml(headline)}</strong>，${s ? escapeHtml(s.dataPeriod) : ''}累计关闭${escapeHtml(s ? s.actual : 0)}件${escapeHtml(overdueText)}；${escapeHtml(periodWord.value)}新增${escapeHtml(periodStats.value.count)}件，${m6New ? `M6车间${m6New}件（${m6NewRatio}%），` : ''}异常类型集中在${escapeHtml(typeStr)}；${escapeHtml(conclusion)}。`
 })
 
 // 摘要标签（交给 SummaryBar 内的 StatusTag 渲染）
 const summaryTags = computed(() => {
   const base = { type: 'info', effect: 'plain', size: 'small' }
-  const tags = [{ ...base, text: '100%按期闭环' }]
-  if (closeData.value?.kpi.overdue === 0) tags.push({ ...base, text: '零超期' })
+  const s = kpiSnapshot.value
+  const tags = [{ ...base, text: s ? `${s.rate}%按期闭环` : '100%按期闭环' }]
+  if (s && s.overdue === 0) tags.push({ ...base, text: '零超期' })
   if (issueData.value?.facts.permanentRate === 100) tags.push({ ...base, text: '永久对策全覆盖' })
   if (issueData.value?.facts.leakOutCount === 0) tags.push({ ...base, text: '零流出' })
   return tags
@@ -293,10 +368,14 @@ const summaryTags = computed(() => {
 
 const facts = computed(() => {
   if (!closeData.value || !issueData.value) return []
-  const c = closeData.value
   const i = issueData.value
-  const m6 = c.workshops.find((w) => w.key === 'M6')
-  const m6Ratio = c.kpi.cumulativeClosed && m6 ? Math.round((m6.actual / c.kpi.cumulativeClosed) * 100) : 0
+  const s = kpiSnapshot.value
+  const m6Rows = closeData.value?.workshopTrend?.M6 || []
+  const m6Snapshot = dimension.value === 'month'
+    ? m6Rows.filter(r => weekToMonth(weekNoOf(r.label)) === s?.dataPeriod).pop()
+    : m6Rows.find(r => r.cw === weekNoOf(s?.dataPeriod || ''))
+  const m6Actual = Number(m6Snapshot?.actual) || 0
+  const m6Ratio = s?.actual ? Math.round(m6Actual / s.actual * 100) : 0
   const m6New = periodItems.value.filter((x) => x.workshop === 'M6').length
   const m6NewRatio = periodStats.value.count ? Math.round(m6New / periodStats.value.count * 100) : 0
   // 业务字段统一转义后再拼进模板，避免 Excel 来源数据注入；<b> 等安全标签由 sanitizeHtml 白名单保留
@@ -315,120 +394,165 @@ const facts = computed(() => {
   const leakOutText = leakOutCount === 0
     ? '所有异常均在厂内检出，未发生客户端流出事故'
     : `本期 ${leakOutCount} 项存在流出风险，需重点跟踪`
+  const firstFact = s && s.consecutive > 0
+    ? `<b>连续${safe(s.consecutive)}${safe(s.periodUnit)}100%闭环：</b>${safe(s.range)}到期${safe(s.due)}件，实际关闭${safe(s.actual)}件，${s.overdue === 0 ? '零超期' : `超期${safe(s.overdue)}件`}`
+    : `<b>${safe(s ? s.dataPeriod : '')}按期闭环：</b>按期闭环率${safe(s ? s.rate : 0)}%，到期${safe(s ? s.due : 0)}件，实际关闭${safe(s ? s.actual : 0)}件`
   return [
-    { color: 'var(--color-success)', text: `<b>连续${safe(c.kpi.consecutiveWeeks)}周100%闭环：</b>${safe(c.kpi.periodRange)}到期${safe(c.kpi.weekDue)}件，实际关闭${safe(c.kpi.cumulativeClosed)}件，零超期` },
-    { color: 'var(--color-warning)', text: `<b>${safe(m6 ? m6.key : 'M6')}为重点车间：</b>累计${safe(m6 ? m6.actual : 0)}件占${m6Ratio}%，${safe(periodWord.value)}${m6New}件占新增${m6NewRatio}%` },
+    { color: 'var(--color-success)', text: firstFact },
+    { color: 'var(--color-warning)', text: `<b>M6为重点车间：</b>${safe(s ? s.dataPeriod : '')}累计${m6Actual}件占${m6Ratio}%，${safe(periodWord.value)}${m6New}件占新增${m6NewRatio}%` },
     { color: 'var(--color-primary)', text: `<b>异常类型集中：</b>${typeText}` },
     { color: 'var(--color-accent)', text: `<b>永久对策${permanentRate}%覆盖：</b>${permanentText}` },
     { color: 'var(--chart-text-muted)', text: `<b>${leakOutCount === 0 ? '零流出' : leakOutCount + '项流出风险'}：</b>${leakOutText}` },
   ].map(f => ({ ...f, text: sanitizeHtml(f.text) }))
 })
 
-// ========== 图表配置（对齐原型） ==========
-const trendChartOption = computed(() => {
-  if (!closeData.value) return {}
-  const weeks = closeData.value.trendWeeks
-  // Y 轴范围随数据自适应，避免数据增减后被固定刻度裁切
-  const counts = weeks.flatMap(w => [w.due, w.actual]).filter(n => typeof n === 'number' && isFinite(n))
-  const minCount = counts.length ? Math.min(...counts) : 0
-  const maxCount = counts.length ? Math.max(...counts) : 0
-  const step = Math.max(10, Math.ceil((maxCount - minCount) / 4 / 10) * 10)
-  const axisMin = Math.max(0, Math.floor((minCount - step) / step) * step)
-  const axisMax = Math.ceil((maxCount + step) / step) * step
-  const rates = weeks.map(w => w.rate).filter(n => typeof n === 'number' && isFinite(n))
-  const rateMax = rates.length ? Math.min(100, Math.max(...rates)) : 100
-  const COLOR = {
-    gray: chartC.axisLine, grayDark: chartC.textMuted,
-    green: chartC.success, greenDark: chartC.success, greenLight: 'color-mix(in srgb, var(--color-success) 55%, #ffffff)',
-    red: chartC.danger, text: chartC.text, textLight: 'var(--color-text-secondary)', axis: chartC.axisLine, split: chartC.splitLine,
+// ========== 累计闭环趋势：X 轴周/月，每周期三根堆积柱（往期累计 + 本期新增） ==========
+// 源数据「总数 / 到期 / 实际」均为逐周累加的累计数，本身即堆积数据。
+// 每个周期下：柱高 = 该周期累计值，底部段 = 上期累计，顶部亮色段 = 本期新增。
+// 周度按周展示；月度按 ISO 周归月（取每月最后一个快照），周/月切换只改变周期粒度。
+const CLOSE_FIELDS = [
+  { key: 'total', label: '总数', color: 'var(--color-primary)' },
+  { key: 'due', label: '到期闭环数量', color: 'var(--color-warning)' },
+  { key: 'actual', label: '实际关闭数量', color: 'var(--color-success)' },
+]
+const TREND_PERIOD_LIMIT = 7
+
+function buildCloseTrend(snapshots, dimension) {
+  if (!snapshots?.length) return { points: [], latest: null }
+  let points
+  if (dimension === 'month') {
+    const byMonth = new Map()
+    snapshots.forEach(s => {
+      const key = weekToMonth(weekNoOf(s.label))
+      if (key) byMonth.set(key, s) // 同月取最后一个快照（月末累计）
+    })
+    // 展开快照后再覆盖 label，避免快照自身的 CW 标签把月份标签冲掉
+    points = [...byMonth.keys()].sort().map(key => ({ ...byMonth.get(key), label: key }))
+  } else {
+    points = snapshots.map(s => ({ label: s.label, ...s }))
   }
+  points = points.slice(-TREND_PERIOD_LIMIT)
+  const rows = points.map((p, i) => {
+    const prev = i ? points[i - 1] : null
+    const row = { label: p.label, rate: Math.round(Number(p.rate) || 0) }
+    CLOSE_FIELDS.forEach(f => {
+      const cumulative = Number(p[f.key]) || 0
+      const base = prev ? Number(prev[f.key]) || 0 : 0
+      row[f.key] = {
+        cumulative,
+        base,
+        increment: Math.max(0, cumulative - base),
+      }
+    })
+    return row
+  })
+  return { points: rows, latest: rows[rows.length - 1] || null }
+}
+
+const closeTrend = computed(() => buildCloseTrend(closeData.value?.trendWeeks || [], dimension.value))
+
+const trendChartOption = computed(() => {
+  const { points } = closeTrend.value
+  if (!points.length) return {}
+  const series = []
+  CLOSE_FIELDS.forEach((f) => {
+    // 底部：上期累计（浅色底段）；首周期 base=0，整根柱即本期新增
+    series.push({
+      name: `__base_${f.key}`,
+      type: 'bar', stack: f.key, barWidth: 16,
+      data: points.map(r => r[f.key].base),
+      itemStyle: {
+        color: `color-mix(in srgb, ${f.color} 24%, var(--color-bg-card))`,
+        borderRadius: [0, 0, 0, 0],
+      },
+      emphasis: { focus: 'series' },
+      silent: true,
+    })
+    // 顶部：本期新增（亮色），柱顶标签仅显示本期新增数
+    series.push({
+      name: f.label,
+      type: 'bar', stack: f.key, barWidth: 16,
+      data: points.map(r => r[f.key].increment),
+      itemStyle: { color: f.color, borderRadius: [3, 3, 0, 0] },
+      emphasis: { focus: 'series' },
+      label: {
+        show: true, position: 'top', fontSize: 10, fontWeight: 700, color: chartC.text,
+        formatter: p => {
+          const inc = points[p.dataIndex]?.[f.key]?.increment ?? 0
+          return inc > 0 ? `+${inc}` : String(inc)
+        },
+      },
+    })
+  })
+  // 100% 参考底线（右轴，百分比）
+  series.push({
+    type: 'line', data: points.map(() => 100), yAxisIndex: 1,
+    lineStyle: { opacity: 0 }, symbol: 'none',
+    areaStyle: { color: 'color-mix(in srgb, var(--color-success) 5%, transparent)' },
+    z: 1, tooltip: { show: false }, silent: true,
+  })
+  // 按期闭环率折线（右轴，百分比），恢复原有闭环率展示
+  series.push({
+    name: '按期闭环率', type: 'line', yAxisIndex: 1, smooth: true,
+    symbol: 'circle', symbolSize: 7,
+    data: points.map(r => r.rate),
+    lineStyle: { color: chartC.danger, width: 2.5, type: 'dashed' },
+    itemStyle: {
+      color: chartC.danger, borderWidth: 2, borderColor: 'var(--color-bg-card)',
+      shadowColor: 'color-mix(in srgb, var(--color-danger) 40%, transparent)', shadowBlur: 6,
+    },
+    label: {
+      show: true, position: 'top', color: chartC.danger, fontSize: 10, fontWeight: 700,
+      formatter: '{c}%', offsetY: -4,
+    },
+    z: 6,
+  })
   return {
     animation: true,
-    animationDuration: 1200,
+    animationDuration: 1000,
     animationEasing: 'cubicOut',
     tooltip: tooltipStyle({
       trigger: 'axis',
-      axisPointer: { type: 'cross', crossStyle: { color: chartC.primary, opacity: 0.3, type: 'dashed' }, lineStyle: { color: chartC.primary, opacity: 0.3, type: 'dashed' } },
+      axisPointer: { type: 'shadow', shadowStyle: { color: 'color-mix(in srgb, var(--color-primary) 8%, transparent)' } },
       formatter: (params) => {
-        let html = `<div style="font-weight:700;margin-bottom:6px;color:var(--color-text-primary);font-size:13px">${params[0].axisValue}</div>`
-        params.forEach((p) => {
-          const unit = p.seriesName === '按期闭环率' ? '%' : '件'
+        const row = points[params[0]?.dataIndex ?? 0]
+        if (!row) return ''
+        let html = `<div style="font-weight:700;margin-bottom:6px;color:var(--color-text-primary);font-size:13px">${row.label}</div>`
+        CLOSE_FIELDS.forEach(f => {
+          const d = row[f.key]
           html += `<div style="display:flex;align-items:center;gap:6px;margin:3px 0">
-            <span style="width:8px;height:8px;border-radius:2px;background:${p.color};display:inline-block"></span>
-            <span style="color:var(--color-text-secondary)">${p.seriesName}</span>
-            <span style="margin-left:auto;font-weight:600;color:var(--color-text-primary)">${p.value}${unit}</span>
+            <span style="width:8px;height:8px;border-radius:2px;background:${f.color};display:inline-block"></span>
+            <span style="color:var(--color-text-secondary)">${f.label}</span>
+            <span style="margin-left:auto;font-weight:600;color:var(--color-text-primary)">累计 ${d.cumulative} · 本期 +${d.increment}</span>
           </div>`
         })
+        html += `<div style="display:flex;align-items:center;gap:6px;margin:6px 0 2px;padding-top:5px;border-top:1px solid var(--chart-split-line)">
+          <span style="width:8px;height:8px;border-radius:2px;background:${chartC.danger};display:inline-block"></span>
+          <span style="color:var(--color-text-secondary)">按期闭环率</span>
+          <span style="margin-left:auto;font-weight:600;color:var(--color-text-primary)">${row.rate}%</span>
+        </div>`
         return html
       },
     }),
-    grid: { top: 30, right: 55, bottom: 28, left: 45, containLabel: false },
+    legend: legendStyle({ top: 0, right: 8, data: [...CLOSE_FIELDS.map(f => f.label), '按期闭环率'] }),
+    grid: gridStyle({ top: 34, right: 28, bottom: 4, left: 8, containLabel: true }),
     xAxis: {
-      type: 'category', data: weeks.map(w => w.label),
-      axisLine: { lineStyle: { color: COLOR.grayDark, width: 1 } },
-      axisTick: { show: false },
-      axisLabel: { color: COLOR.textLight, fontSize: 11, fontWeight: 500 },
+      type: 'category', data: points.map(p => p.label), ...axisStyle(),
+      axisLabel: { color: chartC.textMuted, fontSize: 10, interval: 0 },
     },
     yAxis: [
-      {
-        type: 'value', name: '件', nameTextStyle: { color: COLOR.grayDark, fontSize: 10, padding: [0, 0, 0, -30] },
-        min: axisMin, max: axisMax, interval: step,
-        axisLine: { show: false }, axisTick: { show: false },
-        axisLabel: { color: COLOR.grayDark, fontSize: 10 },
-        splitLine: { lineStyle: { color: COLOR.split, type: 'dashed', opacity: 0.6 } },
-        splitArea: { show: false },
-      },
-      {
-        type: 'value', name: '%', nameTextStyle: { color: COLOR.grayDark, fontSize: 10, padding: [0, -30, 0, 0] },
-        min: 0, max: Math.max(100, Math.ceil((rateMax + 5) / 25) * 25), interval: 25,
-        axisLine: { show: false }, axisTick: { show: false },
-        axisLabel: { color: COLOR.grayDark, fontSize: 10, formatter: '{value}%' },
+      valueAxisStyle({
+        type: 'value', name: '件', minInterval: 1,
+        nameTextStyle: { color: chartC.textMuted, fontSize: 10 },
+      }),
+      valueAxisStyle({
+        type: 'value', name: '%', min: 0, max: 100, interval: 25,
+        nameTextStyle: { color: chartC.textMuted, fontSize: 10 },
+        axisLabel: { color: chartC.textMuted, fontSize: 10, formatter: '{value}%' },
         splitLine: { show: false },
-      },
+      }),
     ],
-    series: [
-      // 100%淡色底
-      {
-        type: 'line', data: Array(weeks.length).fill(100), yAxisIndex: 1,
-        lineStyle: { opacity: 0 }, symbol: 'none',
-        areaStyle: { color: 'color-mix(in srgb, var(--color-success) 5%, transparent)' },
-        z: 1, tooltip: { show: false }, silent: true,
-      },
-      // 到期柱
-      {
-        name: '到期关闭数量', type: 'bar', barWidth: 16, barGap: '10%',
-        data: weeks.map(w => w.due), z: 2,
-        itemStyle: {
-          borderRadius: [3, 3, 0, 0],
-          color: linearGradient(0, 0, 0, 1, [
-            { offset: 0, color: 'var(--chart-axis-line)' }, { offset: 0.5, color: 'var(--chart-axis-line)' }, { offset: 1, color: 'var(--chart-text-muted)' }
-          ]),
-        },
-      },
-      // 实际柱
-      {
-        name: '实际关闭数量', type: 'bar', barWidth: 16,
-        data: weeks.map(w => w.actual), z: 3,
-        itemStyle: {
-          borderRadius: [3, 3, 0, 0],
-          color: linearGradient(0, 0, 0, 1, [
-            { offset: 0, color: 'color-mix(in srgb, var(--color-success) 55%, #ffffff)' }, { offset: 0.4, color: 'var(--color-success)' }, { offset: 1, color: 'var(--color-success)' }
-          ]),
-          shadowColor: 'color-mix(in srgb, var(--color-success) 25%, transparent)', shadowBlur: 8, shadowOffsetY: 2,
-        },
-        label: { show: true, position: 'top', color: COLOR.greenDark, fontSize: 10, fontWeight: 700, formatter: p => p.value },
-      },
-      // 闭环率红线
-      {
-        name: '按期闭环率', type: 'line', yAxisIndex: 1, smooth: true,
-        symbol: 'circle', symbolSize: 7,
-        data: weeks.map(w => Math.round(w.rate)),
-        lineStyle: { color: COLOR.red, width: 2.5, type: 'dashed' },
-        itemStyle: { color: COLOR.red, borderWidth: 2, borderColor: 'var(--color-bg-card)', shadowColor: 'color-mix(in srgb, var(--color-danger) 40%, transparent)', shadowBlur: 6 },
-        label: { show: true, position: 'top', color: COLOR.red, fontSize: 10, fontWeight: 700, formatter: '{c}%', offsetY: -4 },
-        z: 5,
-      },
-    ],
+    series,
   }
 })
 
@@ -486,48 +610,117 @@ const typePieOption = computed(() => {
   }
 })
 
+// ========== 车间闭环达成：跟随主页周/月维度与选中周期，车间级累计 + 本期新增堆积 ==========
+// 源数据 workshopTrend 为各车间逐周累计快照；周度取选中周，月度取选中月的最后快照。
+// 每根条 = 上期累计（浅色底段）+ 本期新增（亮色顶段），X 轴件数 / Y 轴车间保持不变。
+const workshopStack = computed(() => {
+  const raw = closeData.value?.workshopTrend || {}
+  const dim = dimension.value
+  const sel = selectedPeriod.value
+  return Object.fromEntries(Object.entries(raw).map(([key, list]) => {
+    let points = list || []
+    if (dim === 'month') {
+      const byMonth = new Map()
+      points.forEach(s => {
+        const m = weekToMonth(weekNoOf(s.label))
+        if (m) byMonth.set(m, s) // 同月取最后快照（月末累计）
+      })
+      points = [...byMonth.keys()].sort().map(m => ({ ...byMonth.get(m), label: m }))
+    }
+    let idx = points.length - 1
+    if (sel && sel !== 'all') {
+      const target = dim === 'month' ? sel : weekNoOf(sel)
+      const found = points.findIndex(p => (dim === 'month' ? p.label === target : p.cw === target))
+      if (found >= 0) idx = found
+    }
+    const cur = points[idx] || {}
+    const prev = idx > 0 ? points[idx - 1] : null
+    const cumulative = Number(cur.actual) || 0
+    const base = Number(prev?.actual) || 0
+    const due = Number(cur.due) || 0
+    return [key, {
+      key,
+      name: `${key}集成`,
+      cumulative,
+      base,
+      increment: Math.max(0, cumulative - base),
+      due,
+      rate: due ? Math.min(100, Math.round(cumulative / due * 100)) : 0,
+      periodLabel: cur.label || '',
+    }]
+  }))
+})
+
+const workshopNewTotal = computed(() =>
+  Object.values(workshopStack.value).reduce((sum, w) => sum + w.increment, 0))
+// 实际取到的快照周期（选中的周/月若无数据时回退到最新快照，此处展示真实口径）
+const workshopDataPeriod = computed(() => Object.values(workshopStack.value)[0]?.periodLabel || '')
+
 const workshopBarOption = computed(() => {
   if (!closeData.value) return {}
-  const ws = [...closeData.value.workshops].reverse() // M6..A1
-  const names = ws.map(w => `${w.key}集成`)
-  const maxVal = Math.max(...ws.map(w => w.due)) + 20
+  const ws = Object.values(workshopStack.value).reverse() // M6..A1
+  const names = ws.map(w => w.name)
+  // 背景轨按各车间自身累计值绘制，让每条都接近填满，避免小车间条过短、大片留白
+  const maxVal = Math.max(20, ...ws.map(w => w.cumulative)) * 1.16
   return {
     animation: true, animationDuration: 1000, animationDelay: idx => idx * 80,
     tooltip: tooltipStyle({
       trigger: 'axis', axisPointer: { type: 'shadow', shadowStyle: { color: 'color-mix(in srgb, var(--color-primary) 4%, transparent)' } },
       formatter: (params) => {
-        const d = params[0]
-        const w = ws[d.dataIndex]
-        return `<div style="font-weight:600;color:var(--color-text-primary);margin-bottom:4px">${names[d.dataIndex]}</div>
-          <div>关闭 <strong style="color:var(--color-success)">${w.actual}件</strong>，达成率 <strong style="color:var(--color-success)">${w.rateText}</strong></div>`
+        const w = ws[params[0]?.dataIndex ?? 0]
+        if (!w) return ''
+        return `<div style="font-weight:600;color:var(--color-text-primary);margin-bottom:4px">${w.name}</div>
+          <div>累计关闭 <strong style="color:var(--color-success)">${w.cumulative}件</strong>，本期新增 <strong style="color:var(--color-success)">+${w.increment}件</strong></div>
+          <div>达成率 <strong style="color:var(--color-success)">${w.rate}%</strong> · ${w.periodLabel}</div>`
       },
     }),
-    grid: { top: 8, right: 80, bottom: 5, left: 58 },
+    grid: { top: 8, right: 92, bottom: 5, left: 58 },
     xAxis: { type: 'value', show: false, max: maxVal },
     yAxis: {
       type: 'category', data: names,
       axisLine: { show: false }, axisTick: { show: false },
-      axisLabel: { color: 'var(--chart-text)', fontSize: 11, fontWeight: 500 },
+      axisLabel: {
+        color: 'var(--chart-text)', fontSize: 11, fontWeight: 500, margin: 12,
+        formatter: name => `{${name.slice(0, 2).toLowerCase()}|●} ${name}`,
+        rich: {
+          a1: { color: '#1890ff', fontSize: 12 },
+          a2: { color: '#52c41a', fontSize: 12 },
+          a3: { color: '#faad14', fontSize: 12 },
+          m5: { color: '#722ed1', fontSize: 12 },
+          m6: { color: '#f5222d', fontSize: 12 },
+        },
+      },
     },
     series: [
-      // 灰色背景轨
-      { type: 'bar', data: ws.map(() => maxVal - 5), barWidth: 14, itemStyle: { color: 'var(--chart-empty)', borderRadius: 8 }, silent: true, z: 1, barGap: '-100%' },
-      // 光晕层
-      { type: 'bar', data: ws.map(w => w.actual), barWidth: 14, itemStyle: { color: 'color-mix(in srgb, var(--color-success) 15%, transparent)', borderRadius: 8 }, silent: true, z: 2, barGap: '-100%' },
-      // 主条
+      // 背景轨：贴合各车间自身累计值，条几乎填满，去掉大片空白
+      { type: 'bar', data: ws.map(w => w.cumulative), barWidth: 16, itemStyle: { color: 'color-mix(in srgb, var(--color-primary) 6%, transparent)', borderRadius: 8 }, silent: true, z: 1, barGap: '-100%' },
+      // 往期累计（浅蓝底段，与本期新增的绿色形成对比）
       {
-        type: 'bar', data: ws.map(w => w.actual), barWidth: 10, z: 3,
+        name: '往期累计', type: 'bar', stack: 'wsClose', barWidth: 12, barGap: '-100%',
+        data: ws.map(w => w.base), z: 3, silent: true,
+        itemStyle: { color: 'color-mix(in srgb, var(--color-primary) 32%, var(--color-bg-card))', borderRadius: [6, 0, 0, 6] },
+      },
+      // 本期新增（亮绿顶段）
+      {
+        name: '本期新增', type: 'bar', stack: 'wsClose', barWidth: 12, z: 4,
+        data: ws.map(w => w.increment),
         itemStyle: {
-          borderRadius: 6,
+          borderRadius: [0, 6, 6, 0],
           color: linearGradient(0, 0, 1, 0, [
             { offset: 0, color: 'var(--color-success)' }, { offset: 0.6, color: 'var(--color-success)' }, { offset: 1, color: 'color-mix(in srgb, var(--color-success) 55%, #ffffff)' }
           ]),
           shadowColor: 'color-mix(in srgb, var(--color-success) 20%, transparent)', shadowBlur: 6, shadowOffsetX: 2,
         },
         label: {
-          show: true, position: 'right',
-          formatter: (p) => `${ws[p.dataIndex].actual}件  ${ws[p.dataIndex].rateText}`,
-          color: 'var(--color-success)', fontSize: 10.5, fontWeight: 700, fontFamily: 'SF Mono, Consolas, monospace',
+          show: true, position: 'right', distance: 6,
+          formatter: (p) => {
+            const w = ws[p.dataIndex]
+            return `{main|${w.cumulative}件 · ${w.rate}%}{sub|  +${w.increment}}`
+          },
+          rich: {
+            main: { color: 'var(--color-success)', fontSize: 10.5, fontWeight: 700, fontFamily: 'SF Mono, Consolas, monospace' },
+            sub: { color: 'var(--color-primary)', fontSize: 10, fontWeight: 700, fontFamily: 'SF Mono, Consolas, monospace' },
+          },
         },
       },
     ],
@@ -803,67 +996,42 @@ function openIssueDetail(it) {
   font-weight: 400;
 }
 
+.ws-data-period {
+  color: var(--color-warning);
+  font-weight: 600;
+}
+
+.ws-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 10px;
+  white-space: nowrap;
+
+  &__base,
+  &__new {
+    width: 9px;
+    height: 9px;
+    border-radius: 2px;
+    display: inline-block;
+  }
+
+  &__base {
+    background: color-mix(in srgb, var(--color-primary) 32%, var(--color-bg-card));
+    border: 1px solid color-mix(in srgb, var(--color-primary) 45%, transparent);
+  }
+
+  &__new {
+    background: var(--color-success);
+    box-shadow: 0 0 4px color-mix(in srgb, var(--color-success) 40%, transparent);
+  }
+}
+
 .q-chart {
   flex: 1;
   min-height: 0;
   position: relative;
   z-index: 1;
-}
-
-// 趋势图图例（放在卡片副标题位置）
-.q-trend-legend {
-  display: flex;
-  gap: 14px;
-  font-size: 11px;
-  color: var(--color-text-secondary);
-  margin-top: 4px;
-}
-
-.q-legend-item {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.q-ldot {
-  width: 12px;
-  height: 8px;
-  border-radius: 2px;
-
-  &.q-ldot-gray {
-    background: var(--chart-text-muted);
-  }
-
-  &.q-ldot-green {
-    background: linear-gradient(180deg, color-mix(in srgb, var(--color-success) 55%, #ffffff), var(--color-success));
-    box-shadow: 0 1px 3px color-mix(in srgb, var(--color-success) 30%, transparent);
-  }
-}
-
-.q-lline {
-  width: 16px;
-  height: 2px;
-  border-radius: 1px;
-  position: relative;
-
-  &::after {
-    content: '';
-    position: absolute;
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    right: -3px;
-    top: -2px;
-  }
-
-  &.q-lline-red {
-    background: var(--color-danger);
-
-    &::after {
-      background: var(--color-danger);
-      box-shadow: 0 0 6px color-mix(in srgb, var(--color-danger) 50%, transparent);
-    }
-  }
 }
 
 // 关键事实列表
