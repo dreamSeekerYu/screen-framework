@@ -13,17 +13,11 @@
               </p>
             </div>
             <div class="dtd-head-actions">
-              <label class="dtd-period-wrap">
-                <span class="dtd-period-label">{{ dimension === 'week' ? '周次' : '月份' }}</span>
-                <PeriodSelect v-model="selectedPeriod" :options="periodSelectOptions" :all-label="allLabel"
-                              :title="`选择${dimension === 'week' ? '周次' : '月份'}`" />
-              </label>
-              <label class="dtd-period-wrap">
-                <span class="dtd-period-label">车间</span>
-                <PeriodSelect v-model="activeWorkshop" :options="workshopList" all-label="全部车间"
-                              title="选择车间" />
-              </label>
-              <button class="dtd-back" @click="close">返回大屏</button>
+              <DetailToolbar
+                :dimension="dimension"
+                v-model:period="selectedPeriod" :period-options="periodSelectOptions" :period-all-label="allLabel"
+                v-model:workshop="activeWorkshop" :workshop-options="workshopList" workshop-all-label="全部车间"
+                @back="close" />
             </div>
           </div>
 
@@ -189,6 +183,7 @@
 import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import Image from '@/components/common/Image.vue'
 import PeriodSelect from '@/components/common/PeriodSelect.vue'
+import DetailToolbar from '@/components/common/DetailToolbar.vue'
 import { previewImage } from '@/utils/imagePreview.js'
 import RichText from '@/components/common/RichText.vue'
 

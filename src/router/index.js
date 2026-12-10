@@ -32,6 +32,7 @@ const demoRoutes = [
   { path: '/tags', name: 'Tags', component: () => import('@/views/NewComp/Demo.vue'), meta: { title: '组件展示', noScale: true } },
   { path: '/c_q_Card', name: 'C_Q_Card', component: () => import('@/views/NewComp/CustomerQualityCard.vue'), meta: { title: '客户质量卡片', noScale: true } },
   { path: '/commoncomp', name: 'CommonComp', component: () => import('@/views/NewComp/CommonCompDemo.vue'), meta: { title: '通用组件展示', noScale: true } },
+  { path: '/docs', name: 'Docs', component: () => import('@/views/Docs/index.vue'), meta: { title: '组件规范站', noScale: true } },
 ]
 
 const routes = [...businessRoutes, ...demoRoutes]

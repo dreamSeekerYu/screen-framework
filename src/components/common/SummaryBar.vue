@@ -125,7 +125,7 @@ const onToneVar = computed(() => {
   /* 与全项目结论栏高度令牌保持一致，避免各页面横幅厚薄不一 */
   min-height: var(--summary-bar-height, 54px);
   padding: 12px 20px;
-  border-radius: 8px;
+  border-radius: var(--radius-control, 8px);
   color: var(--on-tone);
   font-size: 14px;
   font-weight: 500;

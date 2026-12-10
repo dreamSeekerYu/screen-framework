@@ -1,22 +1,24 @@
 <template>
-  <ScreenContainer v-if="!$route.meta?.noScale">
-    <router-view v-slot="{ Component }">
-      <!-- <div class="router-link-container">
+  <ErrorBoundary>
+    <ScreenContainer v-if="!$route.meta?.noScale">
+      <router-view v-slot="{ Component }">
+        <!-- <div class="router-link-container">
+          <RouterLink v-for="(route, index) in routeList" :key="index" :to="route.path"> {{ route.name }}</RouterLink>
+        </div> -->
+        <transition name="fade" mode="out-in">
+          <component :is="Component" />
+        </transition>
+      </router-view>
+    </ScreenContainer>
+    <div v-else class="full-page">
+      <div class="router-link-container full-page-links">
         <RouterLink v-for="(route, index) in routeList" :key="index" :to="route.path"> {{ route.name }}</RouterLink>
-      </div> -->
-      <transition name="fade" mode="out-in">
+      </div>
+      <router-view v-slot="{ Component }">
         <component :is="Component" />
-      </transition>
-    </router-view>
-  </ScreenContainer>
-  <div v-else class="full-page">
-    <div class="router-link-container full-page-links">
-      <RouterLink v-for="(route, index) in routeList" :key="index" :to="route.path"> {{ route.name }}</RouterLink>
+      </router-view>
     </div>
-    <router-view v-slot="{ Component }">
-      <component :is="Component" />
-    </router-view>
-  </div>
+  </ErrorBoundary>
   <!-- 全局动态导航器：Ctrl+K 唤起 -->
   <DynamicNavigator />
   <!-- 移动端 / 平板：右下角常驻【下一页】翻页箭头（桌面端自动不渲染） -->
@@ -25,11 +27,13 @@
 
 
 <script setup>
-import { ref, onMounted, watch } from 'vue'
+import { ref, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
+import { startRuntimeMonitor, stopRuntimeMonitor } from '@/composables/useRuntimeGuard.js'
 import ScreenContainer from '@/components/layout/ScreenContainer.vue'
 import DynamicNavigator from '@/components/common/DynamicNavigator.vue'
 import PagePager from '@/components/common/PagePager.vue'
+import ErrorBoundary from '@/components/common/ErrorBoundary.vue'
 import router from '@/router'
 import { RouterLink } from "vue-router";
 import { loadData, loadSheet, preloadAll } from '@/utils/dataLoader.js'
@@ -60,7 +64,12 @@ const updateBodyScroll = () => {
     document.documentElement.classList.remove('body-scrollable')
   }
 }
-onMounted(updateBodyScroll)
+onMounted(() => {
+  updateBodyScroll()
+  // 启动全局长跑巡检（内存趋势采样；只观测不干预业务定时器）
+  startRuntimeMonitor()
+})
+onUnmounted(stopRuntimeMonitor)
 watch(() => route.path, updateBodyScroll)
 // console.log(router.options.routes)
 

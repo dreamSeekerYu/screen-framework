@@ -32,6 +32,18 @@ const sheetCache = new Map()
 // 正在进行中的 fetch Promise（并发去重）
 const pending = new Map()
 
+// 缓存失效订阅者：数据缓存被清除时通知上层解析缓存（如 parsePack）一并失效
+const invalidationListeners = new Set()
+
+/**
+ * 数据版本戳：每次 clearCache 自增。
+ * 业务侧若把版本戳拼进请求 URL 或判断数据新鲜度，可直接读取该值。
+ */
+let dataVersion = 0
+export function getDataVersion() {
+  return dataVersion
+}
+
 function resolveFileName(name) {
   if (!name) return 'data.json'
   if (name.endsWith('.json')) return name
@@ -95,6 +107,52 @@ export function preloadAll() {
     loadData('pack'),
     loadData('plan'),
   ])
+}
+
+/**
+ * 清除数据缓存。
+ * @param {string} [name] 别名或文件名；省略则清空全部缓存。
+ *   - 指定名称时，仅移除该文件的原始缓存、相关 sheet 缓存与进行中的请求；
+ *   - 未指定时，清空 rawCache / sheetCache / pending。
+ * 清除后版本戳自增，并通知所有失效订阅者（上层解析缓存据此同步失效）。
+ */
+export function clearCache(name) {
+  if (name) {
+    const file = resolveFileName(name)
+    rawCache.delete(file)
+    pending.delete(file)
+    const prefix = `${file}#`
+    for (const key of sheetCache.keys()) {
+      if (key.startsWith(prefix)) sheetCache.delete(key)
+    }
+  } else {
+    rawCache.clear()
+    sheetCache.clear()
+    pending.clear()
+  }
+  dataVersion++
+  for (const cb of invalidationListeners) {
+    try { cb(name || null) } catch (e) { console.warn('[dataLoader] 失效订阅回调异常', e) }
+  }
+}
+
+/**
+ * 订阅缓存失效事件。返回取消订阅函数。
+ * 用于让基于原始数据的二次解析缓存（如 parsePack）在底层数据刷新时同步失效。
+ */
+export function onCacheInvalidated(cb) {
+  if (typeof cb !== 'function') return () => {}
+  invalidationListeners.add(cb)
+  return () => invalidationListeners.delete(cb)
+}
+
+/**
+ * 强制重新拉取并刷新指定数据（先清除缓存再加载）。
+ * 便于调试 / 热更新 / 数据变更后手动触发，无需刷新整页。
+ */
+export function reloadData(name = 'main') {
+  clearCache(name)
+  return loadData(name)
 }
 
 /**

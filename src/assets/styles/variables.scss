@@ -318,12 +318,27 @@ $header-height: 80px;
 $card-padding: 16px;
 $z-index-header: 100;
 
-// ========== 全项目布局令牌 ==========
-// 所有业务页统一引用，避免标题栏 / KPI / 结论栏 / 主体网格左右边界错位
+// ========== 全项目布局令牌（单一出口） ==========
+// 所有业务页统一引用，避免标题栏 / KPI / 结论栏 / 主体网格左右边界错位。
+// 新增页面只允许引用这些令牌，不得在页面内硬编码结构性间距/高度。
 :root {
+  // --- 页面级结构 ---
   --screen-gutter: 24px;          // 页面左右安全边距（与 ScreenHeader 标题左边界一致）
   --screen-section-gap: 12px;     // KPI / 结论栏 / 主体区之间的统一间距
   --screen-bottom-space: 12px;    // 页面底部安全边距
+
+  // --- 区块高度 ---
   --kpi-row-height: 96px;         // KPI 卡片行统一高度
   --summary-bar-height: 54px;     // 结论条统一高度
+  --card-header-height: 36px;     // ScreenCard 头部固定高度（消除有/无副标题的错位）
+  --control-height: 32px;         // 下拉/按钮等控件统一高度
+
+  // --- 弹窗内部次级间距（区别于页面级 gutter） ---
+  --dialog-pad-x: 22px;           // 弹窗内部左右内边距
+  --dialog-head-pad-y: 14px;      // 弹窗头部上下内边距
+  --control-pad-x: 14px;          // 按钮/控件水平内边距
+
+  // --- 卡片圆角 ---
+  --radius-card: 12px;            // 卡片/结论栏圆角
+  --radius-control: 8px;          // 按钮/输入框圆角
 }

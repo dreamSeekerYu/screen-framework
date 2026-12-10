@@ -1,6 +1,6 @@
 <template>
-  <div v-if="loading" class="question-screen question-loading">数据加载中...</div>
-  <div v-else-if="error" class="question-screen question-err">数据加载失败：{{ error }}</div>
+  <DataState v-if="loading" status="loading" />
+  <DataState v-else-if="error" status="error" :error-text="`数据加载失败：${error}`" retry @retry="loadData" />
 
   <div v-else class="question-screen">
     <ScreenHeader title="重大质量异常闭环率">
@@ -137,6 +137,7 @@ import DimensionSwitch from '@/components/common/DimensionSwitch.vue'
 import PeriodSelect from '@/components/common/PeriodSelect.vue'
 import WeekProgressList from '@/components/common/WeekProgressList.vue'
 import QualityIssueDetail from '@/components/common/QualityIssueDetail.vue'
+import DataState from '@/components/common/DataState.vue'
 import { parseQualityCloseRate } from '@/utils/parseQualityCloseRate.js'
 import { parseQualityIssues } from '@/utils/parseQualityIssue.js'
 import { weekNoOf, weekToMonth, limitPeriods } from '@/utils/period.js'
@@ -161,9 +162,9 @@ watch(detailVisible, (v) => {
   router.replace({ query: q }).catch(() => {})
 }, { immediate: false })
 
-onMounted(async () => {
-  // 支持 URL 参数直达弹窗（外部链接/收藏夹打开时）
-  if (route.query.detail === '1') detailVisible.value = true
+async function loadData() {
+  error.value = ''
+  loading.value = true
   try {
     const [close, issues] = await Promise.all([
       parseQualityCloseRate(),
@@ -178,6 +179,12 @@ onMounted(async () => {
   } finally {
     loading.value = false
   }
+}
+
+onMounted(() => {
+  // 支持 URL 参数直达弹窗（外部链接/收藏夹打开时）
+  if (route.query.detail === '1') detailVisible.value = true
+  loadData()
 })
 
 /* ============ 周期切换（周 / 月），默认选中最新周期 ============ */

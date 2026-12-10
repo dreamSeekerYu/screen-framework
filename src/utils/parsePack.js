@@ -16,7 +16,7 @@
  * 输出结构与页面（index.vue / PackDetail.vue）约定一致：
  *   { key, isM6, meta, weeks, months, metrics, models, note, kpi, trend, passRate }
  */
-import { loadData } from './dataLoader.js'
+import { loadData, onCacheInvalidated } from './dataLoader.js'
 
 /* ---------------- 列号 → 列字母（0 → A） ---------------- */
 function colName(i) {
@@ -376,6 +376,22 @@ function buildM6Trend(cust) {
 
 /** 缓存 */
 let _parsedCache = null
+
+/**
+ * 底层数据缓存失效时（clearCache / reloadData），同步清空解析缓存。
+ * PACK 数据一旦热更新，下次 loadPackData 会重新解析而非返回旧对象。
+ */
+onCacheInvalidated((name) => {
+  // name 为空表示全量清除；或明确清的是 pack 数据时才失效
+  if (!name || name === 'pack' || name === 'pack客户表现.json') {
+    _parsedCache = null
+  }
+})
+
+/** 供外部显式清空解析缓存 */
+export function clearParsedCache() {
+  _parsedCache = null
+}
 
 /**
  * 主入口：加载并返回完整 Pack 数据

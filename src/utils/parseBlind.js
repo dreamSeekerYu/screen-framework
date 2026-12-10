@@ -1,4 +1,5 @@
 import { attachRich, runsByLines } from './richText.js'
+import { pad2, text, norm, toNum, validText } from './parseBase.js'
 
 /**
  * ============================================================
@@ -24,21 +25,7 @@ import { attachRich, runsByLines } from './richText.js'
  *   兼容行内 `${表头}_images`、单元格 cell.images、sheet.images 三种来源。
  */
 
-const pad2 = n => String(n).padStart(2, '0')
-const text = v => (v == null ? '' : String(v).trim())
-const norm = v => text(v).replace(/\s+/g, '')
-const toNum = v => {
-  if (v == null || v === '') return 0
-  const n = Number(String(v).replace(/[^\d.\-]/g, ''))
-  return Number.isFinite(n) ? n : 0
-}
-const validText = v => {
-  const s = text(v)
-  if (!s) return ''
-  if (/^#(VALUE|N\/A|REF|DIV\/0|NAME|NUM|NULL)!?$/i.test(s)) return ''
-  if (/^(null|undefined|nan|—|-|\/)$/i.test(s)) return ''
-  return s
-}
+// 公共纯函数已从 parseBase 基座引入（pad2 / text / norm / toNum / validText）
 
 /* 列语义别名：仅用于识别列，不限制枚举取值（新增车间/岗位/状态自动纳入） */
 const COLUMNS = {

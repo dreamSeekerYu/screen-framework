@@ -211,6 +211,7 @@ import { parseQcData, parseLeaveRateTrend } from '@/utils/parseQc'
 import { parseQcTable } from '@/utils/parseQcTable'
 import { aggregateWeeks, percentOf } from '@/utils/trendDimension.js'
 import { chartC, axisStyle, valueAxisStyle, tooltipStyle, legendStyle, gridStyle, pieItemStyle, areaGradient, lineStyle, paletteAt } from '@/utils/chartTheme.js'
+import { createPieOpt } from '@/utils/chartFactory.js'
 
 // ============ 数据状态 ============
 const qc = reactive({})
@@ -359,19 +360,18 @@ const barOpt = computed(() => {
 
 const pieOpt = computed(() => {
   const shops = qc.shops || []
-  return {
-    tooltip: tooltipStyle({ trigger: 'item', formatter: '{b}: {c}人 ({d}%)' }),
-    legend: legendStyle({ bottom: 0, type: 'scroll', itemWidth: 10, itemHeight: 8 }),
-    series: [{
-      type: 'pie', radius: ['48%', '70%'], center: ['50%', '40%'],
-      avoidLabelOverlap: true, label: { show: true }, labelLine: { show: true },
-      itemStyle: pieItemStyle(),
-      data: shops.map((s, i) => ({
-        name: s.name + '车间', value: s.actual,
-        itemStyle: { color: paletteAt(i) },
-      })),
-    }],
-  }
+  // 使用项目级饼图工厂生成标准骨架，仅覆盖本卡片的差异项（中心上移 / 人数单位 / 标签细节）
+  return createPieOpt({
+    data: shops.map((s, i) => ({ name: s.name + '车间', value: s.actual, color: paletteAt(i) })),
+    extra: {
+      tooltip: tooltipStyle({ trigger: 'item', formatter: '{b}: {c}人 ({d}%)' }),
+      legend: legendStyle({ bottom: 0, type: 'scroll', itemWidth: 10, itemHeight: 8 }),
+      series: [{
+        radius: ['48%', '70%'], center: ['50%', '40%'],
+        label: { show: true }, labelLine: { show: true },
+      }],
+    },
+  })
 })
 
 const compareOpt = computed(() => {
@@ -650,7 +650,7 @@ onUnmounted(() => window.removeEventListener('keydown', onQcKeydown))
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
-  padding: 16px 22px 12px;
+  padding: 16px var(--dialog-pad-x, 22px) 12px;
 }
 
 .qc-title {
@@ -708,7 +708,7 @@ onUnmounted(() => window.removeEventListener('keydown', onQcKeydown))
   min-height: 0;
   overflow: auto;
   /* 不设 padding-bottom：overflow 容器底部内边距会显示滚动内容，导致吸底合计行下方漏出数据行 */
-  padding: 0 22px;
+  padding: 0 var(--dialog-pad-x, 22px);
 }
 
 /* Excel 原表还原表格：主体只还原「文本 + 字体颜色」，表头/合计/边框使用主题样式，
@@ -783,7 +783,7 @@ onUnmounted(() => window.removeEventListener('keydown', onQcKeydown))
   min-height: 36px;
   display: flex;
   align-items: center;
-  padding: 0 22px;
+  padding: 0 var(--dialog-pad-x, 22px);
   border-top: 1px solid var(--color-border-light);
   font-size: $font-xs;
   color: var(--color-text-muted);

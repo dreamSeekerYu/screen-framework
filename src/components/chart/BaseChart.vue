@@ -45,25 +45,37 @@ const initChart = () => {
     emit('chart-click', params)
   })
   
-  // 设置初始配置：先做数据量自适应，再解析主题变量
+  // 设置初始配置：renderOption 在 initChart 之后定义，此处直接内联等价逻辑
   if (props.option) {
     const resolvedOption = resolveCssVars(adaptChartOption(props.option))
     chartInstance.setOption(resolvedOption)
   }
-  
+
   // 控制加载动画
   if (props.loading) {
     chartInstance.showLoading()
   }
-  
+
   emit('chart-ready', chartInstance)
 }
 
-// 更新图表配置
-const updateChart = () => {
+// 统一渲染入口：先做数据量自适应，再解析主题变量，最后全量替换配置
+const renderOption = () => {
   if (!chartInstance || !props.option) return
   const resolvedOption = resolveCssVars(adaptChartOption(props.option))
+  // notMerge=true：全量替换，避免主题切换后残留旧系列的旧配色
   chartInstance.setOption(resolvedOption, true)
+}
+
+// 更新图表配置：一次数据流变化可能触发多次 deep watch，用 nextTick 合并为一次 setOption
+let updatePending = false
+const updateChart = () => {
+  if (updatePending) return
+  updatePending = true
+  nextTick(() => {
+    updatePending = false
+    renderOption()
+  })
 }
 
 // 响应窗口大小变化
@@ -71,13 +83,11 @@ const resizeChart = () => {
   chartInstance?.resize()
 }
 
-// 主题变化时重新渲染
+// 主题变化：复用现有实例，仅全量替换配置即可刷新主题色。
+// 相比 dispose→init，避免画布重建、事件重绑与切换闪烁，降低大屏长跑时的实例抖动。
 const handleThemeChange = () => {
   nextTick(() => {
-    if (chartInstance) {
-      chartInstance.dispose()
-      initChart()
-    }
+    renderOption()
   })
 }
 

@@ -16,15 +16,7 @@
  */
 
 import { attachRich, runsByLines } from './richText.js'
-
-const pad2 = n => String(n).padStart(2, '0')
-const text = v => (v == null ? '' : String(v).trim())
-const norm = v => text(v).replace(/\s+/g, '')
-const toNum = v => {
-  if (v == null || v === '') return 0
-  const n = Number(String(v).replace(/[^\d.\-]/g, ''))
-  return Number.isFinite(n) ? n : 0
-}
+import { pad2, text, norm, toNum } from './parseBase.js'
 const validText = v => {
   const s = text(v)
   if (!s) return ''

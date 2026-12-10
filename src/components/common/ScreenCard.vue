@@ -80,7 +80,7 @@ defineProps({
     display: flex;
     // 固定头部最小高度：无论是否有副标题，主体图表起始线保持一致
     align-items: center;
-    min-height: 36px;
+    min-height: var(--card-header-height, 36px);
     margin-bottom: $spacing-md;
     position: relative;
     flex-shrink: 0;
