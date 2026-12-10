@@ -15,21 +15,8 @@
     </ScreenHeader>
 
     <!-- 加载态 -->
-    <div v-if="loading" class="state-box">
-      <div class="state-text">数据加载中…</div>
-    </div>
-
-    <!-- 错误态 -->
-    <div v-else-if="error" class="state-box">
-      <div class="state-text">数据加载失败：{{ error }}</div>
-    </div>
-
-    <!-- 空态 -->
-    <div v-else-if="!parsed || !parsed.weeks.length" class="state-box">
-      <div class="state-text">暂无周度思考数据</div>
-    </div>
-
-    <template v-else>
+    <DataState :loading="loading" :error="error" :empty="!parsed || !parsed.weeks.length"
+               empty-text="暂无周度思考数据" retry @retry="fetchPageData">
       <!-- 周期范围提示：切换器已在顶部统一收敛为 DimensionSwitch + PeriodSelect -->
       <!-- <div class="week-bar">
         <div class="week-range">
@@ -151,7 +138,7 @@
             </div>
           </ScreenCard>
       </div>
-    </template>
+    </DataState>
 
     <!-- 详情弹窗 -->
     <ThinkTaskDetail
@@ -165,6 +152,7 @@
 
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount, nextTick, watch } from 'vue'
+import DataState from '@/components/common/DataState.vue'
 import ScreenHeader from '@/components/layout/ScreenHeader.vue'
 import ScreenCard from '@/components/common/ScreenCard.vue'
 import StatCard from '@/components/common/StatCard.vue'
@@ -221,7 +209,7 @@ onBeforeUnmount(() => {
 })
 
 // ======== 数据加载 ========
-onMounted(async () => {
+async function fetchPageData() {
   try {
     const sheet = await loadSheet('think', 0)
     const result = parseWeeklyThink(sheet)
@@ -237,7 +225,8 @@ onMounted(async () => {
     // 等布局完成后再挂载图表，避免容器 0 高度
     later(() => { pieReady.value = true }, 150)
   }
-})
+}
+onMounted(fetchPageData)
 
 // ======== 周期维度计算（周/月统一，均为「最新在前」） ========
 const periods = computed(() => {

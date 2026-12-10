@@ -11,17 +11,17 @@
                 · 分数旁标注加减分（基准分对比）· 点击表格行查看得分拆解与备注
               </p>
             </div>
-            <div class="tpd-head-actions">
-              <div class="tpd-period-wrap">
-                <span class="tpd-period-label">{{ dimension === 'week' ? '周次' : '月份' }}</span>
-                <PeriodSelect v-model="selectedPeriod" :options="periodOptions" :all-label="allLabel"
-                              :title="`选择${dimension === 'week' ? '周次' : '月份'}`" />
-              </div>
-              <button class="tpd-pill" :class="{ 'is-active': !activeWorkshop }" @click="setFilter('')">全部</button>
-              <button v-for="w in workshopList" :key="w" class="tpd-pill"
-                      :class="{ 'is-active': activeWorkshop === w }" @click="setFilter(w)">{{ w }}</button>
-              <button class="tpd-back" @click="close">返回大屏</button>
-            </div>
+            <DetailToolbar
+              :dimension="dimension"
+              v-model:period="selectedPeriod" :period-options="periodOptions" :period-all-label="allLabel"
+              :show-workshop="false"
+              @back="close">
+              <template #extra>
+                <button class="tpd-pill" :class="{ 'is-active': !activeWorkshop }" @click="setFilter('')">全部</button>
+                <button v-for="w in workshopList" :key="w" class="tpd-pill"
+                        :class="{ 'is-active': activeWorkshop === w }" @click="setFilter(w)">{{ w }}</button>
+              </template>
+            </DetailToolbar>
           </div>
 
           <div ref="tableWrapRef" class="tpd-table-wrap">
@@ -155,6 +155,7 @@
 <script setup>
 import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import PeriodSelect from '@/components/common/PeriodSelect.vue'
+import DetailToolbar from '@/components/common/DetailToolbar.vue'
 import { isNotProduced } from '@/utils/parseTeamPerformance.js'
 
 const props = defineProps({

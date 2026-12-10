@@ -1,8 +1,6 @@
 <template>
-  <DataState v-if="loading" status="loading" />
-  <DataState v-else-if="error" status="error" :error-text="`数据加载失败：${error}`" retry @retry="loadData" />
-
-  <div v-else class="question-screen">
+  <DataState :loading="loading" :error="error" retry @retry="loadData">
+  <div class="question-screen">
     <ScreenHeader title="重大质量异常闭环率">
       <template #right>
         <DimensionSwitch :model-value="dimension" @update:model-value="setDimension" />
@@ -121,6 +119,7 @@
     <QualityIssueDetail v-model="detailVisible" :items="issueData?.items || []" :cw-list="issueData?.cwList || []"
                         :dimension="dimension" :initial-period="selectedPeriod" />
   </div>
+  </DataState>
 </template>
 
 <script setup>

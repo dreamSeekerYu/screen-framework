@@ -11,26 +11,26 @@
                 <b class="ldg-sub-count">{{ list.length }}</b> 条记录 · {{ periodLabel }} · 上半为主表，下半展示选中记录的档案概览、现场照片与考核结果
               </p>
             </div>
-            <div class="ldg-head-actions">
-              <label class="ldg-period-wrap">
-                <span class="ldg-period-label">{{ dimension === 'week' ? '周次' : '月份' }}</span>
-                <PeriodSelect v-model="selectedPeriod" :options="periodSelectOptions" :all-label="allLabel"
-                              :title="`选择${dimension === 'week' ? '周次' : '月份'}`" />
-              </label>
-              <button
-                class="ldg-pill"
-                :class="{ 'is-active': activeWorkshop === '' }"
-                @click="setFilter('')"
-              >全部</button>
-              <button
-                v-for="w in workshopList"
-                :key="w"
-                class="ldg-pill"
-                :class="{ 'is-active': activeWorkshop === w }"
-                @click="setFilter(w)"
-              >{{ w }}</button>
-              <button class="ldg-back" @click="close">返回大屏</button>
-            </div>
+            <DetailToolbar
+              :dimension="dimension"
+              v-model:period="selectedPeriod" :period-options="periodSelectOptions" :period-all-label="allLabel"
+              :show-workshop="false"
+              @back="close">
+              <template #extra>
+                <button
+                  class="ldg-pill"
+                  :class="{ 'is-active': activeWorkshop === '' }"
+                  @click="setFilter('')"
+                >全部</button>
+                <button
+                  v-for="w in workshopList"
+                  :key="w"
+                  class="ldg-pill"
+                  :class="{ 'is-active': activeWorkshop === w }"
+                  @click="setFilter(w)"
+                >{{ w }}</button>
+              </template>
+            </DetailToolbar>
           </div>
 
           <!-- 上半：主表 -->
@@ -227,6 +227,7 @@
 import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import Image from '@/components/common/Image.vue'
 import PeriodSelect from '@/components/common/PeriodSelect.vue'
+import DetailToolbar from '@/components/common/DetailToolbar.vue'
 import RichText from '@/components/common/RichText.vue'
 import { previewImage } from '@/utils/imagePreview.js'
 

@@ -19,19 +19,8 @@
  */
 
 import { normalizeWorkshop } from './workshop.js'
+import { pad2, text, numStrict as num } from './parseBase.js'
 
-const pad2 = n => String(n).padStart(2, '0')
-const text = v => (v == null ? '' : String(v).trim())
-
-/** Excel 错误值与非数值按无效处理，返回 NaN 由调用方归零 */
-function num(v) {
-  if (v == null || v === '') return 0
-  if (typeof v === 'number') return Number.isFinite(v) ? v : NaN
-  const s = text(v)
-  if (/^#/.test(s)) return NaN
-  const n = Number(s.replace(/[,，\s]/g, ''))
-  return Number.isFinite(n) ? n : NaN
-}
 const validNum = v => { const n = num(v); return Number.isNaN(n) ? 0 : n }
 
 /** ISO 周历 → 月份（以该周周四所在月为准） */

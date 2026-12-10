@@ -15,9 +15,7 @@
       </template>
     </ScreenHeader>
 
-    <div v-if="loading" class="tpf-state">数据加载中…</div>
-    <div v-else-if="error" class="tpf-state tpf-state--err">数据加载失败：{{ error }}</div>
-    <template v-else>
+    <DataState :loading="loading" :error="error" retry @retry="fetchPageData">
       <div class="tpf-body">
         <StatCardRow :gap="12" :min-card-width="210" :max-card-width="480">
           <StatCard v-for="(c, i) in kpiCards" :key="i"
@@ -108,7 +106,7 @@
           </ScreenCard>
         </div>
       </div>
-    </template>
+    </DataState>
 
     <TeamPerformanceDetail v-model="detailVisible" :records="allDetailRecords"
                            :month-records="model?.monthRecords || []"
@@ -124,6 +122,7 @@
 
 <script setup>
 import { ref, computed, onMounted, nextTick } from 'vue'
+import DataState from '@/components/common/DataState.vue'
 import ScreenHeader from '@/components/layout/ScreenHeader.vue'
 import DimensionSwitch from '@/components/common/DimensionSwitch.vue'
 import ScreenCard from '@/components/common/ScreenCard.vue'
@@ -165,7 +164,7 @@ function defaultPeriodFor(d) {
   return list?.[0]?.key || 'all'
 }
 
-onMounted(async () => {
+async function fetchPageData() {
   try {
     const raw = await loadData('班组绩效.json')
     model.value = parseTeamPerformance(raw.sheets || [])
@@ -177,7 +176,8 @@ onMounted(async () => {
   } finally {
     loading.value = false
   }
-})
+}
+onMounted(fetchPageData)
 
 function setDimension(d) {
   if (dimension.value === d) return

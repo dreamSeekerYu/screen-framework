@@ -100,7 +100,7 @@ const props = defineProps({
     iconType: {
         type: String,
         default: '',
-        validator: (val) => ['', 'x_y_up', 'x_y_down', 'right', 'warning', 'text_card'].includes(val)
+        validator: (val) => ['', 'x_y_up', 'x_y_down', 'right', 'warning', 'text_card', 'ring'].includes(val)
     },
     // ===== 通用基础字段（保持向后兼容）=====
     title: { type: String, default: '' },

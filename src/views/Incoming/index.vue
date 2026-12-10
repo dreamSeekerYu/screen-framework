@@ -15,9 +15,7 @@
       </template>
     </ScreenHeader>
 
-    <div v-if="loading" class="inc-state">数据加载中…</div>
-    <div v-else-if="error" class="inc-state inc-state--err">数据加载失败：{{ error }}</div>
-    <template v-else>
+    <DataState :loading="loading" :error="error" retry @retry="fetchPageData">
       <div class="inc-body">
         <!-- 专题导航（覆盖统计常驻，信息不随 Tab 收敛） -->
         <div class="inc-nav">
@@ -314,7 +312,7 @@
           </div>
         </template>
       </div>
-    </template>
+    </DataState>
 
     <IncomingDetail v-model="detailVisible" :model="model" :dimension="dimension"
                     :periods="periods" :initial-period="selectedPeriod" :title="detailTitle"
@@ -324,6 +322,7 @@
 
 <script setup>
 import { ref, computed, watch, onMounted, nextTick } from 'vue'
+import DataState from '@/components/common/DataState.vue'
 import ScreenHeader from '@/components/layout/ScreenHeader.vue'
 import DimensionSwitch from '@/components/common/DimensionSwitch.vue'
 import PeriodSelect from '@/components/common/PeriodSelect.vue'
@@ -343,6 +342,7 @@ import {
   chartC, axisStyle, valueAxisStyle, tooltipStyle, legendStyle,
   gridStyle, barGradient, areaGradient, paletteAt, lineStyle, pieItemStyle,
 } from '@/utils/chartTheme.js'
+import { createMixOpt } from '@/utils/chartFactory.js'
 import { showLabel } from '@/utils/chartOption.js'
 import { escapeHtml } from '@/utils/html.js'
 import { limitPeriods } from '@/utils/period.js'
@@ -382,7 +382,7 @@ function defaultPeriodFor(d) {
 }
 
 
-onMounted(async () => {
+async function fetchPageData() {
   try {
     const [issueRaw, claimRaw] = await Promise.all([
       loadData('来料问题台账.json'),
@@ -401,7 +401,8 @@ onMounted(async () => {
   } finally {
     loading.value = false
   }
-})
+}
+onMounted(fetchPageData)
 
 function setDimension(d) {
   if (dimension.value === d) return
@@ -677,11 +678,8 @@ const claimOverview = computed(() => {
 const workshopBarOpt = computed(() => {
   const d = volume.value.workshopDist
   const topMap = new Map((stats.value.workshopDist || []).map(x => [x.name, x.count]))
-  return {
-    tooltip: tooltipStyle({ trigger: 'axis', axisPointer: { type: 'shadow' } }),
-    legend: legendStyle({ data: ['全量不良数', 'TOP问题条数'], top: 0 }),
-    grid: gridStyle({ top: 34, right: 16, bottom: 4, left: 4 }),
-    xAxis: { type: 'category', data: d.map(x => x.name), ...axisStyle() },
+  return createMixOpt({
+    categories: d.map(x => x.name),
     yAxis: [
       { type: 'value', name: '件', ...valueAxisStyle() },
       { type: 'value', name: '条', ...valueAxisStyle({ splitLine: { show: false } }) },
@@ -692,7 +690,11 @@ const workshopBarOpt = computed(() => {
       { name: 'TOP问题条数', type: 'line', yAxisIndex: 1, smooth: true, symbolSize: 6,
         data: d.map(x => topMap.get(x.name) || 0), lineStyle: lineStyle(chartC.accent), itemStyle: { color: chartC.accent } },
     ],
-  }
+    extra: {
+      legend: legendStyle({ data: ['全量不良数', 'TOP问题条数'], top: 0 }),
+      grid: gridStyle({ top: 34, right: 16, bottom: 4, left: 4 }),
+    },
+  })
 })
 
 const defectPieOpt = computed(() => {

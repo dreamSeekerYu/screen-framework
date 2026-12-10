@@ -6,7 +6,11 @@
           <RouterLink v-for="(route, index) in routeList" :key="index" :to="route.path"> {{ route.name }}</RouterLink>
         </div> -->
         <transition name="fade" mode="out-in">
-          <component :is="Component" />
+          <!-- Transition 要求子元素为单一元素节点；部分页面根是 DataState 的多分支模板（Fragment），
+               包一层确定性 wrapper 既保留 fade 动画，也避免 "non-element root node" 警告 -->
+          <div v-if="Component" :key="route.path" class="route-page">
+            <component :is="Component" />
+          </div>
         </transition>
       </router-view>
     </ScreenContainer>
@@ -196,6 +200,11 @@ watch(() => route.path, updateBodyScroll)
     display: block;
     margin-right: 30px;
   }
+}
+
+.route-page {
+  width: 100%;
+  height: 100%;
 }
 
 .full-page {

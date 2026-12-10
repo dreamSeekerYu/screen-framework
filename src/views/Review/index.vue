@@ -15,9 +15,7 @@
       </template>
     </ScreenHeader>
 
-    <div v-if="loading" class="rv-state">数据加载中…</div>
-    <div v-else-if="error" class="rv-state rv-state--err">数据加载失败：{{ error }}</div>
-    <template v-else>
+    <DataState :loading="loading" :error="error" retry @retry="fetchPageData">
       <div class="rv-body">
         <StatCardRow :gap="12" :min-card-width="180" :max-card-width="420">
           <StatCard v-for="(c, i) in mergedKpis" :key="i"
@@ -86,7 +84,7 @@
           </ScreenCard>
         </div>
       </div>
-    </template>
+    </DataState>
 
     <ReviewDetail v-model="detailVisible" :reviews="topModel?.reviews || []" :dimension="dimension"
                   :periods="topPeriodOptions" :initial-period="period" :workshops="topModel?.workshops || []"
@@ -96,6 +94,7 @@
 
 <script setup>
 import { ref, computed, onMounted, nextTick } from 'vue'
+import DataState from '@/components/common/DataState.vue'
 import ScreenHeader from '@/components/layout/ScreenHeader.vue'
 import DimensionSwitch from '@/components/common/DimensionSwitch.vue'
 import PeriodSelect from '@/components/common/PeriodSelect.vue'
@@ -138,7 +137,7 @@ function defaultPeriod() {
   return list.length ? list[list.length - 1].key : 'all'
 }
 
-onMounted(async () => {
+async function fetchPageData() {
   try {
     const [weeklyRaw, topRaw] = await Promise.all([
       loadData('周报源数据.json'),
@@ -154,7 +153,8 @@ onMounted(async () => {
   } finally {
     loading.value = false
   }
-})
+}
+onMounted(fetchPageData)
 
 function setDimension(d) {
   if (dimension.value === d) return

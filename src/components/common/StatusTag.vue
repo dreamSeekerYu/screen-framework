@@ -20,11 +20,11 @@ defineProps({
     type: String,
     default: ''
   },
-  // 色系类型：success/info/warning/danger/default
+  // 色系类型：primary/success/info/warning/danger/default
   type: {
     type: String,
     default: 'info',
-    validator: (val) => ['success', 'info', 'warning', 'danger', 'default'].includes(val)
+    validator: (val) => ['primary', 'success', 'info', 'warning', 'danger', 'default'].includes(val)
   },
   // 显示效果：solid=实色填充 / light=浅底深字 / plain=半透明底
   effect: {
@@ -87,6 +87,11 @@ defineProps({
 }
 
 /* ============ solid 实色填充（语义色随主题切换） ============ */
+.status-tag-effect--solid.status-tag-type--primary {
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
 .status-tag-effect--solid.status-tag-type--success {
   background-color: var(--color-success);
   color: var(--color-on-success);
@@ -113,6 +118,11 @@ defineProps({
 }
 
 /* ============ light 浅底深字（浅色底随主题自适应） ============ */
+.status-tag-effect--light.status-tag-type--primary {
+  background-color: var(--color-info-bg);
+  color: var(--color-primary);
+}
+
 .status-tag-effect--light.status-tag-type--success {
   background-color: var(--color-success-bg);
   color: var(--color-success);
@@ -139,6 +149,13 @@ defineProps({
 }
 
 /* ============ plain 半透明底（深浅主题均可用） ============ */
+.status-tag-effect--plain.status-tag-type--primary {
+  background-color: color-mix(in srgb, var(--color-primary) 22%, transparent);
+  color: var(--color-text-primary);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
 .status-tag-effect--plain.status-tag-type--success {
   background-color: color-mix(in srgb, var(--color-success) 85%, transparent);
   color: var(--color-on-success);

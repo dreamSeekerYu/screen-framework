@@ -15,10 +15,9 @@
  *   4. 一票否决、未生产、负数、备注等脏值统一归一化
  */
 import { colLetter } from './excelRef.js'
+import { text, pad2, uniqueList, countBy } from './parseBase.js'
 import { escapeHtml } from './html.js'
 
-const text = v => (v == null ? '' : String(v).trim())
-const pad2 = n => String(n).padStart(2, '0')
 
 const ALIAS = {
   month: ['月份', '月', 'Month'],
@@ -194,10 +193,6 @@ function detectLayout(sheet) {
   return null
 }
 
-function uniqueList(items) {
-  return [...new Set(items.map(text).filter(Boolean))]
-}
-
 function round(v) {
   return Math.round(v * 100) / 100
 }
@@ -207,16 +202,6 @@ function average(values) {
   return nums.length ? round(nums.reduce((s, v) => s + v, 0) / nums.length) : 0
 }
 
-function countBy(records, getter, weight = () => 1) {
-  const m = new Map()
-  for (const r of records) {
-    const key = text(getter(r)) || '未分类'
-    m.set(key, (m.get(key) || 0) + weight(r))
-  }
-  return [...m.entries()]
-    .map(([name, value]) => ({ name, value }))
-    .sort((a, b) => b.value - a.value || a.name.localeCompare(b.name, 'zh-CN'))
-}
 
 function sortByScore(a, b) {
   return b.score - a.score || a.name.localeCompare(b.name, 'zh-CN')

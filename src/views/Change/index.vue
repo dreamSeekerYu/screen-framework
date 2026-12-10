@@ -1,8 +1,6 @@
 <template>
-  <div v-if="loading" class="change-screen change-loading">数据加载中...</div>
-  <div v-else-if="error" class="change-screen change-err">数据加载失败：{{ error }}</div>
-
-  <div v-else class="change-screen">
+  <DataState :loading="loading" :error="error" retry @retry="fetchPageData">
+  <div class="change-screen">
     <ScreenHeader title="体系变更管理">
       <template #right>
         <!-- 统计维度 + 周期下拉：默认选中最新周 / 最新月 -->
@@ -109,10 +107,12 @@
     <ChangeDetail v-model="detailVisible" :items="data?.items || []" :type-order="data?.typeOrder || []"
                   :dimension="dimension" :initial-period="selectedPeriod" />
   </div>
+  </DataState>
 </template>
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
+import DataState from '@/components/common/DataState.vue'
 import ScreenHeader from '@/components/layout/ScreenHeader.vue'
 import DimensionSwitch from '@/components/common/DimensionSwitch.vue'
 import PeriodSelect from '@/components/common/PeriodSelect.vue'
@@ -133,7 +133,7 @@ const error = ref('')
 const data = ref(null)
 const detailVisible = ref(false)
 
-onMounted(async () => {
+async function fetchPageData() {
   try {
     data.value = await loadChanges()
     selectedPeriod.value = defaultPeriodFor(dimension.value)
@@ -143,7 +143,8 @@ onMounted(async () => {
   } finally {
     loading.value = false
   }
-})
+}
+onMounted(fetchPageData)
 
 /* ============ 维度切换 + 周期下拉（默认最新周 / 最新月） ============ */
 const dimension = ref('week')

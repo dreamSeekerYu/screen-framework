@@ -19,6 +19,7 @@
  *   5. 图片从 row[列_images] 或 cell.images 提取，src 直接取 JSON 中的真实路径
  */
 import { indexSheet } from './getDataFromJson.js'
+import { pad2, text, excelSerialToDate, parseDate, isoWeek, dateInfo, uniqueList, countBy, toNum as toNumber } from './parseBase.js'
 import { colLetter } from './excelRef.js'
 import { attachRich, runsForValues } from './richText.js'
 
@@ -54,40 +55,6 @@ const COLUMN_ALIASES = {
 /* ============================================================
  * 基础工具
  * ============================================================ */
-function excelSerialToDate(n) {
-  const ms = Math.round((Number(n) - 25569) * 86400 * 1000)
-  return new Date(ms)
-}
-
-function parseDate(v) {
-  if (v == null || v === '') return null
-  if (typeof v === 'number' || /^\d+(\.\d+)?$/.test(String(v).trim())) {
-    const d = excelSerialToDate(v)
-    return Number.isNaN(d.getTime()) ? null : d
-  }
-  const s = String(v).trim().replace(/[年月.]/g, '-').replace(/日/g, '')
-  const d = new Date(s)
-  return Number.isNaN(d.getTime()) ? null : d
-}
-
-function isoWeek(d) {
-  const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()))
-  const day = t.getUTCDay() || 7
-  t.setUTCDate(t.getUTCDate() + 4 - day)
-  const yearStart = new Date(Date.UTC(t.getUTCFullYear(), 0, 1))
-  return {
-    year: t.getUTCFullYear(),
-    week: Math.ceil(((t - yearStart) / 86400000 + 1) / 7),
-  }
-}
-
-const pad2 = n => String(n).padStart(2, '0')
-const text = v => (v == null ? '' : String(v).trim())
-const toNumber = v => {
-  if (v == null || v === '') return 0
-  const n = Number(String(v).replace(/[^\d.\-]/g, ''))
-  return Number.isFinite(n) ? n : 0
-}
 
 /** 业务周次优先取「统计周次」，缺失时回退到日期 ISO 周 */
 function weekInfo(rawWeek, date) {
@@ -102,17 +69,6 @@ function weekInfo(rawWeek, date) {
   return { key: `${iso.year}-W${pad2(iso.week)}`, label: `W${iso.week}`, no: iso.week }
 }
 
-function dateInfo(date) {
-  const month = date.getMonth() + 1
-  return {
-    dateIso: `${date.getFullYear()}-${pad2(month)}-${pad2(date.getDate())}`,
-    dateLabel: `${date.getFullYear()}/${pad2(month)}/${pad2(date.getDate())}`,
-    year: date.getFullYear(),
-    month,
-    monthKey: `${date.getFullYear()}-${pad2(month)}`,
-    monthLabel: `${date.getFullYear()}年${month}月`,
-  }
-}
 
 /* ============================================================
  * 列识别
@@ -186,26 +142,12 @@ function resolveImages(row, colMap, sheet, header) {
   return out
 }
 
-/** 把续行里的整改措施 / 关键词合并进同一条记录 */
-function uniqueList(items) {
-  return [...new Set(items.map(text).filter(Boolean))]
-}
 
 /* ============================================================
  * 聚合统计
  * @param {Array} records 明细记录
  * @param {Object} meta 全量维度字典（保证零缺陷车间/线体也出现）
  * ============================================================ */
-function countBy(records, getter, weight = () => 1) {
-  const m = new Map()
-  for (const r of records) {
-    const key = text(getter(r)) || '未分类'
-    m.set(key, (m.get(key) || 0) + weight(r))
-  }
-  return [...m.entries()]
-    .map(([name, value]) => ({ name, value }))
-    .sort((a, b) => b.value - a.value || a.name.localeCompare(b.name, 'zh-CN'))
-}
 
 export function aggregate(records = [], meta = {}) {
   const workshops = meta.workshops || []

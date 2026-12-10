@@ -11,22 +11,11 @@
                 共 {{ list.length }} 条记录 · {{ periodLabel }} · 上半为主表（可滚动），下半自动展示选中行完整根因与措施
               </p>
             </div>
-            <div class="ldg-head-actions">
-              <!-- 周期下拉：维度跟随主页，弹窗内只切换周次/月份 -->
-              <label class="ldg-period-wrap">
-                <span class="ldg-period-label">{{ props.dimension === 'week' ? '周次' : '月份' }}</span>
-                <PeriodSelect v-model="selectedPeriod" :options="periodOptions" :all-label="allLabel"
-                              :title="`选择${props.dimension === 'week' ? '周次' : '月份'}`" />
-              </label>
-              <span class="ldg-divider"></span>
-              <!-- 车间下拉：选项由明细数据动态生成 -->
-              <label class="ldg-period-wrap">
-                <span class="ldg-period-label">车间</span>
-                <PeriodSelect v-model="activeFactory" :options="factoryOptions" all-label="全部车间"
-                              title="选择车间" />
-              </label>
-              <button class="ldg-back" @click="close">返回大屏</button>
-            </div>
+            <DetailToolbar
+              :dimension="props.dimension"
+              v-model:period="selectedPeriod" :period-options="periodOptions" :period-all-label="allLabel"
+              v-model:workshop="activeFactory" :workshop-options="factoryOptions" workshop-all-label="全部车间"
+              @back="close" />
           </div>
 
           <!-- 上半：主表 -->
@@ -242,6 +231,7 @@ import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import Image from './Image.vue'
 import RichText from './RichText.vue'
 import PeriodSelect from './PeriodSelect.vue'
+import DetailToolbar from './DetailToolbar.vue'
 import { previewImage } from '@/utils/imagePreview.js'
 
 const props = defineProps({

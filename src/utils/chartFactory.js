@@ -115,6 +115,28 @@ export function createLineOpt({ categories = [], series = [], extra = {} } = {})
 }
 
 /**
+ * 混合图 option（柱 / 线 / 双 Y 轴自由组合）
+ * 面向项目中"柱+线+双轴"这类常见定制图，提供统一的 axis / grid / legend / tooltip 骨架，
+ * 系列完全由调用方声明（type + 各系列自有配置），工厂只补公共四件套。
+ * @param {Object} cfg
+ * @param {string[]} cfg.categories 类目轴数据
+ * @param {Array<Object>} cfg.series ECharts 原生 series 数组（含 type / yAxisIndex / itemStyle 等）
+ * @param {Array<Object>} cfg.yAxis Y 轴数组（不传则用单个 value 轴）
+ * @param {Object} cfg.extra 覆盖项
+ */
+export function createMixOpt({ categories = [], series = [], yAxis, extra = {} } = {}) {
+  const base = {
+    tooltip: tooltipStyle({ trigger: 'axis', axisPointer: { type: 'shadow' } }),
+    legend: legendStyle({ data: series.map(s => s.name) }),
+    grid: gridStyle(),
+    xAxis: { type: 'category', data: categories, ...axisStyle() },
+    yAxis: yAxis || [{ type: 'value', ...valueAxisStyle() }],
+    series,
+  }
+  return merge(base, extra)
+}
+
+/**
  * 饼图 / 环形图 option（支持内外环、外置标签、中心数值）
  * @param {Object} cfg
  * @param {Array<{name,value,color?}>} cfg.data 扇区数据

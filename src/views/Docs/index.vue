@@ -149,15 +149,14 @@ const components = [
   },
   {
     name: 'DataState', category: '状态',
-    desc: '统一加载中/加载失败/暂无数据三态，含重试入口，替换各页散落的状态文案。',
+    desc: '三态包裹容器：一个组件吃下 loading / error / empty，正文放默认插槽；三者皆 false 时直接渲染插槽，页面不再写 v-if / v-else 链。显式 status 可覆盖派生结果，兼容纯展示用法。',
     props: [
-      { name: 'status', type: 'String', def: "'loading'" },
-      { name: 'loadingText', type: 'String', def: "'数据加载中…'" },
-      { name: 'errorText', type: 'String', def: "'数据加载失败'" },
-      { name: 'emptyText', type: 'String', def: "'暂无数据'" },
+      { name: 'loading / error / empty', type: 'Boolean', def: 'false' },
+      { name: 'status', type: 'String', def: "''（显式指定时优先）" },
+      { name: 'loadingText / errorText / emptyText', type: 'String', def: '内置文案' },
       { name: 'retry', type: 'Boolean', def: 'false' },
     ], events: ['retry'],
-    usage: '<DataState v-if="loading" />\n<DataState v-else-if="error" status="error" retry @retry="load" />',
+    usage: '<DataState :loading="loading" :error="error" :empty="!currentPeriod"\n  retry @retry="load">\n  <ScreenHeader ... />\n  ...\n</DataState>',
   },
   {
     name: 'DetailToolbar', category: '明细',

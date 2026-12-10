@@ -16,16 +16,7 @@
     </ScreenHeader>
 
     <!-- 加载态 -->
-    <div v-if="loading" class="loading-mask">
-      <div class="loading-spinner" />
-      <div class="loading-text">加载周度计划数据中...</div>
-    </div>
-    <div v-else-if="loadError" class="error-mask">
-      <div class="error-icon">⚠️</div>
-      <div class="error-text">{{ loadError }}</div>
-    </div>
-
-    <template v-else-if="currentPeriod">
+    <DataState :loading="loading" :error="loadError" :empty="!currentPeriod" loading-text="加载周度计划数据中..." retry @retry="load">
       <!-- KPI 指标栏 -->
       <div class="kpi-row">
         <StatCard
@@ -106,7 +97,7 @@
       <!-- <div class="footer-tip">
         提示：点击右上角「查看完整计划台账」查看明细，支持周切换 / 车间筛选 / 状态筛选 / 负责人搜索；Esc 返回。
       </div> -->
-    </template>
+    </DataState>
 
     <!-- 明细弹窗 -->
     <WeeklyPlanDetail
@@ -121,6 +112,7 @@
 
 <script setup>
 import { ref, computed, onMounted, nextTick } from 'vue'
+import DataState from '@/components/common/DataState.vue'
 import ScreenHeader from '@/components/layout/ScreenHeader.vue'
 import ScreenCard from '@/components/common/ScreenCard.vue'
 import StatCard from '@/components/common/StatCard.vue'

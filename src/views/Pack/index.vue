@@ -2,10 +2,7 @@
   <div class="home-screen pack-screen">
     <ScreenHeader title="PACK客户质量表现" subtitle="" />
 
-    <div v-if="loading" class="p-loading">数据加载中...</div>
-    <div v-else-if="loadError" class="p-loading">数据加载失败：{{ loadError }}</div>
-
-    <template v-else>
+    <DataState :loading="loading" :error="loadError" retry @retry="load">
       <PackMainTabs
         :tabs="MAIN_TABS"
         :active="mainTab"
@@ -59,12 +56,13 @@
           @locate="locateIssue"
         />
       </div>
-    </template>
+    </DataState>
   </div>
 </template>
 
 <script setup>
 import { ref, computed } from 'vue'
+import DataState from '@/components/common/DataState.vue'
 import ScreenHeader from '@/components/layout/ScreenHeader.vue'
 import { useCarousel } from '@/composables/useCarousel.js'
 import { useTimeWindow } from '@/composables/useTimeWindow.js'
@@ -91,6 +89,7 @@ const mainTab = ref('overview')
 const {
   loading,
   loadError,
+  load,
   packData,
   activeClient,
   a1,

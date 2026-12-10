@@ -15,9 +15,7 @@
       </template>
     </ScreenHeader>
 
-    <div v-if="loading" class="df-state">数据加载中…</div>
-    <div v-else-if="error" class="df-state df-state--err">数据加载失败：{{ error }}</div>
-    <template v-else>
+    <DataState :loading="loading" :error="error" retry @retry="fetchPageData">
       <div class="df-body">
         <StatCardRow :gap="12" :min-card-width="200" :max-card-width="480">
           <StatCard v-for="(c, i) in kpiCards" :key="i"
@@ -94,7 +92,7 @@
           </ScreenCard>
         </div>
       </div>
-    </template>
+    </DataState>
 
     <DefectDetail v-model="detailVisible" :records="model?.records || []"
                   :workshops="model?.meta.workshops || []"
@@ -105,6 +103,7 @@
 
 <script setup>
 import { ref, computed, onMounted, nextTick } from 'vue'
+import DataState from '@/components/common/DataState.vue'
 import ScreenHeader from '@/components/layout/ScreenHeader.vue'
 import DimensionSwitch from '@/components/common/DimensionSwitch.vue'
 import PeriodSelect from '@/components/common/PeriodSelect.vue'
@@ -141,7 +140,7 @@ function defaultPeriodFor(d) {
   return list?.[0]?.key || 'all'
 }
 
-onMounted(async () => {
+async function fetchPageData() {
   try {
     const raw = await loadData('错漏检明细台账.json')
     model.value = parseDefect(raw.sheets || [])
@@ -153,7 +152,8 @@ onMounted(async () => {
   } finally {
     loading.value = false
   }
-})
+}
+onMounted(fetchPageData)
 
 function setDimension(d) {
   if (dimension.value === d) return

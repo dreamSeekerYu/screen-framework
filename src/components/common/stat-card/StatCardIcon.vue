@@ -29,12 +29,17 @@
         <path d="M3 3v18h18"></path>
         <path d="M7 16l4-8 4 4 5-9"></path>
     </svg>
+    <svg v-if="type === 'ring'" width="18" height="18" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="9"></circle>
+        <circle cx="12" cy="12" r="4"></circle>
+    </svg>
     <slot />
 </template>
 
 <script setup>
 defineProps({
-    // 预设图标类型：x_y_up | x_y_down | right | warning | text_card
+    // 预设图标类型：x_y_up | x_y_down | right | warning | text_card | ring
     type: { type: String, default: '' }
 })
 </script>

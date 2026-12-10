@@ -15,9 +15,7 @@
       </template>
     </ScreenHeader>
 
-    <div v-if="loading" class="train-state">数据加载中…</div>
-    <div v-else-if="error" class="train-state train-state--err">数据加载失败：{{ error }}</div>
-    <template v-else>
+    <DataState :loading="loading" :error="error" retry @retry="fetchPageData">
       <div class="train-body">
         <!-- KPI 栏 -->
         <StatCardRow :gap="12" :min-card-width="200" :max-card-width="480">
@@ -112,7 +110,7 @@
           </ScreenCard>
         </div>
       </div>
-    </template>
+    </DataState>
 
     <TrainingDetail v-model="detailVisible" :records="model?.records || []"
                     :workshops="model?.workshops || []"
@@ -123,6 +121,7 @@
 
 <script setup>
 import { ref, computed, onMounted, nextTick } from 'vue'
+import DataState from '@/components/common/DataState.vue'
 import ScreenHeader from '@/components/layout/ScreenHeader.vue'
 import DimensionSwitch from '@/components/common/DimensionSwitch.vue'
 import PeriodSelect from '@/components/common/PeriodSelect.vue'
@@ -207,7 +206,7 @@ function defaultPeriodFor(d) {
   return list?.[0]?.key || 'all'
 }
 
-onMounted(async () => {
+async function fetchPageData() {
   try {
     const raw = await loadData('车间培训.json')
     model.value = parseTraining(raw.sheets || [])
@@ -219,7 +218,8 @@ onMounted(async () => {
   } finally {
     loading.value = false
   }
-})
+}
+onMounted(fetchPageData)
 
 function setDimension(d) {
   if (dimension.value === d) return
