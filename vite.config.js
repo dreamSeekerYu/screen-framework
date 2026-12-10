@@ -3,6 +3,27 @@ import vue from '@vitejs/plugin-vue'
 import { fileURLToPath, URL } from 'node:url'
 import fs from 'node:fs'
 import path from 'node:path'
+import { scaleFontSize } from './src/utils/fontScale.js'
+
+/**
+ * 中距离可读性：编译期统一放大 CSS 中的小号 font-size。
+ * - 源码无需改动 610 处硬编码字号，dev / build 均生效；
+ * - 仅处理纯 px 字面量（项目全部字号均为 px，无 var/calc/em）；
+ * - 放大规则集中在 fontScale.js，与图表侧共用，避免两处漂移。
+ */
+function readableFontScale() {
+  return {
+    postcssPlugin: 'readable-font-scale',
+    Declaration(decl) {
+      if (decl.prop !== 'font-size') return
+      const match = /^\s*(\d+(?:\.\d+)?)px\s*$/.exec(decl.value)
+      if (!match) return
+      const original = parseFloat(match[1])
+      const scaled = scaleFontSize(original)
+      if (scaled !== original) decl.value = `${scaled}px`
+    }
+  }
+}
 
 /**
  * 构建完成后整理 dist：
@@ -81,6 +102,9 @@ export default defineConfig({
     host: true
   },
   css: {
+    postcss: {
+      plugins: [readableFontScale()]
+    },
     preprocessorOptions: {
       scss: {
         additionalData: `@use "@/assets/styles/variables.scss" as *;`

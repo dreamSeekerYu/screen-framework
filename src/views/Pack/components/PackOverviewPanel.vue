@@ -18,38 +18,41 @@
       />
     </StatCardRow>
 
-    <!-- 客户健康度矩阵：风险标签 + 达标率环形 + 0KM PPM sparkline 迷你趋势 -->
-    <div class="pack-client-grid">
-      <PackClientCard
-        v-for="c in cards"
-        :key="c.key"
-        :card="c"
-        :selected="activeClient === c.key"
-        @click="$emit('jump', c.key)"
-      />
-    </div>
+    <!-- 主体左右结构：左侧上下两个图表，右侧各客户卡片竖排 -->
+    <div class="pack-overview-body">
+      <!-- 左：各客户 0KM PPM 趋势对比（上） + 各周期 PPM 达标情况统计（下） -->
+      <div class="pack-overview-charts">
+        <ScreenCard class="pack-chart-card" :show-corners="false">
+          <template #title>
+            <div class="chart-title"><span class="chart-bar"></span>各客户0KM PPM趋势对比</div>
+          </template>
+          <div class="chart-box-h300">
+            <BaseChart :option="trendOption" />
+          </div>
+        </ScreenCard>
+        <ScreenCard class="pack-chart-card" :show-corners="false">
+          <template #title>
+            <div class="chart-title"><span class="chart-bar"></span>各周期PPM达标情况统计</div>
+          </template>
+          <template #subTitle>
+            <div class="chart-sub">得分 = 目标/实际×100（封顶100），由数据实时计算</div>
+          </template>
+          <div class="chart-box-h300">
+            <BaseChart :option="radarOption" />
+          </div>
+        </ScreenCard>
+      </div>
 
-    <!-- 图表区域：ScreenCard + BaseChart -->
-    <div class="pack-chart-grid">
-      <ScreenCard class="pack-chart-card" :show-corners="false">
-        <template #title>
-          <div class="chart-title"><span class="chart-bar"></span>各客户0KM PPM趋势对比</div>
-        </template>
-        <div class="chart-box-h300">
-          <BaseChart :option="trendOption" />
-        </div>
-      </ScreenCard>
-      <ScreenCard class="pack-chart-card" :show-corners="false">
-        <template #title>
-          <div class="chart-title"><span class="chart-bar"></span>各周期PPM达标情况统计</div>
-        </template>
-        <template #subTitle>
-          <div class="chart-sub">得分 = 目标/实际×100（封顶100），由数据实时计算</div>
-        </template>
-        <div class="chart-box-h300">
-          <BaseChart :option="radarOption" />
-        </div>
-      </ScreenCard>
+      <!-- 右：客户健康度矩阵（风险标签 + 达标率环形 + 0KM PPM 迷你趋势） -->
+      <div class="pack-overview-clients">
+        <PackClientCard
+          v-for="c in cards"
+          :key="c.key"
+          :card="c"
+          :selected="activeClient === c.key"
+          @click="$emit('jump', c.key)"
+        />
+      </div>
     </div>
   </div>
 </template>

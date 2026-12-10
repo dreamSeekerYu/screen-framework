@@ -9,6 +9,7 @@ import { useResize } from '@/composables/useResize'
 import { useThemeStore } from '@/stores/theme'
 import { resolveCssVars } from '@/utils/color'
 import { adaptChartOption } from '@/utils/chartAdapt'
+import { scaleChartFonts } from '@/utils/fontScale'
 
 const props = defineProps({
   // 图表配置项
@@ -47,7 +48,7 @@ const initChart = () => {
   
   // 设置初始配置：renderOption 在 initChart 之后定义，此处直接内联等价逻辑
   if (props.option) {
-    const resolvedOption = resolveCssVars(adaptChartOption(props.option))
+    const resolvedOption = resolveCssVars(scaleChartFonts(adaptChartOption(props.option)))
     chartInstance.setOption(resolvedOption)
   }
 
@@ -62,7 +63,7 @@ const initChart = () => {
 // 统一渲染入口：先做数据量自适应，再解析主题变量，最后全量替换配置
 const renderOption = () => {
   if (!chartInstance || !props.option) return
-  const resolvedOption = resolveCssVars(adaptChartOption(props.option))
+  const resolvedOption = resolveCssVars(scaleChartFonts(adaptChartOption(props.option)))
   // notMerge=true：全量替换，避免主题切换后残留旧系列的旧配色
   chartInstance.setOption(resolvedOption, true)
 }

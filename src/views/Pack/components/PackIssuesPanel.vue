@@ -1,6 +1,6 @@
 <template>
   <!-- 问题与偏差分析（全部由风险规则引擎生成） -->
-  <div class="pack-tab-panel">
+  <div class="pack-tab-panel pack-tab-panel--issues">
     <div class="pack-issues-grid">
       <div class="issues-left">
         <ScreenCard class="pack-chart-card mb" :show-corners="false">
