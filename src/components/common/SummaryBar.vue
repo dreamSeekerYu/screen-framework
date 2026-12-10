@@ -122,10 +122,12 @@ const onToneVar = computed(() => {
   align-items: center;
   width: 100%;
   box-sizing: border-box;
-  padding: 14px 20px;
+  /* 与全项目结论栏高度令牌保持一致，避免各页面横幅厚薄不一 */
+  min-height: var(--summary-bar-height, 54px);
+  padding: 12px 20px;
   border-radius: 8px;
   color: var(--on-tone);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 500;
   line-height: 1.5;
   box-shadow: var(--shadow-card);
@@ -169,8 +171,8 @@ const onToneVar = computed(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
   background-color: rgba(255, 255, 255, 0.2);
   color: var(--on-tone);

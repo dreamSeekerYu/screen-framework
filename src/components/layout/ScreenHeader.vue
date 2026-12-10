@@ -53,7 +53,8 @@ const { isFullscreen, toggleFullscreen } = useFullscreen()
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 $spacing-lg;
+  // 水平安全边距由业务页根节点统一提供，保证标题与 KPI / 卡片左边界对齐
+  padding: 0;
   // background: var(--color-bg-header);
   // border-bottom: 1px solid var(--color-border-light);
 

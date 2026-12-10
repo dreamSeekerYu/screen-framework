@@ -563,6 +563,7 @@ function onPlanToggle() {
   height: 100%;
   display: flex;
   flex-direction: column;
+  padding: 0 var(--screen-gutter, 24px) var(--screen-bottom-space, 12px);
   overflow: hidden;
 }
 
@@ -637,8 +638,8 @@ function onPlanToggle() {
 // ======== KPI 行（统一 kpi-top + StatCardRow） ========
 .think-kpi-row {
   flex-shrink: 0;
-  height: 88px;
-  margin-bottom: 4px;
+  height: var(--kpi-row-height, 96px);
+  margin-bottom: 0;
 }
 
 .think-kpi-row .think-kpi {
@@ -656,13 +657,8 @@ function onPlanToggle() {
 // ======== 摘要横幅 ========
 .think-banner {
   flex-shrink: 0;
-  margin-bottom: $spacing-md;
+  margin-top: var(--screen-section-gap, 12px);
   border-radius: 12px;
-
-  :deep(.summary-bar__content) {
-    font-size: 12px;
-    line-height: 1.6;
-  }
 }
 
 // ======== 主区：2x2 四宫格 ========
@@ -673,8 +669,9 @@ function onPlanToggle() {
   display: grid;
   grid-template-columns: 1fr 1.15fr;
   grid-template-rows: 1fr 1.1fr;
-  gap: $spacing-md;
-  padding: 0 $spacing-md $spacing-md;
+  gap: var(--screen-section-gap, 12px);
+  margin-top: var(--screen-section-gap, 12px);
+  padding: 0;
   min-height: 0;
   overflow: hidden;
 

@@ -339,7 +339,11 @@ const rankOpt = computed(() => {
           const isTop = rank <= 3
           const isBottom = total > 3 && rank > total - 3
           const cls = isTop ? 'top' : isBottom ? 'bottom' : 'normal'
-          return `{${cls}|NO.${rank}} {code|${shortTeamName(name)}}{name|${String(name).slice(shortTeamName(name).length).trim()}}`
+          const code = shortTeamName(name)
+          const rest = String(name).slice(code.length).trim()
+          // 长维度名截断，避免横向排名图左侧标签溢出卡片（完整名称仍见 tooltip）
+          const shortRest = rest.length > 8 ? rest.slice(0, 7) + '…' : rest
+          return `{${cls}|NO.${rank}} {code|${code}}{name|${shortRest}}`
         },
         rich: {
           top: { color: chartC.warning, fontWeight: 700, fontSize: 10 },
@@ -455,7 +459,7 @@ function openDetail() { detailVisible.value = true }
 </script>
 
 <style lang="scss" scoped>
-.tpf-screen { width: 100%; height: 100%; display: flex; flex-direction: column; overflow: hidden; }
+.tpf-screen { width: 100%; height: 100%; display: flex; flex-direction: column; overflow: hidden; padding: 0 var(--screen-gutter, 24px) var(--screen-bottom-space, 12px); }
 .tpf-state { flex: 1; display: flex; align-items: center; justify-content: center; color: var(--color-text-secondary); }
 .tpf-state--err { color: var(--color-danger); }
 
@@ -483,7 +487,7 @@ function openDetail() { detailVisible.value = true }
   &:focus-visible { outline: 2px solid var(--color-primary-light); outline-offset: 2px; }
 }
 
-.tpf-body { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0 $spacing-md 12px; gap: 12px; }
+.tpf-body { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0; gap: var(--screen-section-gap, 12px); }
 .tpf-grid {
   flex: 1; min-height: 0; display: grid;
   grid-template-columns: 5fr 3.2fr 4fr; grid-template-rows: minmax(0, 1fr) minmax(0, 1.15fr); gap: 12px;

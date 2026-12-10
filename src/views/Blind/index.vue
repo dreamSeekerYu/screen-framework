@@ -384,7 +384,7 @@ function openDetail() { detailVisible.value = true }
 </script>
 
 <style lang="scss" scoped>
-.bl-screen { width: 100%; height: 100%; display: flex; flex-direction: column; overflow: hidden; }
+.bl-screen { width: 100%; height: 100%; display: flex; flex-direction: column; overflow: hidden; padding: 0 var(--screen-gutter, 24px) var(--screen-bottom-space, 12px); }
 .bl-state { flex: 1; display: flex; align-items: center; justify-content: center; color: var(--color-text-secondary); }
 .bl-state--err { color: var(--color-danger); }
 
@@ -420,7 +420,7 @@ function openDetail() { detailVisible.value = true }
   &:focus-visible { outline: 2px solid var(--color-primary-light); outline-offset: 2px; }
 }
 
-.bl-body { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0 $spacing-md 12px; gap: 12px; }
+.bl-body { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0; gap: var(--screen-section-gap, 12px); }
 .bl-period-bar { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; }
 .bl-source-group { display: flex; align-items: center; gap: 16px; flex: 1; }
 .bl-source { display: inline-flex; align-items: center; gap: 7px; font-size: 11px; color: var(--color-text-muted);

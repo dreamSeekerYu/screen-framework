@@ -435,7 +435,7 @@ onMounted(load)
 .plain-screen {
   width: 100%;
   height: 100%;
-  padding: 16px 24px 12px;
+  padding: 0 var(--screen-gutter, 24px) var(--screen-bottom-space, 12px);
   box-sizing: border-box;
   background: transparent;
   color: var(--color-text-primary, #1f2937);
@@ -476,7 +476,8 @@ onMounted(load)
 
 .kpi-row {
   display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
-  margin: 12px 0;
+  height: var(--kpi-row-height, 96px);
+  margin: 0;
   flex-shrink: 0;
 }
 
@@ -484,6 +485,7 @@ onMounted(load)
 .main-grid {
   flex: 1;
   min-height: 0;
+  margin-top: var(--screen-section-gap, 12px);
   display: grid;
   grid-template-columns: 1.1fr 1fr;
   grid-template-rows: 1fr 1fr;

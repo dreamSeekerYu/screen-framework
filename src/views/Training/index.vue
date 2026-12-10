@@ -402,7 +402,7 @@ function openDetail() { detailVisible.value = true }
 </script>
 
 <style lang="scss" scoped>
-.train-screen { width: 100%; height: 100%; display: flex; flex-direction: column; overflow: hidden; }
+.train-screen { width: 100%; height: 100%; display: flex; flex-direction: column; overflow: hidden; padding: 0 var(--screen-gutter, 24px) var(--screen-bottom-space, 12px); }
 .train-state { flex: 1; display: flex; align-items: center; justify-content: center; color: var(--color-text-secondary); }
 .train-state--err { color: var(--color-danger); }
 
@@ -465,7 +465,7 @@ function openDetail() { detailVisible.value = true }
 
 .train-body {
   flex: 1; min-height: 0; display: flex; flex-direction: column;
-  padding: 0 $spacing-md 12px; gap: 12px;
+  padding: 0; gap: var(--screen-section-gap, 12px);
 }
 
 /* 三列两行：左列上汇总趋势/下培训分布，中列进度独占跨两行，右列上主题占比/下关键事实 */

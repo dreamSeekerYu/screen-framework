@@ -54,6 +54,7 @@ const rowStyle = computed(() => ({
   flex-direction: row;
   align-items: stretch;
   width: 100%;
+  min-height: var(--kpi-row-height, 96px);
   box-sizing: border-box;
 }
 
@@ -67,6 +68,7 @@ const rowStyle = computed(() => ({
 */
 .stat-card-row > * {
   flex: 1 1 auto;
+  min-height: var(--kpi-row-height, 96px);
   min-width: var(--stat-card-min-w, 180px);
   max-width: var(--stat-card-max-w, 420px);
   box-sizing: border-box;

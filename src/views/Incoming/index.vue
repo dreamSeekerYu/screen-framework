@@ -732,7 +732,8 @@ const trendOpt = computed(() => {
   const ps = [...periods.value].sort((a, b) => (a.no || 0) - (b.no || 0))
   return {
     tooltip: tooltipStyle({ trigger: 'axis' }),
-    legend: legendStyle({ data: ['其他来料不良', '电芯不良', '综合良率', '电芯PPM'], top: 0, left: 'center' }),
+    // 不写死 data：新增系列（维度扩展）时图例自动收录
+    legend: legendStyle({ top: 0, left: 'center' }),
     // boundaryGap:false 末尾周期标签贴边，右侧留 52px 防止裁切
     grid: gridStyle({ top: 34, right: 52, bottom: 4, left: 4 }),
     xAxis: { type: 'category', boundaryGap: false, data: ps.map(p => p.label), ...axisStyle() },
@@ -888,7 +889,7 @@ function openDetail(tab = '', id = '') {
 </script>
 
 <style lang="scss" scoped>
-.inc-screen { width: 100%; height: 100%; display: flex; flex-direction: column; overflow: hidden; }
+.inc-screen { width: 100%; height: 100%; display: flex; flex-direction: column; overflow: hidden; padding: 0 var(--screen-gutter, 24px) var(--screen-bottom-space, 12px); }
 .inc-state { flex: 1; display: flex; align-items: center; justify-content: center; color: var(--color-text-secondary); }
 .inc-state--err { color: var(--color-danger); }
 
@@ -924,7 +925,7 @@ function openDetail(tab = '', id = '') {
   &:focus-visible { outline: 2px solid var(--color-primary-light); outline-offset: 2px; }
 }
 
-.inc-body { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0 $spacing-md 12px; gap: 12px; }
+.inc-body { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0; gap: var(--screen-section-gap, 12px); }
 
 /* 专题导航 */
 .inc-nav {

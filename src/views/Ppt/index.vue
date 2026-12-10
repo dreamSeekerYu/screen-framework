@@ -377,7 +377,7 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped lang="scss">
-.pt-screen { width: 100%; height: 100%; display: flex; flex-direction: column; overflow: hidden; }
+.pt-screen { width: 100%; height: 100%; display: flex; flex-direction: column; overflow: hidden; padding: 0 var(--screen-gutter, 24px) var(--screen-bottom-space, 12px); }
 
 .pt-toolbar {
   display: flex; align-items: center; gap: 10px;
@@ -411,7 +411,7 @@ onBeforeUnmount(() => {
 .pt-body {
   flex: 1; min-height: 0; display: grid;
   grid-template-columns: 300px minmax(0, 1fr);
-  gap: 12px; padding: 0 $spacing-md 12px;
+  gap: var(--screen-section-gap, 12px); padding: 0;
 }
 
 .pt-card-title { font-size: 18px; font-weight: 600; }

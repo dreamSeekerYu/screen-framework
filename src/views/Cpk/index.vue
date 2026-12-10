@@ -4,7 +4,7 @@
     <ScreenHeader title="过程能力达标率" :subtitle="CPK_RULES.headerSubtitle" />
 
     <!-- KPI 卡片区：4 张等宽 -->
-    <StatCardRow style="margin-bottom: 16px;" :gap="16" :min-card-width="200" :max-card-width="520">
+    <StatCardRow style="margin-bottom: 8px;" :gap="16" :min-card-width="200" :max-card-width="520">
       <StatCard
         v-for="(item, idx) in kpiCards"
         :key="idx"
@@ -26,7 +26,7 @@
       :type="summary.type"
       :icon="summary.icon"
       :content="summary.text"
-      style="margin-bottom: 16px; flex-shrink: 0;"
+      style="margin-bottom: 8px; flex-shrink: 0;"
     >
       <template #tags>
         <StatusTag v-for="(tag, i) in summary.tags" :key="i" :text="tag.text" :type="tag.type" effect="plain" round />
@@ -516,14 +516,17 @@ const processBarOption = computed(() => {
   height: 100%;
   display: flex;
   flex-direction: column;
-  padding: $spacing-md;
+  padding: 0 var(--screen-gutter, 24px) var(--screen-bottom-space, 12px);
   overflow: hidden;
   box-sizing: border-box;
 }
 
+// 与全项目 KPI / 结论栏 / 主体区的 12px 节奏对齐
+.cpk-screen > .summary-bar { margin-top: 4px; }
 .chart-row {
   flex: 1;
   min-height: 0;
+  margin-top: 4px;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: $spacing-md;

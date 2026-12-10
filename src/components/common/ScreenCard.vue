@@ -78,7 +78,9 @@ defineProps({
 
   &__header {
     display: flex;
-    align-items: flex-start;
+    // 固定头部最小高度：无论是否有副标题，主体图表起始线保持一致
+    align-items: center;
+    min-height: 36px;
     margin-bottom: $spacing-md;
     position: relative;
     flex-shrink: 0;
@@ -89,7 +91,6 @@ defineProps({
     height: 18px;
     background: var(--color-primary);
     margin-right: $spacing-sm;
-    margin-top: 2px;
     border-radius: 2px;
     flex-shrink: 0;
   }

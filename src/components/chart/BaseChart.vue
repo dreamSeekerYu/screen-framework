@@ -8,6 +8,7 @@ import echarts from '@/utils/echarts'
 import { useResize } from '@/composables/useResize'
 import { useThemeStore } from '@/stores/theme'
 import { resolveCssVars } from '@/utils/color'
+import { adaptChartOption } from '@/utils/chartAdapt'
 
 const props = defineProps({
   // 图表配置项
@@ -44,9 +45,9 @@ const initChart = () => {
     emit('chart-click', params)
   })
   
-  // 设置初始配置
+  // 设置初始配置：先做数据量自适应，再解析主题变量
   if (props.option) {
-    const resolvedOption = resolveCssVars(props.option)
+    const resolvedOption = resolveCssVars(adaptChartOption(props.option))
     chartInstance.setOption(resolvedOption)
   }
   
@@ -61,7 +62,7 @@ const initChart = () => {
 // 更新图表配置
 const updateChart = () => {
   if (!chartInstance || !props.option) return
-  const resolvedOption = resolveCssVars(props.option)
+  const resolvedOption = resolveCssVars(adaptChartOption(props.option))
   chartInstance.setOption(resolvedOption, true)
 }
 

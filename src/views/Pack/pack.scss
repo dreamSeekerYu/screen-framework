@@ -6,7 +6,7 @@
  * ========================================================= */
 
 .pack-screen {
-  padding: $spacing-md;
+  padding: 0 var(--screen-gutter, 24px) var(--screen-bottom-space, 12px);
   background: transparent;
   overflow-y: auto;
   height: 100%;
@@ -18,7 +18,7 @@
 .pack-screen .pack-main-tabs {
   display: flex;
   gap: $spacing-sm;
-  margin-bottom: $spacing-md;
+  margin-bottom: var(--screen-section-gap, 12px);
   flex-wrap: wrap;
 }
 .pack-screen .pack-tab-btn {
@@ -60,8 +60,8 @@
   min-height: 0;
   .pack-kpi-row {
     flex-shrink: 0;
-    height: 88px;
-    margin-bottom: $spacing-md;
+    height: var(--kpi-row-height, 96px);
+    margin-bottom: var(--screen-section-gap, 12px);
   }
   .pack-client-grid { flex-shrink: 0; margin-bottom: $spacing-md; }
   .pack-chart-grid {

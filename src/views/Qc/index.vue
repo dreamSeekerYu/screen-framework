@@ -210,7 +210,7 @@ import RichText from '@/components/common/RichText.vue'
 import { parseQcData, parseLeaveRateTrend } from '@/utils/parseQc'
 import { parseQcTable } from '@/utils/parseQcTable'
 import { aggregateWeeks, percentOf } from '@/utils/trendDimension.js'
-import { chartC, axisStyle, valueAxisStyle, tooltipStyle, legendStyle, gridStyle, pieItemStyle, areaGradient, lineStyle } from '@/utils/chartTheme.js'
+import { chartC, axisStyle, valueAxisStyle, tooltipStyle, legendStyle, gridStyle, pieItemStyle, areaGradient, lineStyle, paletteAt } from '@/utils/chartTheme.js'
 
 // ============ 数据状态 ============
 const qc = reactive({})
@@ -359,17 +359,16 @@ const barOpt = computed(() => {
 
 const pieOpt = computed(() => {
   const shops = qc.shops || []
-  const palette = [chartC.primary, chartC.danger, chartC.success, chartC.warning, chartC.accent]
   return {
     tooltip: tooltipStyle({ trigger: 'item', formatter: '{b}: {c}人 ({d}%)' }),
-    // legend: legendStyle({ bottom: 0 }),
+    legend: legendStyle({ bottom: 0, type: 'scroll', itemWidth: 10, itemHeight: 8 }),
     series: [{
-      type: 'pie', radius: ['50%', '72%'], center: ['50%', '42%'],
-      avoidLabelOverlap: false, label: { show: true }, labelLine: { show: true },
+      type: 'pie', radius: ['48%', '70%'], center: ['50%', '40%'],
+      avoidLabelOverlap: true, label: { show: true }, labelLine: { show: true },
       itemStyle: pieItemStyle(),
       data: shops.map((s, i) => ({
         name: s.name + '车间', value: s.actual,
-        itemStyle: { color: palette[i % palette.length] },
+        itemStyle: { color: paletteAt(i) },
       })),
     }],
   }
@@ -398,14 +397,14 @@ const leaveOpt = computed(() => {
   const dist = qc.leaveDist || []
   return {
     tooltip: tooltipStyle({ trigger: 'item', formatter: '{b}: {c}人 ({d}%)' }),
-    // legend: legendStyle({ bottom: 0 }),
+    legend: legendStyle({ bottom: 0, type: 'scroll', itemWidth: 10, itemHeight: 8 }),
     series: [{
-      type: 'pie', radius: ['50%', '72%'], center: ['50%', '45%'],
+      type: 'pie', radius: ['48%', '70%'], center: ['50%', '42%'],
       label: { show: true }, labelLine: { show: true },
       itemStyle: pieItemStyle(),
-      data: dist.map(d => ({
+      data: dist.map((d, i) => ({
         name: d.name + '车间', value: d.value,
-        itemStyle: { color: leaveColors[d.name] || chartC.textMuted },
+        itemStyle: { color: leaveColors[d.name] || paletteAt(i) },
       })),
     }],
   }
@@ -497,16 +496,19 @@ onUnmounted(() => window.removeEventListener('keydown', onQcKeydown))
 .qc-page {
   width: 100%;
   height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--screen-gutter, 24px) var(--screen-bottom-space, 12px);
   overflow: hidden;
 }
 
 .qc-body {
-  /* 页面在 ScreenHeader（80px）之下，扣除头部高度避免整体溢出裁切 */
-  height: calc(100% - $header-height);
+  flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: $spacing-sm;
-  padding: $spacing-sm $spacing-md;
+  gap: var(--screen-section-gap, 12px);
+  padding: 0;
   box-sizing: border-box;
 }
 

@@ -45,10 +45,20 @@ export function chartPalette() {
   const raw = getCssVar('--chart-colors', '#2f54eb,#1890ff,#13c2c2,#52c41a,#faad14,#f5222d,#9254de')
   return raw.split(',').map(s => s.trim()).filter(Boolean)
 }
-/** 第 i 个系列的标准色（越界取模循环） */
+/**
+ * 第 i 个系列的标准色。
+ * 基础色板内直接取色；超过色板长度时按「提亮/加深」交替生成变体，
+ * 保证维度扩展（新增车间 / 新增客户）后颜色仍然可区分，而非简单循环撞色。
+ */
 export function paletteAt(i) {
   const p = chartPalette()
-  return p[i % p.length]
+  if (i < p.length) return p[i]
+  const round = Math.floor(i / p.length) + 1
+  const base = p[i % p.length]
+  // 第一圈混入亮色、第二圈混入深色，之后循环；比例随圈数微调
+  const mix = round % 2 === 1 ? 68 : 42
+  const target = round % 2 === 1 ? 'var(--chart-bar-top-mix)' : 'var(--color-primary-dark)'
+  return `color-mix(in srgb, ${base} ${mix}%, ${target})`
 }
 
 /* ============ 字号规范（全局仅四档） ============ */

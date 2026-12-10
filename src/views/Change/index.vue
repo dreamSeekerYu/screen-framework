@@ -416,7 +416,7 @@ const summary = computed(() => {
   height: 100%;
   display: flex;
   flex-direction: column;
-  padding: 14px 22px 12px;
+  padding: 0 var(--screen-gutter, 24px) var(--screen-bottom-space, 12px);
   overflow: hidden;
 }
 
@@ -481,12 +481,12 @@ const summary = computed(() => {
 
 .chg-kpi-row {
   flex-shrink: 0;
-  margin-top: 10px;
+  margin-top: 0;
 }
 
 .chg-banner {
   flex-shrink: 0;
-  margin-top: 10px;
+  margin-top: var(--screen-section-gap, 12px);
 }
 
 /* 两行三列：左列=车间数量/车间摘要，中列=变更趋势独占两行，右列=类型分布/关键事实 */

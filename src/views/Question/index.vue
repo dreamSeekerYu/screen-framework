@@ -745,10 +745,11 @@ function openIssueDetail(it) {
   width: 100%;
   height: 100%;
   box-sizing: border-box;
-  padding: 14px 20px 12px;
+  padding: 0 var(--screen-gutter, 24px) var(--screen-bottom-space, 12px);
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  // 头部与内容区之间不额外留白，KPI 顶边紧贴头部底边
+  gap: 0;
   position: relative;
   overflow: hidden;
   // 原型淡蓝多层渐变背景
@@ -918,8 +919,8 @@ function openIssueDetail(it) {
 // ============ KPI 行：布局（宽度自适应 / 均分 / 约束）由 StatCardRow 统一承担 ============
 .q-kpi-row {
   flex-shrink: 0;
-  height: 88px;
-  margin-bottom: 4px;
+  height: var(--kpi-row-height, 96px);
+  margin-bottom: 0;
 }
 
 .q-kpi-row .q-kpi {
@@ -936,25 +937,16 @@ function openIssueDetail(it) {
 
 // ============ 摘要横幅（复用 SummaryBar，仅压缩内边距与字号） ============
 .question-screen>.q-banner {
-  padding: 10px 20px;
+  // 统一结论栏高度与间距，移除页面私有压缩样式
+  margin-top: var(--screen-section-gap, 12px);
   border-radius: 12px;
-
-  :deep(.summary-bar__content) {
-    font-size: 12px;
-    line-height: 1.6;
-  }
-
-  :deep(.summary-bar__icon) {
-    width: 26px;
-    height: 26px;
-    font-size: 14px;
-  }
 }
 
 // ============ 主体网格 ============
 .q-main-grid {
   flex: 1;
   min-height: 0;
+  margin-top: var(--screen-section-gap, 12px);
   display: grid;
   grid-template-columns: 1.55fr 1fr 1fr;
   grid-template-rows: 1fr 1fr;

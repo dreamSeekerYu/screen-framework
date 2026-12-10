@@ -1064,4 +1064,40 @@ h1 {
   color: color-mix(in srgb, var(--dim) 70%, transparent);
 }
 .home-footer .sep { color: color-mix(in srgb, var(--dim) 40%, transparent); }
+
+/* ============ 老内核兼容 ============
+   360Chrome 老内核不识别 inset 简写，导致 .stage / .ring-tilt 等绝对定位容器
+   收缩为 0 宽高（首页空白）。此处显式补齐四边定位，新内核同样生效。 */
+.home-stage .stage,
+.home-stage .bg,
+.home-stage .parts-canvas,
+.home-stage .bg-vignette,
+.home-stage .bg-scan,
+.home-stage .intro,
+.home-stage .ring-tilt,
+.home-stage .ring,
+.home-stage .card::after {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+}
+.home-stage .bg-aurora {
+  top: -20%;
+  right: -20%;
+  bottom: -20%;
+  left: -20%;
+}
+.home-stage .bg-grid {
+  top: -64px;
+  right: -64px;
+  bottom: -64px;
+  left: -64px;
+}
+.home-stage .film-grain {
+  top: -100px;
+  right: -100px;
+  bottom: -100px;
+  left: -100px;
+}
 </style>

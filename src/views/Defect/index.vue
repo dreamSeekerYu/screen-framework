@@ -391,7 +391,8 @@ function openDetail() { detailVisible.value = true }
 </script>
 
 <style lang="scss" scoped>
-.defect-screen { width: 100%; height: 100%; display: flex; flex-direction: column; overflow: hidden; }
+// 统一安全边距：标题栏与 KPI / 结论栏 / 主体网格左边界对齐
+.defect-screen { width: 100%; height: 100%; padding: 0 var(--screen-gutter, 24px) var(--screen-bottom-space, 12px); display: flex; flex-direction: column; overflow: hidden; }
 .df-state { flex: 1; display: flex; align-items: center; justify-content: center; color: var(--color-text-secondary); }
 .df-state--err { color: var(--color-danger); }
 
@@ -427,7 +428,7 @@ function openDetail() { detailVisible.value = true }
   &:focus-visible { outline: 2px solid var(--color-primary-light); outline-offset: 2px; }
 }
 
-.df-body { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0 $spacing-md 12px; gap: 12px; }
+.df-body { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0; gap: var(--screen-section-gap, 12px); }
 .df-grid {
   flex: 1; min-height: 0; display: grid;
   grid-template-columns: 3.5fr 4.2fr 3.6fr; grid-template-rows: 1fr 1fr; gap: 12px;
