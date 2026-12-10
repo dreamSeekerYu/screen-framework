@@ -40,6 +40,11 @@
         </tbody>
       </table>
     </div>
+
+    <div v-if="conclusion" class="detail-note note-blue">
+      <h4>质量结论（由数据自动生成）</h4>
+      <p>{{ conclusion }}</p>
+    </div>
   </div>
 </template>
 
@@ -54,6 +59,7 @@ defineProps({
   risk: { type: Object, required: true },
   charts: { type: Array, default: () => [] },
   weeks: { type: Array, default: () => [] },
-  rows: { type: Array, default: () => [] }
+  rows: { type: Array, default: () => [] },
+  conclusion: { type: String, default: '' }
 })
 </script>

@@ -9,7 +9,7 @@
       @select-window="$emit('select-window', $event)"
     />
 
-    <!-- A1/A2/A3 详情：通用A型布局 -->
+    <!-- 四周期通用详情：A1/A2/A3/M5/新增sheet 统一走 0KM/3MIS/6MIS/12MIS 四周期 -->
     <PackADetail
       v-if="currentA"
       :customer="currentA"
@@ -17,23 +17,14 @@
       :charts="currentACharts"
       :weeks="currentAWeeks"
       :rows="currentARows"
+      :conclusion="currentConclusion"
     />
 
-    <!-- A4-M5 详情 -->
-    <PackM5Detail
-      v-if="activeClient === 'M5' && m5"
-      :customer="m5"
-      :risk="m5Risk"
-      :chart-option="m5ChartOption"
-      :rows="m5Rows"
-      :conclusion="m5Conclusion"
-    />
-
-    <!-- A4-M6 详情 -->
+    <!-- 老式 M6（外观/性能两维）专用详情：数据补齐四周期后会自动走上面的通用四周期视图 -->
     <PackM6Detail
-      v-if="activeClient === 'M6' && m6"
-      :customer="m6"
-      :risk="m6Risk"
+      v-else-if="currentCustomer && currentCustomer.isM6"
+      :customer="currentCustomer"
+      :risk="currentRisk"
       :chart-option="m6ChartOption"
       :table-headers="m6TableHeaders"
       :table-rows="m6TableRows"
@@ -46,7 +37,6 @@
 <script setup>
 import PackClientTabs from './PackClientTabs.vue'
 import PackADetail from './PackADetail.vue'
-import PackM5Detail from './PackM5Detail.vue'
 import PackM6Detail from './PackM6Detail.vue'
 
 defineProps({
@@ -55,17 +45,13 @@ defineProps({
   windowTabs: { type: Array, required: true },
   timeWindow: { type: String, default: '' },
 
-  currentA: { type: Object, default: null },
+  currentCustomer: { type: Object, default: null },
   currentRisk: { type: Object, required: true },
+  currentA: { type: Object, default: null },
   currentACharts: { type: Array, default: () => [] },
   currentAWeeks: { type: Array, default: () => [] },
   currentARows: { type: Array, default: () => [] },
-
-  m5: { type: Object, default: null },
-  m5Risk: { type: Object, required: true },
-  m5ChartOption: { type: Object, default: () => ({}) },
-  m5Rows: { type: Array, default: () => [] },
-  m5Conclusion: { type: String, default: '' },
+  currentConclusion: { type: String, default: '' },
 
   m6: { type: Object, default: null },
   m6Risk: { type: Object, required: true },

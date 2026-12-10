@@ -1,5 +1,5 @@
 import { computed } from 'vue'
-import { fmtNum, riskLevelOf } from '@/utils/packRiskRules.js'
+import { fmtNum } from '@/utils/packRiskRules.js'
 import { chartC, tooltipStyle, legendStyle, axisStyle, valueAxisStyle } from '@/utils/chartTheme.js'
 import { packChartTheme } from '../packChartTheme.js'
 import { statusColor } from '../packFormat.js'
@@ -89,67 +89,44 @@ export function usePackOverview({ packData, insight, a1, a2, a3, m5, m6, riskOf 
 
   const overviewCards = computed(() => {
     if (!insight.value) return []
-    const cards = [a1.value, a2.value, a3.value].filter(Boolean).map(c => buildACard(c))
-    // A4 合并卡（M5 + M6）：风险分 = 两者均值
-    if (m5.value && m6.value) {
-      const base = buildACard(m5.value)
-      const s5 = riskOf('M5').score, s6 = riskOf('M6').score
-      const avg = Math.round((s5 + s6) / 2)
-      const lv = riskLevelOf(avg)
-      const passRate = Math.round((m5.value.passRate + m6.value.passRate) / 2)
-      cards.push({
-        ...base,
-        key: 'A4',
-        name: 'A4客户',
-        riskLevel: lv.level,
-        riskText: `${lv.text} · ${avg}分`,
-        ringColor: lv.level,
-        metrics: [
-          { label: 'M5 0KM PPM峰值', value: `${fmt(m5.value.kpi.km0.ppm)}${m5.value.kpi.km0.peakWeek ? ' (' + m5.value.kpi.km0.peakWeek + ')' : ''}`, colorClass: m5.value.kpi.km0.status === 'success' ? 'text-green' : 'text-orange' },
-          { label: 'M6 外观PPM峰值', value: `${fmt(m6.value.kpi.km0.ppm)}${m6.value.kpi.km0.peakWeek ? ' (' + m6.value.kpi.km0.peakWeek + ')' : ''}`, colorClass: m6.value.kpi.km0.status === 'success' ? 'text-green' : 'text-red' },
-          { label: 'M6 性能PPM峰值', value: `${fmt(m6.value.kpi.km3.ppm)}${m6.value.kpi.km3.status === 'success' ? ' 达标' : ''}`, colorClass: m6.value.kpi.km3.status === 'success' ? 'text-green' : 'text-red' },
-        ],
-        passRate,
-        remark: `M5达标率${m5.value.passRate}% · M6达标率${m6.value.passRate}%（合并均值${passRate}%）`,
-      })
-    }
-    return cards
+    // 全部客户（含新增 sheet）各出一张卡；四周期客户展示 4 项，老 M6 结构展示外观/性能 2 项
+    return (packData.customers || []).map(c => buildACard(c))
   })
 
   /* ========== 总览：0KM 趋势对比（时间轴由数据推导，不再写死） ========== */
   const overviewTrendOption = computed(() => {
-    const list = [a1.value, a2.value, a3.value, m5.value].filter(Boolean)
-    if (!list.length || !m6.value) return {}
+    const list = (packData.customers || []).filter(Boolean)
+    if (!list.length) return {}
     // 月份取各客户并集（保持时间顺序），周取最近 5 个
     const months = [...new Set(list.flatMap(c => c.months || []))]
     const weeks = [...new Set(list.flatMap(c => c.weeks || []))].slice(-5)
     const labels = [...months, ...weeks]
     const seriesOf = (cust, field) => labels.map(l => Number(cust.metrics[field]?.values[l] ?? 0))
     const mk = (name, data) => ({ name, type: 'line', data, smooth: true, symbol: 'circle', symbolSize: 6 })
+    // 四周期客户取 0KM 实际；老 M6 结构取外观 PPM
+    const series = list.map(c => {
+      const field = c.isM6 ? 'ppmApp' : 'actual0km'
+      return mk(c.meta.name, seriesOf(c, field))
+    })
     return {
       ...packChartTheme(),
-      legend: legendStyle({ data: ['A1', 'A2', 'A3', 'M5-XP', 'M6-XM外观'], top: 0 }),
+      legend: legendStyle({ data: list.map(c => c.meta.name), top: 0 }),
       xAxis: { ...axisStyle(), type: 'category', data: labels },
       yAxis: { ...valueAxisStyle(), type: 'value', name: 'PPM' },
-      series: [
-        mk('A1', seriesOf(a1.value, 'actual0km')),
-        mk('A2', seriesOf(a2.value, 'actual0km')),
-        mk('A3', seriesOf(a3.value, 'actual0km')),
-        mk('M5-XP', seriesOf(m5.value, 'actual0km')),
-        mk('M6-XM外观', seriesOf(m6.value, 'ppmApp')),
-      ],
+      series,
     }
   })
 
   /* ========== 总览：雷达图（各维度得分由目标/实际实时计算） ========== */
   const overviewRadarOption = computed(() => {
-    if (!insight.value || !a1.value) return {}
+    if (!insight.value) return {}
     const { radarOf, radarIndicators } = insight.value
     const mk = (name, cust) => ({ value: radarOf(cust), name, areaStyle: { opacity: 0.1 } })
+    const list = (packData.customers || []).filter(Boolean)
     return {
       ...packChartTheme(),
       tooltip: tooltipStyle({ trigger: 'item' }),
-      legend: legendStyle({ data: ['A1', 'A2', 'A3', 'A4'], top: 0 }),
+      legend: legendStyle({ data: list.map(c => c.meta.name), top: 0 }),
       radar: {
         indicator: radarIndicators,
         axisName: { color: chartC.textMuted },
@@ -158,12 +135,7 @@ export function usePackOverview({ packData, insight, a1, a2, a3, m5, m6, riskOf 
       },
       series: [{
         type: 'radar',
-        data: [
-          mk('A1', a1.value),
-          mk('A2', a2.value),
-          mk('A3', a3.value),
-          mk('A4', m5.value),
-        ].filter(d => d.value),
+        data: list.map(c => mk(c.meta.name, c)).filter(d => d.value),
       }],
     }
   })

@@ -31,16 +31,48 @@ function colName(i) {
 
 /* ---------------- 客户元信息（json 中不含，按业务定义） ---------------- */
 const CUSTOMER_META = {
-  A1: { name: 'A1客户', fullName: '东风 A1', status: 'attention', statusText: '关注',
+  A1: { name: 'A1客户', fullName: '东风 A1', tabLabel: 'A1客户', status: 'attention', statusText: '关注',
         remark: '整体达标率 85%，需关注0KM异常', risk: '⚡ 0KM PPM 峰值偏高，需关注' },
-  A2: { name: 'A2客户', fullName: '小鹏 A2', status: 'warning', statusText: '预警',
+  A2: { name: 'A2客户', fullName: '小鹏 A2', tabLabel: 'A2客户', status: 'warning', statusText: '预警',
         remark: '整体达标率 60%，12MIS需重点关注', risk: '⚠️ 12MIS 长期趋势需关注' },
-  A3: { name: 'A3客户', fullName: '小鹏 A3', status: 'success', statusText: '达标',
+  A3: { name: 'A3客户', fullName: '小鹏 A3', tabLabel: 'A3客户', status: 'success', statusText: '达标',
         remark: '整体达标率 95%，质量表现优秀', risk: '✓ 各周期均达标' },
-  M5: { name: 'M5客户', fullName: '小鹏 M5-XP', status: 'primary', statusText: '关注',
+  M5: { name: 'M5客户', fullName: '小鹏 M5-XP', tabLabel: 'A4-M5客户', status: 'primary', statusText: '关注',
         remark: 'M5集成需持续监控', risk: '✓ 整体达标，爬坡期需关注' },
-  M6: { name: 'M6-XM客户', fullName: '小米 M6-N1', status: 'danger', statusText: '高风险',
+  M6: { name: 'M6-XM客户', fullName: '小米 M6-N1', tabLabel: 'A4-M6客户', status: 'danger', statusText: '高风险',
         remark: '外观PPM偏高，目标300PPM超标', risk: '⚠️ 外观PPM 偏高' },
+}
+
+/**
+ * 客户元信息兜底：新增 sheet（未在 CUSTOMER_META 中登记的客户）也能正常解析与展示。
+ * 四个周期的状态/评分由规则引擎按真实数据推导，这里只提供展示所需的基础字段。
+ */
+function metaOf(key) {
+  return CUSTOMER_META[key] || {
+    name: `${key}客户`,
+    fullName: `${key}客户`,
+    tabLabel: `${key}客户`,
+    status: 'attention',
+    statusText: '关注',
+    remark: '',
+    risk: '',
+  }
+}
+
+/**
+ * 按 sheet 行标签判定数据结构（而非按 key 写死）：
+ *  - 含「3MIS」或「0KM-实际」行 → A 型四周期结构（0KM/3MIS/6MIS/12MIS）
+ *  - 含「PPM-外观」行            → 老式外观/性能两维结构（旧 M6）
+ *  - 其余默认按四周期处理（新增 sheet 通常为标准四周期）
+ * 这样 M6 数据一旦补齐四周期行，会自动切换到四周期解析/展示，无需改代码。
+ */
+function isOldM6Structure(cells) {
+  const b5 = String(cells['B5']?.value ?? '')
+  const b9 = String(cells['B9']?.value ?? '')
+  const b2 = String(cells['B2']?.value ?? '')
+  if (/3MIS/.test(b9) || /0KM-实际/.test(b5)) return false
+  if (/外观/.test(b5) || /外观/.test(b2)) return true
+  return false
 }
 
 /* ---------------- A 型 sheet 行映射：[metricKey, label, excelRow] ---------------- */
@@ -110,7 +142,7 @@ function rowValues(cells, row, cols) {
 /** 解析单个客户 sheet → 结构化客户对象 */
 function buildCustomer(key, sheet) {
   const { cells, cols } = readHeader(sheet)
-  const isM6 = key === 'M6'
+  const isM6 = isOldM6Structure(cells)
 
   const dataCols = cols.filter(c => /^WK\d+$/i.test(c.label) || /月$/.test(c.label))
   const weeks = dataCols.filter(c => /^WK\d+$/i.test(c.label)).map(c => c.label)
@@ -186,7 +218,7 @@ function buildCustomer(key, sheet) {
     if (end < weeks.length) weeks.length = end
   }
 
-  return { key, isM6, meta: CUSTOMER_META[key] || { name: key }, weeks, months, metrics, models, note }
+  return { key, isM6, meta: metaOf(key), weeks, months, metrics, models, note }
 }
 
 /* ---------------- 指标汇总 ---------------- */

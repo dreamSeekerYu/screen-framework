@@ -1,6 +1,6 @@
 <template>
   <div class="home-screen pack-screen">
-    <ScreenHeader title="PACK客户质量表现监控大屏" subtitle="" />
+    <ScreenHeader title="PACK客户质量表现" subtitle="" />
 
     <div v-if="loading" class="p-loading">数据加载中...</div>
     <div v-else-if="loadError" class="p-loading">数据加载失败：{{ loadError }}</div>
@@ -27,20 +27,17 @@
 
         <PackDetailPanel
           v-if="mainTab === 'detail'"
-          :clients="CLIENT_TABS"
+          :clients="clientTabs"
           :active-client="activeClient"
           :window-tabs="WINDOW_TABS"
           :time-window="timeWindow"
-          :current-a="currentA"
+          :current-customer="currentCustomer"
           :current-risk="currentRisk"
+          :current-a="currentA"
           :current-a-charts="currentACharts"
           :current-a-weeks="currentAWeeks"
           :current-a-rows="currentARows"
-          :m5="m5"
-          :m5-risk="m5Risk"
-          :m5-chart-option="m5ChartOption"
-          :m5-rows="m5Rows"
-          :m5-conclusion="m5Conclusion"
+          :current-conclusion="currentConclusion"
           :m6="m6"
           :m6-risk="m6Risk"
           :m6-chart-option="m6ChartOption"
@@ -88,14 +85,6 @@ const MAIN_TABS = [
   { key: 'detail',   label: '客户详情分析', icon: '📈' },
   { key: 'issues',   label: '问题与偏差分析', icon: '⚠️' },
 ]
-const CLIENT_TABS = [
-  { key: 'A1', label: 'A1客户' },
-  { key: 'A2', label: 'A2客户' },
-  { key: 'A3', label: 'A3客户' },
-  { key: 'M5', label: 'A4-M5客户' },
-  { key: 'M6', label: 'A4-M6客户' },
-]
-
 const mainTab = ref('overview')
 
 /* ========== 数据层：加载 + 风险引擎 ========== */
@@ -106,14 +95,16 @@ const {
   activeClient,
   a1,
   a2,
-  a3,
-  m5,
-  m6,
-  currentA,
-  insight,
-  riskOf,
-  currentRisk
-} = usePackData()
+    a3,
+    m5,
+    m6,
+    currentCustomer,
+    currentA,
+    clientTabs,
+    insight,
+    riskOf,
+    currentRisk
+  } = usePackData()
 
 /* ========== 时间窗口 / 投屏轮播 / 问题联动高亮（公共 composables） ========== */
 const { timeWindow, WINDOW_TABS, windowLabels } = useTimeWindow()
@@ -122,15 +113,16 @@ const { timeWindow, WINDOW_TABS, windowLabels } = useTimeWindow()
 function rotateTick() {
   if (mainTab.value === 'detail') {
     // 详情 Tab：逐客户轮换，轮完进入问题分析
-    const idx = CLIENT_TABS.findIndex(t => t.key === activeClient.value)
-    if (idx >= CLIENT_TABS.length - 1) mainTab.value = 'issues'
-    else activeClient.value = CLIENT_TABS[idx + 1].key
+    const tabs = clientTabs.value
+    const idx = tabs.findIndex(t => t.key === activeClient.value)
+    if (idx >= tabs.length - 1) mainTab.value = 'issues'
+    else activeClient.value = tabs[idx + 1].key
   } else if (mainTab.value === 'overview') {
     mainTab.value = 'detail'
   } else {
-    // 问题分析 → 总览，并重置客户游标，保证下一轮详情从 A1 开始
+    // 问题分析 → 总览，并重置客户游标，保证下一轮从第一个客户开始
     mainTab.value = 'overview'
-    activeClient.value = CLIENT_TABS[0].key
+    if (clientTabs.value.length) activeClient.value = clientTabs.value[0].key
   }
 }
 const { on: rotateOn, toggle: toggleRotate, touch: touchRotate } =
@@ -174,6 +166,13 @@ const {
 
 const m5Risk = computed(() => riskOf('M5'))
 const m6Risk = computed(() => riskOf('M6'))
+
+/** 当前客户结论（覆盖 A型/M5/新增 sheet），由数据驱动的 concludeItems 推导 */
+const currentConclusion = computed(() => {
+  const name = currentCustomer.value?.meta?.name
+  if (!name) return ''
+  return concludeItems.value.find(x => x.name === name)?.text || '整体达标'
+})
 
 /* ========== 交互：Tab/客户/窗口切换（手动操作时轮播重新计时） ========== */
 function selectTab(key) { mainTab.value = key; touchRotate() }
