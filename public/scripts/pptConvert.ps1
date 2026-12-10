@@ -8,10 +8,11 @@
     - 清单供大屏 /ppt 页面读取，实现「临时界面用 PPT 展示、不必写代码」
     - 所有关键事件写入 run_log.txt
 .EXAMPLE
-    powershell -NoProfile -ExecutionPolicy Bypass -File pptConvert.ps1
+    powershell -NoProfile -ExecutionPolicy Bypass -File scripts\pptConvert.ps1
 #>
 param(
-    [string]$BaseDir = $PSScriptRoot,
+    # 数据根目录：脚本已收敛到 public\scripts，数据目录 data/ppt 在其上一级 public 根
+    [string]$BaseDir = (Split-Path -Parent $PSScriptRoot),
     [string]$SrcDirName = 'ppt',
     [int]$SlideWidth = 1600
 )
@@ -24,7 +25,7 @@ function Log([string]$msg) {
     $line = "[$ts] $msg"
     Write-Host $line
     try {
-        $logPath = Join-Path $BaseDir 'run_log.txt'
+        $logPath = Join-Path $PSScriptRoot 'run_log.txt' # 日志跟随脚本所在 scripts 目录
         Add-Content -LiteralPath $logPath -Value $line -Encoding UTF8
     } catch { }
 }
@@ -72,7 +73,10 @@ if ($files.Count -eq 0) {
         Log '[ERROR] Neither PowerPoint nor WPS COM is available. PPT slides will not be exported.'
     }
 
+    $deckTotal = $files.Count
+    $deckIdx = 0
     foreach ($f in $files) {
+        $deckIdx++
         $deckName = [System.IO.Path]::GetFileNameWithoutExtension($f.Name)
         $outDir = Join-Path $srcDir $deckName
         New-Item -ItemType Directory -Force -Path $outDir | Out-Null
@@ -82,7 +86,7 @@ if ($files.Count -eq 0) {
             try { [System.IO.File]::Delete($old.FullName) } catch { }
         }
 
-        Log "[$deckName] exporting: $($f.Name)"
+        Log "[$deckIdx/$deckTotal] [$deckName] 开始处理: $($f.Name)"
         $app = $null
         $pres = $null
         try {
@@ -99,6 +103,7 @@ if ($files.Count -eq 0) {
             $height = if ($sw -gt 0) { [int][Math]::Round($SlideWidth * $sh / $sw) } else { [int]($SlideWidth * 9 / 16) }
 
             $slides = @()
+            Log "[$deckName] 开始导出: $slideCount 页"
             for ($i = 1; $i -le $slideCount; $i++) {
                 $slide = $pres.Slides.Item($i)
                 $outName = 'slide-{0:D3}.png' -f $i
@@ -111,8 +116,9 @@ if ($files.Count -eq 0) {
                         w   = $SlideWidth
                         h   = $height
                     }
+                    Log "[$deckName] [$i/$slideCount] 已导出: $outName"
                 } catch {
-                    Log "[$deckName] [WARN] slide $i export failed: $($_.Exception.Message)"
+                    Log "[$deckName] [$i/$slideCount] [WARN] 导出失败: $($_.Exception.Message)"
                 }
             }
             $decks += [pscustomobject]@{
@@ -123,7 +129,7 @@ if ($files.Count -eq 0) {
                 exported   = $slides.Count
                 slides     = $slides
             }
-            Log "[$deckName] done: $($slides.Count)/$slideCount slides"
+            Log "[$deckIdx/$deckTotal] [$deckName] 完成: $($slides.Count)/$slideCount 页"
         } catch {
             Log "[$deckName] [ERROR] open/export failed: $($_.Exception.Message)"
         } finally {

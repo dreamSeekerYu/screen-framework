@@ -12,8 +12,8 @@
  * 核心解析代码直接复用《Excel 转 JSON 工具（完整增强版）》网页版源码，
  * 转换结果与网页版逐字节等效；图片命名跨文件全局去重（绝不覆盖）。
  *
- * 用法: node convert.cjs [excel目录] [data目录] [img目录]
- * 默认: node convert.cjs excal data img
+ * 用法（在 public 根执行）: node scripts\convert.cjs [excel目录] [data目录] [img目录]
+ * 默认: node scripts\convert.cjs excal data img
  *
  * ------------------------------------------------------------
  * 常见问题排查（看运行窗口或 run_log.txt）：
@@ -345,8 +345,8 @@ async function convertFile(xlsxPath, dataDirFull, imgDirFull, outNameOverride) {
   const excelDir = args[0] || 'excal';
   const dataDir = args[1] || 'data';
   const imgDir = args[2] || 'img';
-  const rootDir = process.cwd(); // 脚本运行目录（BAT 已切换到脚本所在目录）
-  LOG_FILE = path.join(rootDir, 'run_log.txt');
+  const rootDir = process.cwd(); // 数据根目录（BAT 已切换到 public 根目录）
+  LOG_FILE = path.join(__dirname, 'run_log.txt'); // 日志跟随脚本所在 scripts 目录
   log('==============================================');
   log('Excel 转 JSON 开始');
   log('环境: Node.js ' + process.version);
@@ -464,16 +464,18 @@ async function convertFile(xlsxPath, dataDirFull, imgDirFull, outNameOverride) {
     log('       2. 在 BAT 中设置 SHARE=源文件夹路径（任意路径均可）');
     process.exit(0);
   }
-  log('待转换文件清单:');
-  files.forEach((f, i) => log('  ' + (i + 1) + '. ' + path.relative(excelDirFull, f)));
+  // 不集中罗列清单：改为下面逐个转换时实时打印进度（每处理一个 Excel 打印一次日志）
+  const totalFiles = files.length;
 
   // ---------- 逐个转换 ----------
   const t0 = Date.now();
   let ok = 0, fail = 0, totalImg = 0;
   const usedStems = new Set(); // 子目录同名文件去重（输出为 stem_2.json）
-  for (const fpath of files) {
+  for (let idx = 0; idx < totalFiles; idx++) {
+    const fpath = files[idx];
     const rel = path.relative(excelDirFull, fpath);
-    log('--- 转换: ' + rel);
+    const tFile = Date.now();
+    log('[' + (idx + 1) + '/' + totalFiles + '] 开始解析: ' + rel);
     try {
       // JSON 文件名 = Excel 文件名（不同子目录同名时加 _2）
       const stem = path.basename(fpath).replace(/\.(xlsx|xlsm)$/i, '');
@@ -481,10 +483,12 @@ async function convertFile(xlsxPath, dataDirFull, imgDirFull, outNameOverride) {
       while (usedStems.has(outStem)) { i++; outStem = stem + '_' + i; }
       usedStems.add(outStem);
       const r = await convertFile(fpath, dataDirFull, imgDirFull, outStem + '.json');
-      log('   [OK] JSON -> ' + r.outPath + '（图片 ' + r.imgCount + ' 张）');
+      log('[' + (idx + 1) + '/' + totalFiles + '] 解析完成: ' + rel +
+          ' -> JSON ' + path.basename(r.outPath) + '（图片 ' + r.imgCount + ' 张，' +
+          ((Date.now() - tFile) / 1000).toFixed(1) + ' 秒）');
       ok++; totalImg += r.imgCount;
     } catch (e) {
-      log('   [FAIL] ' + (e && e.message ? e.message : e));
+      log('[' + (idx + 1) + '/' + totalFiles + '] [FAIL] ' + rel + ' - ' + (e && e.message ? e.message : e));
       log('   [错误详情] 文件: ' + fpath);
       log('   [错误详情] ' + (e && e.stack ? e.stack : String(e)));
       fail++;

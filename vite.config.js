@@ -1,9 +1,63 @@
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { fileURLToPath, URL } from 'node:url'
+import fs from 'node:fs'
+import path from 'node:path'
+
+/**
+ * 构建完成后整理 dist：
+ * 1. 清空大体积资源目录（data / excal / img / ppt），仅保留空文件夹。
+ *    这些数据由 8888 文件服务（public/scripts/server.cjs）从 public 目录直接读取，
+ *    无需也不应打进构建产物（合计约 65MB）。
+ * 2. 删除收敛前遗留在 dist 根目录的旧脚本（convert.cjs / pptConvert.ps1 / pullFiles.cjs /
+ *    server.cjs / run_log.txt）——它们已统一收敛到 scripts/ 目录，避免 --no-emptyOutDir
+ *    构建时新旧两套同时出现、根目录显得凌乱。
+ * 注意：本插件只操作 dist，绝不触碰 public 下的源文件。
+ */
+function emptyDistAssetDirs() {
+  const dirs = ['data', 'excal', 'img', 'ppt']
+  // 已在 public/scripts 收敛、不再应出现在 dist 根目录的旧脚本文件
+  const legacyRootFiles = ['convert.cjs', 'pptConvert.ps1', 'pullFiles.cjs', 'server.cjs', 'run_log.txt']
+  return {
+    name: 'empty-dist-asset-dirs',
+    apply: 'build',
+    closeBundle() {
+      const distDir = fileURLToPath(new URL('./dist', import.meta.url))
+      // 删除收敛前残留的根目录旧脚本（scripts/ 子目录里的同名文件保留）
+      for (const name of legacyRootFiles) {
+        const legacy = path.resolve(distDir, name)
+        try {
+          if (fs.existsSync(legacy)) fs.unlinkSync(legacy)
+        } catch (e) {
+          this.warn(`[empty-dist-asset-dirs] 删除 dist/${name} 失败: ${e.message}`)
+        }
+      }
+      for (const name of dirs) {
+        const target = path.resolve(distDir, name)
+        try {
+          if (fs.existsSync(target)) {
+            for (const entry of fs.readdirSync(target)) {
+              const full = path.join(target, entry)
+              if (fs.lstatSync(full).isDirectory()) {
+                fs.rmSync(full, { recursive: true, force: true })
+              } else {
+                fs.unlinkSync(full)
+              }
+            }
+          } else {
+            // 保留空目录结构，便于部署侧确认路径存在
+            fs.mkdirSync(target, { recursive: true })
+          }
+        } catch (e) {
+          this.warn(`[empty-dist-asset-dirs] 清空 dist/${name} 失败: ${e.message}`)
+        }
+      }
+    }
+  }
+}
 
 export default defineConfig({
-  plugins: [vue()],
+  plugins: [vue(), emptyDistAssetDirs()],
   resolve: {
     alias: {
       // 注意：package.json 中声明了 "type": "module"，本配置文件按 ESM 加载，

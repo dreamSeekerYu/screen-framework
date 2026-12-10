@@ -49,8 +49,8 @@ rem   set "EDGE_PATH=D:\Program Files\Microsoft\Edge\Application\msedge.exe"
 rem ---------- [1/4] pull xlsx from shared folder ----------
 rem NOTE: SHARE is only expanded with delayed expansion !SHARE! so that
 rem       paths containing ) or & can never break the script parsing.
-rem All key events are appended to run_log.txt for troubleshooting.
-echo [%date% %time%] ==== run start, SHARE=!SHARE! ==== >> run_log.txt
+rem All key events are appended to scripts\run_log.txt for troubleshooting.
+echo [%date% %time%] ==== run start, SHARE=!SHARE! ==== >> scripts\run_log.txt
 set "MODE="
 if defined SHARE (
   set "EXT5=!SHARE:~-5!"
@@ -61,41 +61,20 @@ if defined SHARE (
 
 if not defined SHARE (
   echo [1/4] SHARE is empty - skip pulling. Using existing excal folder.
-  echo [%date% %time%] SHARE empty, skip pulling >> run_log.txt
+  echo [%date% %time%] SHARE empty, skip pulling >> scripts\run_log.txt
   goto pulldone
 )
 
 echo [1/4] Pulling xlsx from: !SHARE!
-rem Clear excal first for a FRESH pull (old pulled files are removed)
-if exist excal rd /s /q excal
-mkdir excal
-echo [%date% %time%] excal cleared for fresh pull >> run_log.txt
-
-if "%MODE%"=="file" copy /y "!SHARE!" excal\ >nul
-if "%MODE%"=="file" if errorlevel 1 (
-  echo [ERROR] Cannot access file.
-  echo         Check the path / permissions, then retry.
-  echo [%date% %time%] ERROR copy failed: !SHARE! >> run_log.txt
+rem 逐文件实时拉取：每复制一个立即打印一行，不集中罗列（脚本内部清空 excal）
+node scripts\pullFiles.cjs "!SHARE!" excal xlsx,xlsm
+if errorlevel 2 (
+  echo [ERROR] Excel pull had failures. Check messages above.
+  echo [%date% %time%] ERROR excel pull failed, code=!errorlevel! SHARE=!SHARE! >> scripts\run_log.txt
   pause
   exit /b 1
 )
-if "%MODE%"=="file" (
-  echo       Done. File copied to excal
-  echo [%date% %time%] file copied OK >> run_log.txt
-)
-
-if "%MODE%"=="folder" robocopy "!SHARE!" excal *.xlsx *.xlsm /E /NFL /NDL /NJH /NJS /NP >nul
-if "%MODE%"=="folder" if errorlevel 8 (
-  echo [ERROR] Cannot access shared folder.
-  echo         Check the path / network / permissions, then retry.
-  echo [%date% %time%] ERROR robocopy failed, code=!errorlevel! SHARE=!SHARE! >> run_log.txt
-  pause
-  exit /b 1
-)
-if "%MODE%"=="folder" (
-  echo       Done. Files now in excal ^(subfolders kept, all scanned^)
-  echo [%date% %time%] robocopy OK, code=!errorlevel! >> run_log.txt
-)
+echo [%date% %time%] excel pull OK, code=!errorlevel! >> scripts\run_log.txt
 
 :pulldone
 echo.
@@ -103,45 +82,42 @@ echo.
 rem ---------- [2/4] convert ----------
 echo [2/4] Converting Excel to JSON + extracting images ...
 rem .cjs extension: force CommonJS mode, immune to any package.json "type":"module"
-node convert.cjs excal data img
+node scripts\convert.cjs excal data img
 if errorlevel 1 (
   echo [ERROR] Conversion finished with errors, see messages above.
-  echo         Full details were saved to run_log.txt - send it to your helper.
+  echo         Full details were saved to scripts\run_log.txt - send it to your helper.
 )
-echo [%date% %time%] convert exit code=!errorlevel! >> run_log.txt
+echo [%date% %time%] convert exit code=!errorlevel! >> scripts\run_log.txt
 echo.
 
 rem ---------- [3/4] pull PPT + export slides ----------
 echo [3/4] Pulling PPT from: !SHARE!
-echo [%date% %time%] ==== PPT pull start ==== >> run_log.txt
+echo [%date% %time%] ==== PPT pull start ==== >> scripts\run_log.txt
 if "%MODE%"=="folder" (
-  rem Clear ppt folder for a FRESH pull (old slides are removed)
-  if exist ppt rd /s /q ppt
-  mkdir ppt
-  robocopy "!SHARE!" ppt *.ppt *.pptx *.pptm /E /NFL /NDL /NJH /NJS /NP >nul
-  if errorlevel 8 (
-    echo [WARN] Cannot access PPT files in shared folder - using existing ppt folder.
-    echo [%date% %time%] WARN ppt robocopy failed, code=!errorlevel! >> run_log.txt
+  rem 逐文件实时拉取：每复制一个 PPT 立即打印一行（脚本内部清空 ppt）
+  node scripts\pullFiles.cjs "!SHARE!" ppt ppt,pptx,pptm
+  if errorlevel 2 (
+    echo [WARN] PPT pull had failures - see messages above.
+    echo [%date% %time%] WARN ppt pull failed, code=!errorlevel! >> scripts\run_log.txt
   ) else (
-    echo       Done. PPT files now in ppt\
-    echo [%date% %time%] ppt robocopy OK >> run_log.txt
+    echo [%date% %time%] ppt pull OK, code=!errorlevel! >> scripts\run_log.txt
   )
 ) else (
   echo       SHARE is empty or a single file - skip PPT pulling. Using existing ppt folder.
-  echo [%date% %time%] SHARE empty/file, skip PPT pulling >> run_log.txt
+  echo [%date% %time%] SHARE empty/file, skip PPT pulling >> scripts\run_log.txt
 )
 
 echo [3/4] Exporting PPT slides to images + manifest ...
-powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0pptConvert.ps1"
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0scripts\pptConvert.ps1"
 if errorlevel 1 (
   echo [WARN] PPT export finished with errors. See messages above.
-  echo         Details saved to run_log.txt.
+  echo         Details saved to scripts\run_log.txt.
 )
-echo [%date% %time%] ppt export exit code=!errorlevel! >> run_log.txt
+echo [%date% %time%] ppt export exit code=!errorlevel! >> scripts\run_log.txt
 echo.
 
 rem ---------- [4/4] file server ----------
 echo [4/4] Starting file server on port 8080 ...
-echo [%date% %time%] starting file server on 8080 >> run_log.txt
-node server.cjs 8080
+echo [%date% %time%] starting file server on 8080 >> scripts\run_log.txt
+node scripts\server.cjs 8080
 pause

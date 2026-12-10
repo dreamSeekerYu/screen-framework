@@ -11,12 +11,12 @@
  *
  * 常见问题排查（看运行窗口或 run_log.txt）：
  *   Q: 提示端口被占用？
- *      A: 换端口启动：node server.cjs 9090（BAT 里改最后一行的 8080）
+ *      A: 换端口启动：node scripts\server.cjs 9090（BAT 里改最后一行的 8080）
  *   Q: 同事打不开网页？
  *      A: 确认防火墙允许 8080 端口；确认同事与你在同一内网；
  *         run_log.txt 里会记录每个访问请求，可确认对方是否连进来了
  *
- * 用法: node server.cjs [端口]  （默认 8080）
+ * 用法（在 public 根执行）: node scripts\server.cjs [端口]  （默认 8080）
  */
 const http = require('http');
 const fs = require('fs');
@@ -24,9 +24,9 @@ const path = require('path');
 const os = require('os');
 const child = require('child_process');
 
-const ROOT = process.cwd();
+const ROOT = process.cwd(); // 静态服务根目录 = public 根（data/img/excal/ppt 在此）
 const PORT = parseInt(process.argv[2], 10) || 8080;
-const LOG_FILE = path.join(ROOT, 'run_log.txt'); // 请求日志与转换日志同一个文件，按时间排序
+const LOG_FILE = path.join(__dirname, 'run_log.txt'); // 日志跟随脚本所在 scripts 目录
 // 工具导航首页：刻意不叫 index.html，避免 Vite 构建时 public/index.html 覆盖应用入口
 const TOOL_INDEX = 'index.html';
 
@@ -310,7 +310,7 @@ server.listen(PORT, () => {
 }).on('error', e => {
   if (e.code === 'EADDRINUSE') {
     slog('[错误] 端口 ' + PORT + ' 已被占用。解决方法：');
-    slog('       换一个端口启动，例如把 BAT 最后一行改为: node server.cjs 9090');
+    slog('       换一个端口启动，例如把 BAT 最后一行改为: node scripts\server.cjs 9090');
   } else {
     slog('[错误] ' + e.message);
   }

@@ -1,0 +1,2455 @@
+[2026/11/27 周五 14:34:22.71] ==== run start, SHARE=D:\代码\screen-framework\excal 转换 json ==== 
+[2026/11/27 周五 14:34:22.71] excal cleared for fresh pull 
+[2026/11/27 周五 14:34:22.89] robocopy OK, code=1 
+[2026-11-27 14:34:23] ==============================================
+[2026-11-27 14:34:23] Excel 转 JSON 开始
+[2026-11-27 14:34:23] 环境: Node.js v26.13.1
+[2026-11-27 14:34:23] 运行目录: D:\代码\screen-framework\screen-framework\public
+[2026-11-27 14:34:23] 参数: Excel源目录=excal  JSON输出=data  图片输出=img
+[2026-11-27 14:34:23] 清空 data 目录: 删除旧内容 8 项
+[2026-11-27 14:34:23] 清空 img 目录: 删除旧内容 18 项
+[2026-11-27 14:34:23] 输出目录就绪: D:\代码\screen-framework\screen-framework\public\data
+[2026-11-27 14:34:23] 输出目录就绪: D:\代码\screen-framework\screen-framework\public\img
+[2026-11-27 14:34:23] 在 "excal"（含子目录）扫描到 8 个 Excel 文件
+[2026-11-27 14:34:23] 待转换文件清单:
+[2026-11-27 14:34:23]   1. 过程能力达标率.xlsx
+[2026-11-27 14:34:23]   2. 重大质量异常闭环.xlsx
+[2026-11-27 14:34:23]   3. 周报源数据.xlsx
+[2026-11-27 14:34:23]   4. 周度工作计划.xlsx
+[2026-11-27 14:34:23]   5. 周度思考.xlsx
+[2026-11-27 14:34:23]   6. LPA审核问题闭环.xlsx
+[2026-11-27 14:34:23]   7. pack客户表现.xlsx
+[2026-11-27 14:34:23]   8. qc人力.xlsx
+[2026-11-27 14:34:23] --- 转换: 过程能力达标率.xlsx
+[2026-11-27 14:34:23]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\过程能力达标率.xlsx（10 KB）
+[2026-11-27 14:34:23]    解析完成: 1 个工作表
+[2026-11-27 14:34:23]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\过程能力达标率.json（图片 0 张）
+[2026-11-27 14:34:23] --- 转换: 重大质量异常闭环.xlsx
+[2026-11-27 14:34:23]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\重大质量异常闭环.xlsx（2843 KB）
+[2026-11-27 14:34:23]    解析完成: 3 个工作表
+[2026-11-27 14:34:23]    提取图片 133 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-11-27 14:34:23]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\重大质量异常闭环.json（图片 133 张）
+[2026-11-27 14:34:23] --- 转换: 周报源数据.xlsx
+[2026-11-27 14:34:23]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\周报源数据.xlsx（193 KB）
+[2026-11-27 14:34:24]    解析完成: 2 个工作表
+[2026-11-27 14:34:24]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\周报源数据.json（图片 0 张）
+[2026-11-27 14:34:24] --- 转换: 周度工作计划.xlsx
+[2026-11-27 14:34:24]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\周度工作计划.xlsx（13 KB）
+[2026-11-27 14:34:24]    解析完成: 1 个工作表
+[2026-11-27 14:34:24]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\周度工作计划.json（图片 0 张）
+[2026-11-27 14:34:24] --- 转换: 周度思考.xlsx
+[2026-11-27 14:34:24]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\周度思考.xlsx（21 KB）
+[2026-11-27 14:34:24]    解析完成: 1 个工作表
+[2026-11-27 14:34:24]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\周度思考.json（图片 0 张）
+[2026-11-27 14:34:24] --- 转换: LPA审核问题闭环.xlsx
+[2026-11-27 14:34:24]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\LPA审核问题闭环.xlsx（24931 KB）
+[2026-11-27 14:34:24]    解析完成: 1 个工作表
+[2026-11-27 14:34:24]    提取图片 53 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-11-27 14:34:24]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\LPA审核问题闭环.json（图片 53 张）
+[2026-11-27 14:34:24] --- 转换: pack客户表现.xlsx
+[2026-11-27 14:34:24]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\pack客户表现.xlsx（315 KB）
+[2026-11-27 14:34:24]    解析完成: 5 个工作表
+[2026-11-27 14:34:24]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\pack客户表现.json（图片 0 张）
+[2026-11-27 14:34:24] --- 转换: qc人力.xlsx
+[2026-11-27 14:34:24]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\qc人力.xlsx（11 KB）
+[2026-11-27 14:34:24]    解析完成: 1 个工作表
+[2026-11-27 14:34:24]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\qc人力.json（图片 0 张）
+[2026-11-27 14:34:24] 
+[2026-11-27 14:34:24] ===== 完成 =====
+[2026-11-27 14:34:24] 成功 8 个 / 失败 0 个；共输出图片 186 张（img/，已全局去重命名）
+[2026-11-27 14:34:24] 耗时 1.9 秒
+[2026-11-27 14:34:24] 日志已保存: D:\代码\screen-framework\screen-framework\public\run_log.txt
+[2026/11/27 周五 14:34:24.99] convert exit code=0 
+[2026/11/27 周五 14:34:24.99] starting file server on 8080 
+[2026-11-27 14:34:25] [错误] 端口 8080 已被占用。解决方法：
+[2026-11-27 14:34:25]        换一个端口启动，例如把 BAT 最后一行改为: node server.cjs 9090
+[2026/11/27 周五 15:03:40.07] ==== run start, SHARE=D:\代码\screen-framework\excal 转换 json ==== 
+[2026/11/27 周五 15:03:40.07] excal cleared for fresh pull 
+[2026/11/27 周五 15:03:40.28] robocopy OK, code=1 
+[2026-11-27 15:03:40] ==============================================
+[2026-11-27 15:03:40] Excel 转 JSON 开始
+[2026-11-27 15:03:40] 环境: Node.js v26.13.1
+[2026-11-27 15:03:40] 运行目录: D:\代码\screen-framework\screen-framework\public
+[2026-11-27 15:03:40] 参数: Excel源目录=excal  JSON输出=data  图片输出=img
+[2026-11-27 15:03:40] 清空 data 目录: 删除旧内容 8 项
+[2026-11-27 15:03:40] 清空 img 目录: 删除旧内容 185 项
+[2026-11-27 15:03:40] 输出目录就绪: D:\代码\screen-framework\screen-framework\public\data
+[2026-11-27 15:03:40] 输出目录就绪: D:\代码\screen-framework\screen-framework\public\img
+[2026-11-27 15:03:40] 在 "excal"（含子目录）扫描到 8 个 Excel 文件
+[2026-11-27 15:03:40] 待转换文件清单:
+[2026-11-27 15:03:40]   1. 过程能力达标率.xlsx
+[2026-11-27 15:03:40]   2. 重大质量异常闭环.xlsx
+[2026-11-27 15:03:40]   3. 周报源数据.xlsx
+[2026-11-27 15:03:40]   4. 周度工作计划.xlsx
+[2026-11-27 15:03:40]   5. 周度思考.xlsx
+[2026-11-27 15:03:40]   6. LPA审核问题闭环.xlsx
+[2026-11-27 15:03:40]   7. pack客户表现.xlsx
+[2026-11-27 15:03:40]   8. qc人力.xlsx
+[2026-11-27 15:03:40] --- 转换: 过程能力达标率.xlsx
+[2026-11-27 15:03:40]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\过程能力达标率.xlsx（10 KB）
+[2026-11-27 15:03:40]    解析完成: 1 个工作表
+[2026-11-27 15:03:40]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\过程能力达标率.json（图片 0 张）
+[2026-11-27 15:03:40] --- 转换: 重大质量异常闭环.xlsx
+[2026-11-27 15:03:40]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\重大质量异常闭环.xlsx（2843 KB）
+[2026-11-27 15:03:40]    解析完成: 3 个工作表
+[2026-11-27 15:03:40]    提取图片 133 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-11-27 15:03:40]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\重大质量异常闭环.json（图片 133 张）
+[2026-11-27 15:03:40] --- 转换: 周报源数据.xlsx
+[2026-11-27 15:03:40]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\周报源数据.xlsx（193 KB）
+[2026-11-27 15:03:41]    解析完成: 2 个工作表
+[2026-11-27 15:03:41]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\周报源数据.json（图片 0 张）
+[2026-11-27 15:03:41] --- 转换: 周度工作计划.xlsx
+[2026-11-27 15:03:41]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\周度工作计划.xlsx（13 KB）
+[2026-11-27 15:03:41]    解析完成: 1 个工作表
+[2026-11-27 15:03:41]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\周度工作计划.json（图片 0 张）
+[2026-11-27 15:03:41] --- 转换: 周度思考.xlsx
+[2026-11-27 15:03:41]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\周度思考.xlsx（21 KB）
+[2026-11-27 15:03:41]    解析完成: 1 个工作表
+[2026-11-27 15:03:41]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\周度思考.json（图片 0 张）
+[2026-11-27 15:03:41] --- 转换: LPA审核问题闭环.xlsx
+[2026-11-27 15:03:41]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\LPA审核问题闭环.xlsx（24931 KB）
+[2026-11-27 15:03:41]    解析完成: 1 个工作表
+[2026-11-27 15:03:42]    提取图片 53 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-11-27 15:03:42]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\LPA审核问题闭环.json（图片 53 张）
+[2026-11-27 15:03:42] --- 转换: pack客户表现.xlsx
+[2026-11-27 15:03:42]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\pack客户表现.xlsx（315 KB）
+[2026-11-27 15:03:42]    解析完成: 5 个工作表
+[2026-11-27 15:03:42]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\pack客户表现.json（图片 0 张）
+[2026-11-27 15:03:42] --- 转换: qc人力.xlsx
+[2026-11-27 15:03:42]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\qc人力.xlsx（11 KB）
+[2026-11-27 15:03:42]    解析完成: 1 个工作表
+[2026-11-27 15:03:42]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\qc人力.json（图片 0 张）
+[2026-11-27 15:03:42] 
+[2026-11-27 15:03:42] ===== 完成 =====
+[2026-11-27 15:03:42] 成功 8 个 / 失败 0 个；共输出图片 186 张（img/，已全局去重命名）
+[2026-11-27 15:03:42] 耗时 1.9 秒
+[2026-11-27 15:03:42] 日志已保存: D:\代码\screen-framework\screen-framework\public\run_log.txt
+[2026/11/27 周五 15:03:42.43] convert exit code=0 
+[2026/11/27 周五 15:03:42.43] starting file server on 8080 
+[2026-11-27 15:03:42] [错误] 端口 8080 已被占用。解决方法：
+[2026-11-27 15:03:42]        换一个端口启动，例如把 BAT 最后一行改为: node server.cjs 9090
+[2026/11/27 周五 15:54:35.44] ==== run start, SHARE=D:\代码\screen-framework\excal 转换 json ==== 
+[2026/11/27 周五 15:54:35.44] excal cleared for fresh pull 
+[2026/11/27 周五 15:54:35.61] robocopy OK, code=1 
+[2026-11-27 15:54:35] ==============================================
+[2026-11-27 15:54:35] Excel 转 JSON 开始
+[2026-11-27 15:54:35] 环境: Node.js v26.13.1
+[2026-11-27 15:54:35] 运行目录: D:\代码\screen-framework\screen-framework\public
+[2026-11-27 15:54:35] 参数: Excel源目录=excal  JSON输出=data  图片输出=img
+[2026-11-27 15:54:35] 清空 data 目录: 删除旧内容 8 项
+[2026-11-27 15:54:35] 清空 img 目录: 删除旧内容 185 项
+[2026-11-27 15:54:35] 输出目录就绪: D:\代码\screen-framework\screen-framework\public\data
+[2026-11-27 15:54:35] 输出目录就绪: D:\代码\screen-framework\screen-framework\public\img
+[2026-11-27 15:54:35] 在 "excal"（含子目录）扫描到 8 个 Excel 文件
+[2026-11-27 15:54:35] 待转换文件清单:
+[2026-11-27 15:54:35]   1. 过程能力达标率.xlsx
+[2026-11-27 15:54:35]   2. 重大质量异常闭环.xlsx
+[2026-11-27 15:54:35]   3. 周报源数据.xlsx
+[2026-11-27 15:54:35]   4. 周度工作计划.xlsx
+[2026-11-27 15:54:35]   5. 周度思考.xlsx
+[2026-11-27 15:54:35]   6. LPA审核问题闭环.xlsx
+[2026-11-27 15:54:35]   7. pack客户表现.xlsx
+[2026-11-27 15:54:35]   8. qc人力.xlsx
+[2026-11-27 15:54:35] --- 转换: 过程能力达标率.xlsx
+[2026-11-27 15:54:35]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\过程能力达标率.xlsx（10 KB）
+[2026-11-27 15:54:35]    解析完成: 1 个工作表
+[2026-11-27 15:54:35]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\过程能力达标率.json（图片 0 张）
+[2026-11-27 15:54:35] --- 转换: 重大质量异常闭环.xlsx
+[2026-11-27 15:54:35]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\重大质量异常闭环.xlsx（2843 KB）
+[2026-11-27 15:54:36]    解析完成: 3 个工作表
+[2026-11-27 15:54:36]    提取图片 133 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-11-27 15:54:36]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\重大质量异常闭环.json（图片 133 张）
+[2026-11-27 15:54:36] --- 转换: 周报源数据.xlsx
+[2026-11-27 15:54:36]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\周报源数据.xlsx（193 KB）
+[2026-11-27 15:54:36]    解析完成: 2 个工作表
+[2026-11-27 15:54:37]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\周报源数据.json（图片 0 张）
+[2026-11-27 15:54:37] --- 转换: 周度工作计划.xlsx
+[2026-11-27 15:54:37]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\周度工作计划.xlsx（13 KB）
+[2026-11-27 15:54:37]    解析完成: 1 个工作表
+[2026-11-27 15:54:37]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\周度工作计划.json（图片 0 张）
+[2026-11-27 15:54:37] --- 转换: 周度思考.xlsx
+[2026-11-27 15:54:37]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\周度思考.xlsx（21 KB）
+[2026-11-27 15:54:37]    解析完成: 1 个工作表
+[2026-11-27 15:54:37]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\周度思考.json（图片 0 张）
+[2026-11-27 15:54:37] --- 转换: LPA审核问题闭环.xlsx
+[2026-11-27 15:54:37]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\LPA审核问题闭环.xlsx（24931 KB）
+[2026-11-27 15:54:37]    解析完成: 1 个工作表
+[2026-11-27 15:54:37]    提取图片 53 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-11-27 15:54:37]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\LPA审核问题闭环.json（图片 53 张）
+[2026-11-27 15:54:37] --- 转换: pack客户表现.xlsx
+[2026-11-27 15:54:37]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\pack客户表现.xlsx（315 KB）
+[2026-11-27 15:54:37]    解析完成: 5 个工作表
+[2026-11-27 15:54:37]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\pack客户表现.json（图片 0 张）
+[2026-11-27 15:54:37] --- 转换: qc人力.xlsx
+[2026-11-27 15:54:37]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\qc人力.xlsx（11 KB）
+[2026-11-27 15:54:37]    解析完成: 1 个工作表
+[2026-11-27 15:54:37]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\qc人力.json（图片 0 张）
+[2026-11-27 15:54:37] 
+[2026-11-27 15:54:37] ===== 完成 =====
+[2026-11-27 15:54:37] 成功 8 个 / 失败 0 个；共输出图片 186 张（img/，已全局去重命名）
+[2026-11-27 15:54:37] 耗时 1.9 秒
+[2026-11-27 15:54:37] 日志已保存: D:\代码\screen-framework\screen-framework\public\run_log.txt
+[2026/11/27 周五 15:54:37.78] convert exit code=0 
+[2026/11/27 周五 15:54:37.78] starting file server on 8080 
+[2026-11-27 15:54:37] ==============================================
+[2026-11-27 15:54:37] 文件服务已启动（端口 8080）
+[2026-11-27 15:54:37] 本机访问:   http://localhost:8080/
+[2026-11-27 15:54:37] 按 Ctrl+C 停止服务
+[2026-11-27 15:54:37] ==============================================
+[2026-11-27 15:54:37] 已打开系统默认浏览器: http://localhost:8080/
+[2026-11-27 15:54:38] 访问 ::1 GET / -> 200 (index.html)
+[2026/11/27 周五 16:07:22.18] ==== run start, SHARE=D:\代码\screen-framework\excal 转换 json ==== 
+[2026/11/27 周五 16:07:22.18] excal cleared for fresh pull 
+[2026/11/27 周五 16:07:22.34] robocopy OK, code=1 
+[2026-11-27 16:07:22] ==============================================
+[2026-11-27 16:07:22] Excel 转 JSON 开始
+[2026-11-27 16:07:22] 环境: Node.js v26.13.1
+[2026-11-27 16:07:22] 运行目录: D:\代码\screen-framework\screen-framework\public
+[2026-11-27 16:07:22] 参数: Excel源目录=excal  JSON输出=data  图片输出=img
+[2026-11-27 16:07:22] 清空 data 目录: 删除旧内容 8 项
+[2026-11-27 16:07:22] 清空 img 目录: 删除旧内容 185 项
+[2026-11-27 16:07:22] 输出目录就绪: D:\代码\screen-framework\screen-framework\public\data
+[2026-11-27 16:07:22] 输出目录就绪: D:\代码\screen-framework\screen-framework\public\img
+[2026-11-27 16:07:22] 在 "excal"（含子目录）扫描到 8 个 Excel 文件
+[2026-11-27 16:07:22] 待转换文件清单:
+[2026-11-27 16:07:22]   1. 过程能力达标率.xlsx
+[2026-11-27 16:07:22]   2. 重大质量异常闭环.xlsx
+[2026-11-27 16:07:22]   3. 周报源数据.xlsx
+[2026-11-27 16:07:22]   4. 周度工作计划.xlsx
+[2026-11-27 16:07:22]   5. 周度思考.xlsx
+[2026-11-27 16:07:22]   6. LPA审核问题闭环.xlsx
+[2026-11-27 16:07:22]   7. pack客户表现.xlsx
+[2026-11-27 16:07:22]   8. qc人力.xlsx
+[2026-11-27 16:07:22] --- 转换: 过程能力达标率.xlsx
+[2026-11-27 16:07:22]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\过程能力达标率.xlsx（10 KB）
+[2026-11-27 16:07:22]    解析完成: 1 个工作表
+[2026-11-27 16:07:22]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\过程能力达标率.json（图片 0 张）
+[2026-11-27 16:07:22] --- 转换: 重大质量异常闭环.xlsx
+[2026-11-27 16:07:22]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\重大质量异常闭环.xlsx（2843 KB）
+[2026-11-27 16:07:22]    解析完成: 3 个工作表
+[2026-11-27 16:07:22]    提取图片 133 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-11-27 16:07:22]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\重大质量异常闭环.json（图片 133 张）
+[2026-11-27 16:07:22] --- 转换: 周报源数据.xlsx
+[2026-11-27 16:07:22]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\周报源数据.xlsx（193 KB）
+[2026-11-27 16:07:23]    解析完成: 2 个工作表
+[2026-11-27 16:07:23]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\周报源数据.json（图片 0 张）
+[2026-11-27 16:07:23] --- 转换: 周度工作计划.xlsx
+[2026-11-27 16:07:23]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\周度工作计划.xlsx（13 KB）
+[2026-11-27 16:07:23]    解析完成: 1 个工作表
+[2026-11-27 16:07:23]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\周度工作计划.json（图片 0 张）
+[2026-11-27 16:07:23] --- 转换: 周度思考.xlsx
+[2026-11-27 16:07:23]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\周度思考.xlsx（21 KB）
+[2026-11-27 16:07:23]    解析完成: 1 个工作表
+[2026-11-27 16:07:23]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\周度思考.json（图片 0 张）
+[2026-11-27 16:07:23] --- 转换: LPA审核问题闭环.xlsx
+[2026-11-27 16:07:23]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\LPA审核问题闭环.xlsx（24931 KB）
+[2026-11-27 16:07:23]    解析完成: 1 个工作表
+[2026-11-27 16:07:23]    提取图片 53 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-11-27 16:07:24]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\LPA审核问题闭环.json（图片 53 张）
+[2026-11-27 16:07:24] --- 转换: pack客户表现.xlsx
+[2026-11-27 16:07:24]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\pack客户表现.xlsx（315 KB）
+[2026-11-27 16:07:24]    解析完成: 5 个工作表
+[2026-11-27 16:07:24]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\pack客户表现.json（图片 0 张）
+[2026-11-27 16:07:24] --- 转换: qc人力.xlsx
+[2026-11-27 16:07:24]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\qc人力.xlsx（11 KB）
+[2026-11-27 16:07:24]    解析完成: 1 个工作表
+[2026-11-27 16:07:24]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\qc人力.json（图片 0 张）
+[2026-11-27 16:07:24] 
+[2026-11-27 16:07:24] ===== 完成 =====
+[2026-11-27 16:07:24] 成功 8 个 / 失败 0 个；共输出图片 186 张（img/，已全局去重命名）
+[2026-11-27 16:07:24] 耗时 1.8 秒
+[2026-11-27 16:07:24] 日志已保存: D:\代码\screen-framework\screen-framework\public\run_log.txt
+[2026/11/27 周五 16:07:24.39] convert exit code=0 
+[2026/11/27 周五 16:07:24.39] starting file server on 8080 
+[2026-11-27 16:07:24] ==============================================
+[2026-11-27 16:07:24] 文件服务已启动（端口 8080）
+[2026-11-27 16:07:24] 本机访问:   http://localhost:8080/
+[2026-11-27 16:07:24] 按 Ctrl+C 停止服务
+[2026-11-27 16:07:24] ==============================================
+[2026/11/27 周五 17:50:24.65] ==== run start, SHARE=D:\代码\screen-framework\excal 转换 json ==== 
+[2026/11/27 周五 17:50:24.67] excal cleared for fresh pull 
+[2026/11/27 周五 17:50:24.83] robocopy OK, code=1 
+[2026-11-27 17:50:24] ==============================================
+[2026-11-27 17:50:24] Excel 转 JSON 开始
+[2026-11-27 17:50:24] 环境: Node.js v26.13.1
+[2026-11-27 17:50:24] 运行目录: D:\代码\screen-framework\screen-framework\public
+[2026-11-27 17:50:24] 参数: Excel源目录=excal  JSON输出=data  图片输出=img
+[2026-11-27 17:50:25] 清空 data 目录: 删除旧内容 8 项
+[2026-11-27 17:50:25] 清空 img 目录: 删除旧内容 185 项
+[2026-11-27 17:50:25] 输出目录就绪: D:\代码\screen-framework\screen-framework\public\data
+[2026-11-27 17:50:25] 输出目录就绪: D:\代码\screen-framework\screen-framework\public\img
+[2026-11-27 17:50:25] 在 "excal"（含子目录）扫描到 8 个 Excel 文件
+[2026-11-27 17:50:25] 待转换文件清单:
+[2026-11-27 17:50:25]   1. 过程能力达标率.xlsx
+[2026-11-27 17:50:25]   2. 重大质量异常闭环.xlsx
+[2026-11-27 17:50:25]   3. 周报源数据.xlsx
+[2026-11-27 17:50:25]   4. 周度工作计划.xlsx
+[2026-11-27 17:50:25]   5. 周度思考.xlsx
+[2026-11-27 17:50:25]   6. LPA审核问题闭环.xlsx
+[2026-11-27 17:50:25]   7. pack客户表现.xlsx
+[2026-11-27 17:50:25]   8. qc人力.xlsx
+[2026-11-27 17:50:25] --- 转换: 过程能力达标率.xlsx
+[2026-11-27 17:50:25]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\过程能力达标率.xlsx（10 KB）
+[2026-11-27 17:50:25]    解析完成: 1 个工作表
+[2026-11-27 17:50:25]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\过程能力达标率.json（图片 0 张）
+[2026-11-27 17:50:25] --- 转换: 重大质量异常闭环.xlsx
+[2026-11-27 17:50:25]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\重大质量异常闭环.xlsx（2843 KB）
+[2026-11-27 17:50:25]    解析完成: 3 个工作表
+[2026-11-27 17:50:25]    提取图片 133 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-11-27 17:50:25]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\重大质量异常闭环.json（图片 133 张）
+[2026-11-27 17:50:25] --- 转换: 周报源数据.xlsx
+[2026-11-27 17:50:25]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\周报源数据.xlsx（193 KB）
+[2026-11-27 17:50:26]    解析完成: 2 个工作表
+[2026-11-27 17:50:26]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\周报源数据.json（图片 0 张）
+[2026-11-27 17:50:26] --- 转换: 周度工作计划.xlsx
+[2026-11-27 17:50:26]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\周度工作计划.xlsx（13 KB）
+[2026-11-27 17:50:26]    解析完成: 1 个工作表
+[2026-11-27 17:50:26]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\周度工作计划.json（图片 0 张）
+[2026-11-27 17:50:26] --- 转换: 周度思考.xlsx
+[2026-11-27 17:50:26]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\周度思考.xlsx（21 KB）
+[2026-11-27 17:50:26]    解析完成: 1 个工作表
+[2026-11-27 17:50:26]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\周度思考.json（图片 0 张）
+[2026-11-27 17:50:26] --- 转换: LPA审核问题闭环.xlsx
+[2026-11-27 17:50:26]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\LPA审核问题闭环.xlsx（24931 KB）
+[2026-11-27 17:50:26]    解析完成: 1 个工作表
+[2026-11-27 17:50:26]    提取图片 53 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-11-27 17:50:26]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\LPA审核问题闭环.json（图片 53 张）
+[2026-11-27 17:50:26] --- 转换: pack客户表现.xlsx
+[2026-11-27 17:50:26]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\pack客户表现.xlsx（315 KB）
+[2026-11-27 17:50:26]    解析完成: 5 个工作表
+[2026-11-27 17:50:26]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\pack客户表现.json（图片 0 张）
+[2026-11-27 17:50:26] --- 转换: qc人力.xlsx
+[2026-11-27 17:50:26]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\qc人力.xlsx（11 KB）
+[2026-11-27 17:50:26]    解析完成: 1 个工作表
+[2026-11-27 17:50:26]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\qc人力.json（图片 0 张）
+[2026-11-27 17:50:26] 
+[2026-11-27 17:50:26] ===== 完成 =====
+[2026-11-27 17:50:26] 成功 8 个 / 失败 0 个；共输出图片 186 张（img/，已全局去重命名）
+[2026-11-27 17:50:26] 耗时 1.8 秒
+[2026-11-27 17:50:26] 日志已保存: D:\代码\screen-framework\screen-framework\public\run_log.txt
+[2026/11/27 周五 17:50:26.96] convert exit code=0 
+[2026/11/27 周五 17:50:26.97] starting file server on 8080 
+[2026-11-27 17:50:27] ==============================================
+[2026-11-27 17:50:27] 文件服务已启动（端口 8080）
+[2026-11-27 17:50:27] 本机访问:   http://localhost:8080/
+[2026-11-27 17:50:27] 内网同事请访问:
+[2026-11-27 17:50:27]     http://192.168.43.5:8080/
+[2026-11-27 17:50:27] 按 Ctrl+C 停止服务
+[2026-11-27 17:50:27] ==============================================
+[2026-11-27 17:50:27] 已打开系统默认浏览器: http://localhost:8080/
+[2026-11-27 17:50:27] 访问 ::1 GET / -> 200 (index.html)
+[2026/11/28 周六  9:19:00.94] ==== run start, SHARE=D:\代码\screen-framework\excal 转换 json ==== 
+[2026/11/28 周六  9:19:00.94] excal cleared for fresh pull 
+[2026/11/28 周六  9:19:01.13] robocopy OK, code=1 
+[2026-11-28 09:19:01] ==============================================
+[2026-11-28 09:19:01] Excel 转 JSON 开始
+[2026-11-28 09:19:01] 环境: Node.js v26.13.1
+[2026-11-28 09:19:01] 运行目录: D:\代码\screen-framework\screen-framework\public
+[2026-11-28 09:19:01] 参数: Excel源目录=excal  JSON输出=data  图片输出=img
+[2026-11-28 09:19:01] 清空 data 目录: 删除旧内容 8 项
+[2026-11-28 09:19:01] 清空 img 目录: 删除旧内容 185 项
+[2026-11-28 09:19:01] 输出目录就绪: D:\代码\screen-framework\screen-framework\public\data
+[2026-11-28 09:19:01] 输出目录就绪: D:\代码\screen-framework\screen-framework\public\img
+[2026-11-28 09:19:01] 在 "excal"（含子目录）扫描到 8 个 Excel 文件
+[2026-11-28 09:19:01] 待转换文件清单:
+[2026-11-28 09:19:01]   1. 过程能力达标率.xlsx
+[2026-11-28 09:19:01]   2. 重大质量异常闭环.xlsx
+[2026-11-28 09:19:01]   3. 周报源数据.xlsx
+[2026-11-28 09:19:01]   4. 周度工作计划.xlsx
+[2026-11-28 09:19:01]   5. 周度思考.xlsx
+[2026-11-28 09:19:01]   6. LPA审核问题闭环.xlsx
+[2026-11-28 09:19:01]   7. pack客户表现.xlsx
+[2026-11-28 09:19:01]   8. qc人力.xlsx
+[2026-11-28 09:19:01] --- 转换: 过程能力达标率.xlsx
+[2026-11-28 09:19:01]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\过程能力达标率.xlsx（10 KB）
+[2026-11-28 09:19:01]    解析完成: 1 个工作表
+[2026-11-28 09:19:01]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\过程能力达标率.json（图片 0 张）
+[2026-11-28 09:19:01] --- 转换: 重大质量异常闭环.xlsx
+[2026-11-28 09:19:01]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\重大质量异常闭环.xlsx（2843 KB）
+[2026-11-28 09:19:01]    解析完成: 3 个工作表
+[2026-11-28 09:19:01]    提取图片 133 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-11-28 09:19:01]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\重大质量异常闭环.json（图片 133 张）
+[2026-11-28 09:19:01] --- 转换: 周报源数据.xlsx
+[2026-11-28 09:19:01]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\周报源数据.xlsx（193 KB）
+[2026-11-28 09:19:02]    解析完成: 2 个工作表
+[2026-11-28 09:19:02]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\周报源数据.json（图片 0 张）
+[2026-11-28 09:19:02] --- 转换: 周度工作计划.xlsx
+[2026-11-28 09:19:02]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\周度工作计划.xlsx（13 KB）
+[2026-11-28 09:19:02]    解析完成: 1 个工作表
+[2026-11-28 09:19:02]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\周度工作计划.json（图片 0 张）
+[2026-11-28 09:19:02] --- 转换: 周度思考.xlsx
+[2026-11-28 09:19:02]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\周度思考.xlsx（21 KB）
+[2026-11-28 09:19:02]    解析完成: 1 个工作表
+[2026-11-28 09:19:02]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\周度思考.json（图片 0 张）
+[2026-11-28 09:19:02] --- 转换: LPA审核问题闭环.xlsx
+[2026-11-28 09:19:02]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\LPA审核问题闭环.xlsx（24931 KB）
+[2026-11-28 09:19:02]    解析完成: 1 个工作表
+[2026-11-28 09:19:02]    提取图片 53 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-11-28 09:19:02]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\LPA审核问题闭环.json（图片 53 张）
+[2026-11-28 09:19:02] --- 转换: pack客户表现.xlsx
+[2026-11-28 09:19:02]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\pack客户表现.xlsx（316 KB）
+[2026-11-28 09:19:03]    解析完成: 5 个工作表
+[2026-11-28 09:19:03]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\pack客户表现.json（图片 0 张）
+[2026-11-28 09:19:03] --- 转换: qc人力.xlsx
+[2026-11-28 09:19:03]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\qc人力.xlsx（11 KB）
+[2026-11-28 09:19:03]    解析完成: 1 个工作表
+[2026-11-28 09:19:03]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\qc人力.json（图片 0 张）
+[2026-11-28 09:19:03] 
+[2026-11-28 09:19:03] ===== 完成 =====
+[2026-11-28 09:19:03] 成功 8 个 / 失败 0 个；共输出图片 186 张（img/，已全局去重命名）
+[2026-11-28 09:19:03] 耗时 1.8 秒
+[2026-11-28 09:19:03] 日志已保存: D:\代码\screen-framework\screen-framework\public\run_log.txt
+[2026/11/28 周六  9:19:03.19] convert exit code=0 
+[2026/11/28 周六  9:19:03.19] starting file server on 8080 
+[2026-11-28 09:19:03] ==============================================
+[2026-11-28 09:19:03] 文件服务已启动（端口 8080）
+[2026-11-28 09:19:03] 本机访问:   http://localhost:8080/
+[2026-11-28 09:19:03] 内网同事请访问:
+[2026-11-28 09:19:03]     http://192.168.43.5:8080/
+[2026-11-28 09:19:03] 按 Ctrl+C 停止服务
+[2026-11-28 09:19:03] ==============================================
+[2026-11-28 09:19:03] 已打开系统默认浏览器: http://localhost:8080/
+[2026-11-28 09:19:03] 访问 ::1 GET / -> 200 (index.html)
+[2026-11-28 09:19:04] 访问 ::1 GET /favicon.ico -> 404
+[2026/11/30 周一 13:46:51.36] ==== run start, SHARE=D:\代码\screen-framework\excal 转换 json ==== 
+[2026/11/30 周一 13:46:51.36] excal cleared for fresh pull 
+[2026/11/30 周一 13:46:51.53] robocopy OK, code=1 
+[2026-11-30 13:46:51] ==============================================
+[2026-11-30 13:46:51] Excel 转 JSON 开始
+[2026-11-30 13:46:51] 环境: Node.js v26.13.1
+[2026-11-30 13:46:51] 运行目录: D:\代码\screen-framework\screen-framework\public
+[2026-11-30 13:46:51] 参数: Excel源目录=excal  JSON输出=data  图片输出=img
+[2026-11-30 13:46:51] 清空 data 目录: 删除旧内容 8 项
+[2026-11-30 13:46:51] 清空 img 目录: 删除旧内容 185 项
+[2026-11-30 13:46:51] 输出目录就绪: D:\代码\screen-framework\screen-framework\public\data
+[2026-11-30 13:46:51] 输出目录就绪: D:\代码\screen-framework\screen-framework\public\img
+[2026-11-30 13:46:51] 在 "excal"（含子目录）扫描到 9 个 Excel 文件
+[2026-11-30 13:46:51] 待转换文件清单:
+[2026-11-30 13:46:51]   1. 变更明细.xlsx
+[2026-11-30 13:46:51]   2. 过程能力达标率.xlsx
+[2026-11-30 13:46:51]   3. 重大质量异常闭环.xlsx
+[2026-11-30 13:46:51]   4. 周报源数据.xlsx
+[2026-11-30 13:46:51]   5. 周度工作计划.xlsx
+[2026-11-30 13:46:51]   6. 周度思考.xlsx
+[2026-11-30 13:46:51]   7. LPA审核问题闭环.xlsx
+[2026-11-30 13:46:51]   8. pack客户表现.xlsx
+[2026-11-30 13:46:51]   9. qc人力.xlsx
+[2026-11-30 13:46:51] --- 转换: 变更明细.xlsx
+[2026-11-30 13:46:51]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\变更明细.xlsx（17 KB）
+[2026-11-30 13:46:51]    解析完成: 1 个工作表
+[2026-11-30 13:46:51]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\变更明细.json（图片 0 张）
+[2026-11-30 13:46:51] --- 转换: 过程能力达标率.xlsx
+[2026-11-30 13:46:51]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\过程能力达标率.xlsx（10 KB）
+[2026-11-30 13:46:51]    解析完成: 1 个工作表
+[2026-11-30 13:46:51]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\过程能力达标率.json（图片 0 张）
+[2026-11-30 13:46:51] --- 转换: 重大质量异常闭环.xlsx
+[2026-11-30 13:46:51]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\重大质量异常闭环.xlsx（2843 KB）
+[2026-11-30 13:46:52]    解析完成: 3 个工作表
+[2026-11-30 13:46:52]    提取图片 133 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-11-30 13:46:52]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\重大质量异常闭环.json（图片 133 张）
+[2026-11-30 13:46:52] --- 转换: 周报源数据.xlsx
+[2026-11-30 13:46:52]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\周报源数据.xlsx（193 KB）
+[2026-11-30 13:46:52]    解析完成: 2 个工作表
+[2026-11-30 13:46:53]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\周报源数据.json（图片 0 张）
+[2026-11-30 13:46:53] --- 转换: 周度工作计划.xlsx
+[2026-11-30 13:46:53]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\周度工作计划.xlsx（13 KB）
+[2026-11-30 13:46:53]    解析完成: 1 个工作表
+[2026-11-30 13:46:53]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\周度工作计划.json（图片 0 张）
+[2026-11-30 13:46:53] --- 转换: 周度思考.xlsx
+[2026-11-30 13:46:53]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\周度思考.xlsx（21 KB）
+[2026-11-30 13:46:53]    解析完成: 1 个工作表
+[2026-11-30 13:46:53]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\周度思考.json（图片 0 张）
+[2026-11-30 13:46:53] --- 转换: LPA审核问题闭环.xlsx
+[2026-11-30 13:46:53]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\LPA审核问题闭环.xlsx（24931 KB）
+[2026-11-30 13:46:53]    解析完成: 1 个工作表
+[2026-11-30 13:46:53]    提取图片 53 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-11-30 13:46:53]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\LPA审核问题闭环.json（图片 53 张）
+[2026-11-30 13:46:53] --- 转换: pack客户表现.xlsx
+[2026-11-30 13:46:53]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\pack客户表现.xlsx（316 KB）
+[2026-11-30 13:46:53]    解析完成: 5 个工作表
+[2026-11-30 13:46:53]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\pack客户表现.json（图片 0 张）
+[2026-11-30 13:46:53] --- 转换: qc人力.xlsx
+[2026-11-30 13:46:53]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\qc人力.xlsx（11 KB）
+[2026-11-30 13:46:53]    解析完成: 1 个工作表
+[2026-11-30 13:46:53]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\qc人力.json（图片 0 张）
+[2026-11-30 13:46:53] 
+[2026-11-30 13:46:53] ===== 完成 =====
+[2026-11-30 13:46:53] 成功 9 个 / 失败 0 个；共输出图片 186 张（img/，已全局去重命名）
+[2026-11-30 13:46:53] 耗时 2.0 秒
+[2026-11-30 13:46:53] 日志已保存: D:\代码\screen-framework\screen-framework\public\run_log.txt
+[2026/11/30 周一 13:46:53.77] convert exit code=0 
+[2026/11/30 周一 13:46:53.77] starting file server on 8080 
+[2026-11-30 13:46:53] ==============================================
+[2026-11-30 13:46:53] 文件服务已启动（端口 8080）
+[2026-11-30 13:46:53] 本机访问:   http://localhost:8080/
+[2026-11-30 13:46:53] 内网同事请访问:
+[2026-11-30 13:46:53]     http://192.168.43.5:8080/
+[2026-11-30 13:46:53] 按 Ctrl+C 停止服务
+[2026-11-30 13:46:53] ==============================================
+[2026-11-30 13:46:53] 已打开系统默认浏览器: http://localhost:8080/
+[2026-11-30 13:46:54] 访问 ::1 GET / -> 200 (index.html)
+[2026-11-30 13:46:54] 访问 ::1 GET /favicon.ico -> 404
+[2026-12-02 10:15:54] ==============================================
+[2026-12-02 10:15:54] Excel 转 JSON 开始
+[2026-12-02 10:15:54] 环境: Node.js v22.22.2
+[2026-12-02 10:15:54] 运行目录: D:\代码\screen-framework\screen-framework\public
+[2026-12-02 10:15:54] 参数: Excel源目录=excal  JSON输出=data  图片输出=img
+[2026-12-02 10:15:57] 清空 data 目录: 删除旧内容 10 项
+[2026-12-02 10:16:05] [致命] Error: [safe-delete][SAFE_DELETE_BULK_CONFIRM_REQUIRED] {"count":50,"threshold":50,"scope":"turn","targets":["D:\\代码\\screen-framework\\screen-framework\\public\\img\\image131.jpeg"],"targetCount":1}
+    at checkBulkDeleteGuard (D:\workdubby\WorkBuddy\resources\app.asar.unpacked\cli\vendor\sandbox-center-runtime-kit\shim\node-safe-delete-shim.cjs:251:19)
+    at tryTrash (D:\workdubby\WorkBuddy\resources\app.asar.unpacked\cli\vendor\sandbox-center-runtime-kit\shim\node-safe-delete-shim.cjs:604:5)
+    at tryRm (D:\workdubby\WorkBuddy\resources\app.asar.unpacked\cli\vendor\sandbox-center-runtime-kit\shim\node-safe-delete-shim.cjs:815:5)
+    at Object.wrappedRmSync [as rmSync] (D:\workdubby\WorkBuddy\resources\app.asar.unpacked\cli\vendor\sandbox-center-runtime-kit\shim\node-safe-delete-shim.cjs:821:15)
+    at clearDir (D:\代码\screen-framework\screen-framework\public\convert.cjs:366:10)
+    at D:\代码\screen-framework\screen-framework\public\convert.cjs:372:29
+    at Object.<anonymous> (D:\代码\screen-framework\screen-framework\public\convert.cjs:499:3)
+    at Module._compile (node:internal/modules/cjs/loader:1705:14)
+    at Object..js (node:internal/modules/cjs/loader:1838:10)
+    at Module.load (node:internal/modules/cjs/loader:1441:32)
+[2026-12-02 10:16:06] ==============================================
+[2026-12-02 10:16:06] Excel 转 JSON 开始
+[2026-12-02 10:16:06] 环境: Node.js v22.22.2
+[2026-12-02 10:16:06] 运行目录: D:\代码\screen-framework\screen-framework\public
+[2026-12-02 10:16:06] 参数: Excel源目录=excal  JSON输出=data  图片输出=img
+[2026-12-02 10:16:06] 清空 data 目录: 删除旧内容 0 项
+[2026-12-02 10:16:58] 清空 img 目录: 删除旧内容 146 项
+[2026-12-02 10:16:58] 输出目录就绪: D:\代码\screen-framework\screen-framework\public\data
+[2026-12-02 10:16:58] 输出目录就绪: D:\代码\screen-framework\screen-framework\public\img
+[2026-12-02 10:16:58] 在 "excal"（含子目录）扫描到 10 个 Excel 文件
+[2026-12-02 10:16:58] 待转换文件清单:
+[2026-12-02 10:16:58]   1. 变更明细.xlsx
+[2026-12-02 10:16:58]   2. 车间培训.xlsx
+[2026-12-02 10:16:58]   3. 过程能力达标率.xlsx
+[2026-12-02 10:16:58]   4. 重大质量异常闭环.xlsx
+[2026-12-02 10:16:58]   5. 周报源数据.xlsx
+[2026-12-02 10:16:58]   6. 周度工作计划.xlsx
+[2026-12-02 10:16:58]   7. 周度思考.xlsx
+[2026-12-02 10:16:58]   8. LPA审核问题闭环.xlsx
+[2026-12-02 10:16:58]   9. pack客户表现.xlsx
+[2026-12-02 10:16:58]   10. qc人力.xlsx
+[2026-12-02 10:16:58] --- 转换: 变更明细.xlsx
+[2026-12-02 10:16:58]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\变更明细.xlsx（17 KB）
+[2026-12-02 10:16:58]    解析完成: 1 个工作表
+[2026-12-02 10:16:58]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\变更明细.json（图片 0 张）
+[2026-12-02 10:16:58] --- 转换: 车间培训.xlsx
+[2026-12-02 10:16:58]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\车间培训.xlsx（3349 KB）
+[2026-12-02 10:16:59]    解析完成: 5 个工作表
+[2026-12-02 10:16:59]    提取图片 83 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-02 10:16:59]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\车间培训.json（图片 83 张）
+[2026-12-02 10:16:59] --- 转换: 过程能力达标率.xlsx
+[2026-12-02 10:16:59]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\过程能力达标率.xlsx（10 KB）
+[2026-12-02 10:16:59]    解析完成: 1 个工作表
+[2026-12-02 10:16:59]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\过程能力达标率.json（图片 0 张）
+[2026-12-02 10:16:59] --- 转换: 重大质量异常闭环.xlsx
+[2026-12-02 10:16:59]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\重大质量异常闭环.xlsx（2843 KB）
+[2026-12-02 10:16:59]    解析完成: 3 个工作表
+[2026-12-02 10:16:59]    提取图片 133 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-02 10:16:59]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\重大质量异常闭环.json（图片 133 张）
+[2026-12-02 10:16:59] --- 转换: 周报源数据.xlsx
+[2026-12-02 10:16:59]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\周报源数据.xlsx（193 KB）
+[2026-12-02 10:17:00]    解析完成: 2 个工作表
+[2026-12-02 10:17:01]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\周报源数据.json（图片 0 张）
+[2026-12-02 10:17:01] --- 转换: 周度工作计划.xlsx
+[2026-12-02 10:17:01]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\周度工作计划.xlsx（13 KB）
+[2026-12-02 10:17:01]    解析完成: 1 个工作表
+[2026-12-02 10:17:01]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\周度工作计划.json（图片 0 张）
+[2026-12-02 10:17:01] --- 转换: 周度思考.xlsx
+[2026-12-02 10:17:01]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\周度思考.xlsx（21 KB）
+[2026-12-02 10:17:01]    解析完成: 1 个工作表
+[2026-12-02 10:17:01]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\周度思考.json（图片 0 张）
+[2026-12-02 10:17:01] --- 转换: LPA审核问题闭环.xlsx
+[2026-12-02 10:17:01]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\LPA审核问题闭环.xlsx（24931 KB）
+[2026-12-02 10:17:01]    解析完成: 1 个工作表
+[2026-12-02 10:17:01]    提取图片 53 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-02 10:17:01]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\LPA审核问题闭环.json（图片 53 张）
+[2026-12-02 10:17:01] --- 转换: pack客户表现.xlsx
+[2026-12-02 10:17:01]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\pack客户表现.xlsx（316 KB）
+[2026-12-02 10:17:01]    解析完成: 5 个工作表
+[2026-12-02 10:17:02]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\pack客户表现.json（图片 0 张）
+[2026-12-02 10:17:02] --- 转换: qc人力.xlsx
+[2026-12-02 10:17:02]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\qc人力.xlsx（11 KB）
+[2026-12-02 10:17:02]    解析完成: 1 个工作表
+[2026-12-02 10:17:02]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\qc人力.json（图片 0 张）
+[2026-12-02 10:17:02] 
+[2026-12-02 10:17:02] ===== 完成 =====
+[2026-12-02 10:17:02] 成功 10 个 / 失败 0 个；共输出图片 269 张（img/，已全局去重命名）
+[2026-12-02 10:17:02] 耗时 3.7 秒
+[2026-12-02 10:17:02] 日志已保存: D:\代码\screen-framework\screen-framework\public\run_log.txt
+[2026/12/02 周三 15:42:05.47] ==== run start, SHARE=D:\代码\screen-framework\excal 转换 json ==== 
+[2026/12/02 周三 15:42:05.48] excal cleared for fresh pull 
+[2026/12/02 周三 15:42:05.84] robocopy OK, code=1 
+[2026-12-02 15:42:06] ==============================================
+[2026-12-02 15:42:06] Excel 转 JSON 开始
+[2026-12-02 15:42:06] 环境: Node.js v26.13.1
+[2026-12-02 15:42:06] 运行目录: D:\代码\screen-framework\screen-framework\public
+[2026-12-02 15:42:06] 参数: Excel源目录=excal  JSON输出=data  图片输出=img
+[2026-12-02 15:42:06] 清空 data 目录: 删除旧内容 10 项
+[2026-12-02 15:42:06] 清空 img 目录: 删除旧内容 191 项
+[2026-12-02 15:42:06] 输出目录就绪: D:\代码\screen-framework\screen-framework\public\data
+[2026-12-02 15:42:06] 输出目录就绪: D:\代码\screen-framework\screen-framework\public\img
+[2026-12-02 15:42:06] 在 "excal"（含子目录）扫描到 17 个 Excel 文件
+[2026-12-02 15:42:06] 待转换文件清单:
+[2026-12-02 15:42:06]   1. ☆☆☆☆待开发\班组绩效明细.xlsx
+[2026-12-02 15:42:06]   2. ☆☆☆☆待开发\不合格品评审单明细.xlsx
+[2026-12-02 15:42:06]   3. ☆☆☆☆待开发\错漏检明细台账 - 副本.xlsx
+[2026-12-02 15:42:06]   4. ☆☆☆☆待开发\来料质量监控明细.xlsx
+[2026-12-02 15:42:06]   5. ☆☆☆☆待开发\盲检明细台账.xlsx
+[2026-12-02 15:42:06]   6. ☆☆☆☆待开发\一次交检.xlsx
+[2026-12-02 15:42:06]   7. 变更明细.xlsx
+[2026-12-02 15:42:06]   8. 车间培训.xlsx
+[2026-12-02 15:42:06]   9. 错漏检明细台账.xlsx
+[2026-12-02 15:42:06]   10. 过程能力达标率.xlsx
+[2026-12-02 15:42:06]   11. 重大质量异常闭环.xlsx
+[2026-12-02 15:42:06]   12. 周报源数据.xlsx
+[2026-12-02 15:42:06]   13. 周度工作计划.xlsx
+[2026-12-02 15:42:06]   14. 周度思考.xlsx
+[2026-12-02 15:42:06]   15. LPA审核问题闭环.xlsx
+[2026-12-02 15:42:06]   16. pack客户表现.xlsx
+[2026-12-02 15:42:06]   17. qc人力.xlsx
+[2026-12-02 15:42:06] --- 转换: ☆☆☆☆待开发\班组绩效明细.xlsx
+[2026-12-02 15:42:06]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\☆☆☆☆待开发\班组绩效明细.xlsx（16 KB）
+[2026-12-02 15:42:06]    解析完成: 4 个工作表
+[2026-12-02 15:42:06]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\班组绩效明细.json（图片 0 张）
+[2026-12-02 15:42:06] --- 转换: ☆☆☆☆待开发\不合格品评审单明细.xlsx
+[2026-12-02 15:42:06]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\☆☆☆☆待开发\不合格品评审单明细.xlsx（15 KB）
+[2026-12-02 15:42:06]    解析完成: 3 个工作表
+[2026-12-02 15:42:06]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\不合格品评审单明细.json（图片 0 张）
+[2026-12-02 15:42:06] --- 转换: ☆☆☆☆待开发\错漏检明细台账 - 副本.xlsx
+[2026-12-02 15:42:06]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\☆☆☆☆待开发\错漏检明细台账 - 副本.xlsx（4468 KB）
+[2026-12-02 15:42:06]    解析完成: 3 个工作表
+[2026-12-02 15:42:06]    提取图片 17 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-02 15:42:06]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\错漏检明细台账 - 副本.json（图片 17 张）
+[2026-12-02 15:42:06] --- 转换: ☆☆☆☆待开发\来料质量监控明细.xlsx
+[2026-12-02 15:42:06]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\☆☆☆☆待开发\来料质量监控明细.xlsx（14 KB）
+[2026-12-02 15:42:06]    解析完成: 4 个工作表
+[2026-12-02 15:42:06]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\来料质量监控明细.json（图片 0 张）
+[2026-12-02 15:42:06] --- 转换: ☆☆☆☆待开发\盲检明细台账.xlsx
+[2026-12-02 15:42:06]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\☆☆☆☆待开发\盲检明细台账.xlsx（15 KB）
+[2026-12-02 15:42:06]    解析完成: 3 个工作表
+[2026-12-02 15:42:06]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\盲检明细台账.json（图片 0 张）
+[2026-12-02 15:42:06] --- 转换: ☆☆☆☆待开发\一次交检.xlsx
+[2026-12-02 15:42:06]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\☆☆☆☆待开发\一次交检.xlsx（15 KB）
+[2026-12-02 15:42:06]    解析完成: 3 个工作表
+[2026-12-02 15:42:06]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\一次交检.json（图片 0 张）
+[2026-12-02 15:42:06] --- 转换: 变更明细.xlsx
+[2026-12-02 15:42:06]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\变更明细.xlsx（17 KB）
+[2026-12-02 15:42:06]    解析完成: 1 个工作表
+[2026-12-02 15:42:06]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\变更明细.json（图片 0 张）
+[2026-12-02 15:42:06] --- 转换: 车间培训.xlsx
+[2026-12-02 15:42:06]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\车间培训.xlsx（3349 KB）
+[2026-12-02 15:42:06]    解析完成: 5 个工作表
+[2026-12-02 15:42:06]    提取图片 83 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-02 15:42:06]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\车间培训.json（图片 83 张）
+[2026-12-02 15:42:06] --- 转换: 错漏检明细台账.xlsx
+[2026-12-02 15:42:06]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\错漏检明细台账.xlsx（2608 KB）
+[2026-12-02 15:42:07]    解析完成: 3 个工作表
+[2026-12-02 15:42:07]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\错漏检明细台账.json（图片 0 张）
+[2026-12-02 15:42:07] --- 转换: 过程能力达标率.xlsx
+[2026-12-02 15:42:07]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\过程能力达标率.xlsx（10 KB）
+[2026-12-02 15:42:07]    解析完成: 1 个工作表
+[2026-12-02 15:42:07]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\过程能力达标率.json（图片 0 张）
+[2026-12-02 15:42:07] --- 转换: 重大质量异常闭环.xlsx
+[2026-12-02 15:42:07]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\重大质量异常闭环.xlsx（2843 KB）
+[2026-12-02 15:42:07]    解析完成: 3 个工作表
+[2026-12-02 15:42:07]    提取图片 133 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-02 15:42:07]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\重大质量异常闭环.json（图片 133 张）
+[2026-12-02 15:42:07] --- 转换: 周报源数据.xlsx
+[2026-12-02 15:42:07]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\周报源数据.xlsx（193 KB）
+[2026-12-02 15:42:08]    解析完成: 2 个工作表
+[2026-12-02 15:42:08]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\周报源数据.json（图片 0 张）
+[2026-12-02 15:42:08] --- 转换: 周度工作计划.xlsx
+[2026-12-02 15:42:08]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\周度工作计划.xlsx（13 KB）
+[2026-12-02 15:42:08]    解析完成: 1 个工作表
+[2026-12-02 15:42:08]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\周度工作计划.json（图片 0 张）
+[2026-12-02 15:42:08] --- 转换: 周度思考.xlsx
+[2026-12-02 15:42:08]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\周度思考.xlsx（21 KB）
+[2026-12-02 15:42:08]    解析完成: 1 个工作表
+[2026-12-02 15:42:08]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\周度思考.json（图片 0 张）
+[2026-12-02 15:42:08] --- 转换: LPA审核问题闭环.xlsx
+[2026-12-02 15:42:08]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\LPA审核问题闭环.xlsx（24931 KB）
+[2026-12-02 15:42:08]    解析完成: 1 个工作表
+[2026-12-02 15:42:08]    提取图片 53 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-02 15:42:08]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\LPA审核问题闭环.json（图片 53 张）
+[2026-12-02 15:42:08] --- 转换: pack客户表现.xlsx
+[2026-12-02 15:42:08]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\pack客户表现.xlsx（316 KB）
+[2026-12-02 15:42:08]    解析完成: 5 个工作表
+[2026-12-02 15:42:09]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\pack客户表现.json（图片 0 张）
+[2026-12-02 15:42:09] --- 转换: qc人力.xlsx
+[2026-12-02 15:42:09]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\qc人力.xlsx（11 KB）
+[2026-12-02 15:42:09]    解析完成: 1 个工作表
+[2026-12-02 15:42:09]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\qc人力.json（图片 0 张）
+[2026-12-02 15:42:09] 
+[2026-12-02 15:42:09] ===== 完成 =====
+[2026-12-02 15:42:09] 成功 17 个 / 失败 0 个；共输出图片 286 张（img/，已全局去重命名）
+[2026-12-02 15:42:09] 耗时 2.9 秒
+[2026-12-02 15:42:09] 日志已保存: D:\代码\screen-framework\screen-framework\public\run_log.txt
+[2026/12/02 周三 15:42:09.06] convert exit code=0 
+[2026/12/02 周三 15:42:09.07] starting file server on 8080 
+[2026-12-02 15:42:09] ==============================================
+[2026-12-02 15:42:09] 文件服务已启动（端口 8080）
+[2026-12-02 15:42:09] 本机访问:   http://localhost:8080/
+[2026-12-02 15:42:09] 内网同事请访问:
+[2026-12-02 15:42:09]     http://192.168.43.5:8080/
+[2026-12-02 15:42:09] 按 Ctrl+C 停止服务
+[2026-12-02 15:42:09] ==============================================
+[2026-12-02 15:42:09] 已打开系统默认浏览器: http://localhost:8080/
+[2026-12-02 15:42:09] 访问 ::1 GET / -> 200 (tool-index.html)
+[2026-12-02 15:42:09] 访问 ::1 GET /favicon.ico -> 404
+[2026/12/02 周三 16:16:26.64] ==== run start, SHARE=D:\代码\screen-framework\excal 转换 json ==== 
+[2026/12/02 周三 16:16:26.66] excal cleared for fresh pull 
+[2026/12/02 周三 16:16:26.98] robocopy OK, code=1 
+[2026-12-02 16:16:27] ==============================================
+[2026-12-02 16:16:27] Excel 转 JSON 开始
+[2026-12-02 16:16:27] 环境: Node.js v26.13.1
+[2026-12-02 16:16:27] 运行目录: D:\代码\screen-framework\screen-framework\public
+[2026-12-02 16:16:27] 参数: Excel源目录=excal  JSON输出=data  图片输出=img
+[2026-12-02 16:16:27] 清空 data 目录: 删除旧内容 11 项
+[2026-12-02 16:16:27] 清空 img 目录: 删除旧内容 196 项
+[2026-12-02 16:16:27] 输出目录就绪: D:\代码\screen-framework\screen-framework\public\data
+[2026-12-02 16:16:27] 输出目录就绪: D:\代码\screen-framework\screen-framework\public\img
+[2026-12-02 16:16:27] 在 "excal"（含子目录）扫描到 17 个 Excel 文件
+[2026-12-02 16:16:27] 待转换文件清单:
+[2026-12-02 16:16:27]   1. ☆☆☆☆待开发\班组绩效明细.xlsx
+[2026-12-02 16:16:27]   2. ☆☆☆☆待开发\不合格品评审单明细.xlsx
+[2026-12-02 16:16:27]   3. ☆☆☆☆待开发\错漏检明细台账 - 副本.xlsx
+[2026-12-02 16:16:27]   4. ☆☆☆☆待开发\来料质量监控明细.xlsx
+[2026-12-02 16:16:27]   5. ☆☆☆☆待开发\盲检明细台账.xlsx
+[2026-12-02 16:16:27]   6. ☆☆☆☆待开发\一次交检.xlsx
+[2026-12-02 16:16:27]   7. 变更明细.xlsx
+[2026-12-02 16:16:27]   8. 车间培训.xlsx
+[2026-12-02 16:16:27]   9. 错漏检明细台账.xlsx
+[2026-12-02 16:16:27]   10. 过程能力达标率.xlsx
+[2026-12-02 16:16:27]   11. 重大质量异常闭环.xlsx
+[2026-12-02 16:16:27]   12. 周报源数据.xlsx
+[2026-12-02 16:16:27]   13. 周度工作计划.xlsx
+[2026-12-02 16:16:27]   14. 周度思考.xlsx
+[2026-12-02 16:16:27]   15. LPA审核问题闭环.xlsx
+[2026-12-02 16:16:27]   16. pack客户表现.xlsx
+[2026-12-02 16:16:27]   17. qc人力.xlsx
+[2026-12-02 16:16:27] --- 转换: ☆☆☆☆待开发\班组绩效明细.xlsx
+[2026-12-02 16:16:27]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\☆☆☆☆待开发\班组绩效明细.xlsx（16 KB）
+[2026-12-02 16:16:27]    解析完成: 4 个工作表
+[2026-12-02 16:16:27]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\班组绩效明细.json（图片 0 张）
+[2026-12-02 16:16:27] --- 转换: ☆☆☆☆待开发\不合格品评审单明细.xlsx
+[2026-12-02 16:16:27]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\☆☆☆☆待开发\不合格品评审单明细.xlsx（15 KB）
+[2026-12-02 16:16:27]    解析完成: 3 个工作表
+[2026-12-02 16:16:27]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\不合格品评审单明细.json（图片 0 张）
+[2026-12-02 16:16:27] --- 转换: ☆☆☆☆待开发\错漏检明细台账 - 副本.xlsx
+[2026-12-02 16:16:27]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\☆☆☆☆待开发\错漏检明细台账 - 副本.xlsx（4468 KB）
+[2026-12-02 16:16:27]    解析完成: 3 个工作表
+[2026-12-02 16:16:27]    提取图片 17 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-02 16:16:27]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\错漏检明细台账 - 副本.json（图片 17 张）
+[2026-12-02 16:16:27] --- 转换: ☆☆☆☆待开发\来料质量监控明细.xlsx
+[2026-12-02 16:16:27]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\☆☆☆☆待开发\来料质量监控明细.xlsx（14 KB）
+[2026-12-02 16:16:27]    解析完成: 4 个工作表
+[2026-12-02 16:16:27]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\来料质量监控明细.json（图片 0 张）
+[2026-12-02 16:16:27] --- 转换: ☆☆☆☆待开发\盲检明细台账.xlsx
+[2026-12-02 16:16:27]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\☆☆☆☆待开发\盲检明细台账.xlsx（15 KB）
+[2026-12-02 16:16:27]    解析完成: 3 个工作表
+[2026-12-02 16:16:27]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\盲检明细台账.json（图片 0 张）
+[2026-12-02 16:16:27] --- 转换: ☆☆☆☆待开发\一次交检.xlsx
+[2026-12-02 16:16:27]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\☆☆☆☆待开发\一次交检.xlsx（15 KB）
+[2026-12-02 16:16:27]    解析完成: 3 个工作表
+[2026-12-02 16:16:27]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\一次交检.json（图片 0 张）
+[2026-12-02 16:16:27] --- 转换: 变更明细.xlsx
+[2026-12-02 16:16:27]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\变更明细.xlsx（17 KB）
+[2026-12-02 16:16:27]    解析完成: 1 个工作表
+[2026-12-02 16:16:27]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\变更明细.json（图片 0 张）
+[2026-12-02 16:16:27] --- 转换: 车间培训.xlsx
+[2026-12-02 16:16:27]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\车间培训.xlsx（3349 KB）
+[2026-12-02 16:16:27]    解析完成: 5 个工作表
+[2026-12-02 16:16:27]    提取图片 83 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-02 16:16:28]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\车间培训.json（图片 83 张）
+[2026-12-02 16:16:28] --- 转换: 错漏检明细台账.xlsx
+[2026-12-02 16:16:28]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\错漏检明细台账.xlsx（2603 KB）
+[2026-12-02 16:16:28]    解析完成: 3 个工作表
+[2026-12-02 16:16:28]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\错漏检明细台账.json（图片 0 张）
+[2026-12-02 16:16:28] --- 转换: 过程能力达标率.xlsx
+[2026-12-02 16:16:28]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\过程能力达标率.xlsx（10 KB）
+[2026-12-02 16:16:28]    解析完成: 1 个工作表
+[2026-12-02 16:16:28]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\过程能力达标率.json（图片 0 张）
+[2026-12-02 16:16:28] --- 转换: 重大质量异常闭环.xlsx
+[2026-12-02 16:16:28]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\重大质量异常闭环.xlsx（2843 KB）
+[2026-12-02 16:16:28]    解析完成: 3 个工作表
+[2026-12-02 16:16:28]    提取图片 133 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-02 16:16:28]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\重大质量异常闭环.json（图片 133 张）
+[2026-12-02 16:16:28] --- 转换: 周报源数据.xlsx
+[2026-12-02 16:16:28]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\周报源数据.xlsx（193 KB）
+[2026-12-02 16:16:29]    解析完成: 2 个工作表
+[2026-12-02 16:16:29]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\周报源数据.json（图片 0 张）
+[2026-12-02 16:16:29] --- 转换: 周度工作计划.xlsx
+[2026-12-02 16:16:29]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\周度工作计划.xlsx（13 KB）
+[2026-12-02 16:16:29]    解析完成: 1 个工作表
+[2026-12-02 16:16:29]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\周度工作计划.json（图片 0 张）
+[2026-12-02 16:16:29] --- 转换: 周度思考.xlsx
+[2026-12-02 16:16:29]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\周度思考.xlsx（21 KB）
+[2026-12-02 16:16:29]    解析完成: 1 个工作表
+[2026-12-02 16:16:29]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\周度思考.json（图片 0 张）
+[2026-12-02 16:16:29] --- 转换: LPA审核问题闭环.xlsx
+[2026-12-02 16:16:29]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\LPA审核问题闭环.xlsx（24931 KB）
+[2026-12-02 16:16:29]    解析完成: 1 个工作表
+[2026-12-02 16:16:29]    提取图片 53 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-02 16:16:29]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\LPA审核问题闭环.json（图片 53 张）
+[2026-12-02 16:16:29] --- 转换: pack客户表现.xlsx
+[2026-12-02 16:16:29]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\pack客户表现.xlsx（316 KB）
+[2026-12-02 16:16:29]    解析完成: 5 个工作表
+[2026-12-02 16:16:30]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\pack客户表现.json（图片 0 张）
+[2026-12-02 16:16:30] --- 转换: qc人力.xlsx
+[2026-12-02 16:16:30]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\qc人力.xlsx（11 KB）
+[2026-12-02 16:16:30]    解析完成: 1 个工作表
+[2026-12-02 16:16:30]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\qc人力.json（图片 0 张）
+[2026-12-02 16:16:30] 
+[2026-12-02 16:16:30] ===== 完成 =====
+[2026-12-02 16:16:30] 成功 17 个 / 失败 0 个；共输出图片 286 张（img/，已全局去重命名）
+[2026-12-02 16:16:30] 耗时 2.8 秒
+[2026-12-02 16:16:30] 日志已保存: D:\代码\screen-framework\screen-framework\public\run_log.txt
+[2026/12/02 周三 16:16:30.12] convert exit code=0 
+[2026/12/02 周三 16:16:30.13] starting file server on 8080 
+[2026-12-02 16:16:30] ==============================================
+[2026-12-02 16:16:30] 文件服务已启动（端口 8080）
+[2026-12-02 16:16:30] 本机访问:   http://localhost:8080/
+[2026-12-02 16:16:30] 内网同事请访问:
+[2026-12-02 16:16:30]     http://192.168.43.5:8080/
+[2026-12-02 16:16:30] 按 Ctrl+C 停止服务
+[2026-12-02 16:16:30] ==============================================
+[2026-12-02 16:16:30] 已打开系统默认浏览器: http://localhost:8080/
+[2026-12-02 16:16:30] 访问 ::1 GET / -> 200 (tool-index.html)
+[2026/12/03 周四 10:57:53.84] ==== run start, SHARE=D:\代码\screen-framework\excal 转换 json ==== 
+[2026/12/03 周四 10:57:53.85] excal cleared for fresh pull 
+[2026/12/03 周四 10:57:54.13] robocopy OK, code=1 
+[2026-12-03 10:57:54] ==============================================
+[2026-12-03 10:57:54] Excel 转 JSON 开始
+[2026-12-03 10:57:54] 环境: Node.js v26.13.1
+[2026-12-03 10:57:54] 运行目录: D:\代码\screen-framework\screen-framework\public
+[2026-12-03 10:57:54] 参数: Excel源目录=excal  JSON输出=data  图片输出=img
+[2026-12-03 10:57:54] 清空 data 目录: 删除旧内容 11 项
+[2026-12-03 10:57:54] 清空 img 目录: 删除旧内容 196 项
+[2026-12-03 10:57:54] 输出目录就绪: D:\代码\screen-framework\screen-framework\public\data
+[2026-12-03 10:57:54] 输出目录就绪: D:\代码\screen-framework\screen-framework\public\img
+[2026-12-03 10:57:54] 在 "excal"（含子目录）扫描到 17 个 Excel 文件
+[2026-12-03 10:57:54] 待转换文件清单:
+[2026-12-03 10:57:54]   1. ☆☆☆☆待开发\班组绩效明细.xlsx
+[2026-12-03 10:57:54]   2. ☆☆☆☆待开发\不合格品评审单明细.xlsx
+[2026-12-03 10:57:54]   3. ☆☆☆☆待开发\来料质量监控明细.xlsx
+[2026-12-03 10:57:54]   4. ☆☆☆☆待开发\盲检明细台账.xlsx
+[2026-12-03 10:57:54]   5. ☆☆☆☆待开发\一次交检.xlsx
+[2026-12-03 10:57:54]   6. 班组绩效.xlsx
+[2026-12-03 10:57:54]   7. 变更明细.xlsx
+[2026-12-03 10:57:54]   8. 车间培训.xlsx
+[2026-12-03 10:57:54]   9. 错漏检明细台账.xlsx
+[2026-12-03 10:57:54]   10. 过程能力达标率.xlsx
+[2026-12-03 10:57:54]   11. 重大质量异常闭环.xlsx
+[2026-12-03 10:57:54]   12. 周报源数据.xlsx
+[2026-12-03 10:57:54]   13. 周度工作计划.xlsx
+[2026-12-03 10:57:54]   14. 周度思考.xlsx
+[2026-12-03 10:57:54]   15. LPA审核问题闭环.xlsx
+[2026-12-03 10:57:54]   16. pack客户表现.xlsx
+[2026-12-03 10:57:54]   17. qc人力.xlsx
+[2026-12-03 10:57:54] --- 转换: ☆☆☆☆待开发\班组绩效明细.xlsx
+[2026-12-03 10:57:54]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\☆☆☆☆待开发\班组绩效明细.xlsx（16 KB）
+[2026-12-03 10:57:54]    解析完成: 4 个工作表
+[2026-12-03 10:57:54]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\班组绩效明细.json（图片 0 张）
+[2026-12-03 10:57:54] --- 转换: ☆☆☆☆待开发\不合格品评审单明细.xlsx
+[2026-12-03 10:57:54]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\☆☆☆☆待开发\不合格品评审单明细.xlsx（15 KB）
+[2026-12-03 10:57:54]    解析完成: 3 个工作表
+[2026-12-03 10:57:54]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\不合格品评审单明细.json（图片 0 张）
+[2026-12-03 10:57:54] --- 转换: ☆☆☆☆待开发\来料质量监控明细.xlsx
+[2026-12-03 10:57:54]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\☆☆☆☆待开发\来料质量监控明细.xlsx（14 KB）
+[2026-12-03 10:57:54]    解析完成: 4 个工作表
+[2026-12-03 10:57:54]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\来料质量监控明细.json（图片 0 张）
+[2026-12-03 10:57:54] --- 转换: ☆☆☆☆待开发\盲检明细台账.xlsx
+[2026-12-03 10:57:54]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\☆☆☆☆待开发\盲检明细台账.xlsx（15 KB）
+[2026-12-03 10:57:54]    解析完成: 3 个工作表
+[2026-12-03 10:57:54]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\盲检明细台账.json（图片 0 张）
+[2026-12-03 10:57:54] --- 转换: ☆☆☆☆待开发\一次交检.xlsx
+[2026-12-03 10:57:54]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\☆☆☆☆待开发\一次交检.xlsx（15 KB）
+[2026-12-03 10:57:54]    解析完成: 3 个工作表
+[2026-12-03 10:57:54]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\一次交检.json（图片 0 张）
+[2026-12-03 10:57:54] --- 转换: 班组绩效.xlsx
+[2026-12-03 10:57:54]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\班组绩效.xlsx（24 KB）
+[2026-12-03 10:57:54]    解析完成: 2 个工作表
+[2026-12-03 10:57:54]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\班组绩效.json（图片 0 张）
+[2026-12-03 10:57:54] --- 转换: 变更明细.xlsx
+[2026-12-03 10:57:54]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\变更明细.xlsx（17 KB）
+[2026-12-03 10:57:54]    解析完成: 1 个工作表
+[2026-12-03 10:57:54]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\变更明细.json（图片 0 张）
+[2026-12-03 10:57:54] --- 转换: 车间培训.xlsx
+[2026-12-03 10:57:54]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\车间培训.xlsx（3349 KB）
+[2026-12-03 10:57:55]    解析完成: 5 个工作表
+[2026-12-03 10:57:55]    提取图片 83 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-03 10:57:55]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\车间培训.json（图片 83 张）
+[2026-12-03 10:57:55] --- 转换: 错漏检明细台账.xlsx
+[2026-12-03 10:57:55]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\错漏检明细台账.xlsx（2603 KB）
+[2026-12-03 10:57:55]    解析完成: 3 个工作表
+[2026-12-03 10:57:55]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\错漏检明细台账.json（图片 0 张）
+[2026-12-03 10:57:55] --- 转换: 过程能力达标率.xlsx
+[2026-12-03 10:57:55]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\过程能力达标率.xlsx（10 KB）
+[2026-12-03 10:57:55]    解析完成: 1 个工作表
+[2026-12-03 10:57:55]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\过程能力达标率.json（图片 0 张）
+[2026-12-03 10:57:55] --- 转换: 重大质量异常闭环.xlsx
+[2026-12-03 10:57:55]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\重大质量异常闭环.xlsx（2843 KB）
+[2026-12-03 10:57:55]    解析完成: 3 个工作表
+[2026-12-03 10:57:55]    提取图片 133 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-03 10:57:55]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\重大质量异常闭环.json（图片 133 张）
+[2026-12-03 10:57:55] --- 转换: 周报源数据.xlsx
+[2026-12-03 10:57:55]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\周报源数据.xlsx（193 KB）
+[2026-12-03 10:57:56]    解析完成: 2 个工作表
+[2026-12-03 10:57:56]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\周报源数据.json（图片 0 张）
+[2026-12-03 10:57:56] --- 转换: 周度工作计划.xlsx
+[2026-12-03 10:57:56]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\周度工作计划.xlsx（13 KB）
+[2026-12-03 10:57:56]    解析完成: 1 个工作表
+[2026-12-03 10:57:56]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\周度工作计划.json（图片 0 张）
+[2026-12-03 10:57:56] --- 转换: 周度思考.xlsx
+[2026-12-03 10:57:56]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\周度思考.xlsx（21 KB）
+[2026-12-03 10:57:56]    解析完成: 1 个工作表
+[2026-12-03 10:57:56]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\周度思考.json（图片 0 张）
+[2026-12-03 10:57:56] --- 转换: LPA审核问题闭环.xlsx
+[2026-12-03 10:57:56]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\LPA审核问题闭环.xlsx（24931 KB）
+[2026-12-03 10:57:56]    解析完成: 1 个工作表
+[2026-12-03 10:57:56]    提取图片 53 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-03 10:57:56]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\LPA审核问题闭环.json（图片 53 张）
+[2026-12-03 10:57:56] --- 转换: pack客户表现.xlsx
+[2026-12-03 10:57:56]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\pack客户表现.xlsx（316 KB）
+[2026-12-03 10:57:56]    解析完成: 5 个工作表
+[2026-12-03 10:57:57]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\pack客户表现.json（图片 0 张）
+[2026-12-03 10:57:57] --- 转换: qc人力.xlsx
+[2026-12-03 10:57:57]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\qc人力.xlsx（11 KB）
+[2026-12-03 10:57:57]    解析完成: 1 个工作表
+[2026-12-03 10:57:57]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\qc人力.json（图片 0 张）
+[2026-12-03 10:57:57] 
+[2026-12-03 10:57:57] ===== 完成 =====
+[2026-12-03 10:57:57] 成功 17 个 / 失败 0 个；共输出图片 269 张（img/，已全局去重命名）
+[2026-12-03 10:57:57] 耗时 2.7 秒
+[2026-12-03 10:57:57] 日志已保存: D:\代码\screen-framework\screen-framework\public\run_log.txt
+[2026/12/03 周四 10:57:57.09] convert exit code=0 
+[2026/12/03 周四 10:57:57.11] starting file server on 8080 
+[2026-12-03 10:57:57] ==============================================
+[2026-12-03 10:57:57] 文件服务已启动（端口 8080）
+[2026-12-03 10:57:57] 本机访问:   http://localhost:8080/
+[2026-12-03 10:57:57] 内网同事请访问:
+[2026-12-03 10:57:57]     http://192.168.43.5:8080/
+[2026-12-03 10:57:57] 按 Ctrl+C 停止服务
+[2026-12-03 10:57:57] ==============================================
+[2026-12-03 10:57:57] 已打开系统默认浏览器: http://localhost:8080/
+[2026-12-03 10:57:57] 访问 ::1 GET / -> 200 (tool-index.html)
+[2026-12-03 10:57:57] 访问 ::1 GET /favicon.ico -> 404
+[2026/12/04 周五 19:37:37.48] ==== run start, SHARE=D:\代码\screen-framework\excal 转换 json ==== 
+[2026/12/04 周五 19:37:37.50] excal cleared for fresh pull 
+[2026/12/04 周五 19:37:37.73] robocopy OK, code=1 
+[2026-12-04 19:37:37] ==============================================
+[2026-12-04 19:37:37] Excel 转 JSON 开始
+[2026-12-04 19:37:37] 环境: Node.js v26.13.1
+[2026-12-04 19:37:37] 运行目录: D:\代码\screen-framework\screen-framework\public
+[2026-12-04 19:37:37] 参数: Excel源目录=excal  JSON输出=data  图片输出=img
+[2026-12-04 19:37:37] 清空 data 目录: 删除旧内容 12 项
+[2026-12-04 19:37:37] 清空 img 目录: 删除旧内容 191 项
+[2026-12-04 19:37:37] 输出目录就绪: D:\代码\screen-framework\screen-framework\public\data
+[2026-12-04 19:37:37] 输出目录就绪: D:\代码\screen-framework\screen-framework\public\img
+[2026-12-04 19:37:37] 在 "excal"（含子目录）扫描到 17 个 Excel 文件
+[2026-12-04 19:37:37] 待转换文件清单:
+[2026-12-04 19:37:37]   1. ☆☆☆☆待开发\不合格品评审单明细.xlsx
+[2026-12-04 19:37:37]   2. ☆☆☆☆待开发\盲检明细台账.xlsx
+[2026-12-04 19:37:37]   3. ☆☆☆☆待开发\一次交检.xlsx
+[2026-12-04 19:37:37]   4. 班组绩效.xlsx
+[2026-12-04 19:37:37]   5. 变更明细.xlsx
+[2026-12-04 19:37:37]   6. 车间培训.xlsx
+[2026-12-04 19:37:37]   7. 错漏检明细台账.xlsx
+[2026-12-04 19:37:37]   8. 过程能力达标率.xlsx
+[2026-12-04 19:37:37]   9. 来料问题台账.xlsx
+[2026-12-04 19:37:37]   10. 索赔台账.xlsx
+[2026-12-04 19:37:37]   11. 重大质量异常闭环.xlsx
+[2026-12-04 19:37:37]   12. 周报源数据.xlsx
+[2026-12-04 19:37:37]   13. 周度工作计划.xlsx
+[2026-12-04 19:37:37]   14. 周度思考.xlsx
+[2026-12-04 19:37:37]   15. LPA审核问题闭环.xlsx
+[2026-12-04 19:37:37]   16. pack客户表现.xlsx
+[2026-12-04 19:37:37]   17. qc人力.xlsx
+[2026-12-04 19:37:37] --- 转换: ☆☆☆☆待开发\不合格品评审单明细.xlsx
+[2026-12-04 19:37:37]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\☆☆☆☆待开发\不合格品评审单明细.xlsx（15 KB）
+[2026-12-04 19:37:38]    解析完成: 3 个工作表
+[2026-12-04 19:37:38]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\不合格品评审单明细.json（图片 0 张）
+[2026-12-04 19:37:38] --- 转换: ☆☆☆☆待开发\盲检明细台账.xlsx
+[2026-12-04 19:37:38]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\☆☆☆☆待开发\盲检明细台账.xlsx（15 KB）
+[2026-12-04 19:37:38]    解析完成: 3 个工作表
+[2026-12-04 19:37:38]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\盲检明细台账.json（图片 0 张）
+[2026-12-04 19:37:38] --- 转换: ☆☆☆☆待开发\一次交检.xlsx
+[2026-12-04 19:37:38]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\☆☆☆☆待开发\一次交检.xlsx（15 KB）
+[2026-12-04 19:37:38]    解析完成: 3 个工作表
+[2026-12-04 19:37:38]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\一次交检.json（图片 0 张）
+[2026-12-04 19:37:38] --- 转换: 班组绩效.xlsx
+[2026-12-04 19:37:38]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\班组绩效.xlsx（25 KB）
+[2026-12-04 19:37:38]    解析完成: 2 个工作表
+[2026-12-04 19:37:38]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\班组绩效.json（图片 0 张）
+[2026-12-04 19:37:38] --- 转换: 变更明细.xlsx
+[2026-12-04 19:37:38]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\变更明细.xlsx（17 KB）
+[2026-12-04 19:37:38]    解析完成: 1 个工作表
+[2026-12-04 19:37:38]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\变更明细.json（图片 0 张）
+[2026-12-04 19:37:38] --- 转换: 车间培训.xlsx
+[2026-12-04 19:37:38]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\车间培训.xlsx（3349 KB）
+[2026-12-04 19:37:38]    解析完成: 5 个工作表
+[2026-12-04 19:37:38]    提取图片 83 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-04 19:37:38]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\车间培训.json（图片 83 张）
+[2026-12-04 19:37:38] --- 转换: 错漏检明细台账.xlsx
+[2026-12-04 19:37:38]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\错漏检明细台账.xlsx（2603 KB）
+[2026-12-04 19:37:38]    解析完成: 3 个工作表
+[2026-12-04 19:37:39]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\错漏检明细台账.json（图片 0 张）
+[2026-12-04 19:37:39] --- 转换: 过程能力达标率.xlsx
+[2026-12-04 19:37:39]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\过程能力达标率.xlsx（10 KB）
+[2026-12-04 19:37:39]    解析完成: 1 个工作表
+[2026-12-04 19:37:39]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\过程能力达标率.json（图片 0 张）
+[2026-12-04 19:37:39] --- 转换: 来料问题台账.xlsx
+[2026-12-04 19:37:39]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\来料问题台账.xlsx（43 KB）
+[2026-12-04 19:37:39]    解析完成: 4 个工作表
+[2026-12-04 19:37:39]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\来料问题台账.json（图片 0 张）
+[2026-12-04 19:37:39] --- 转换: 索赔台账.xlsx
+[2026-12-04 19:37:39]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\索赔台账.xlsx（12 KB）
+[2026-12-04 19:37:39]    解析完成: 1 个工作表
+[2026-12-04 19:37:39]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\索赔台账.json（图片 0 张）
+[2026-12-04 19:37:39] --- 转换: 重大质量异常闭环.xlsx
+[2026-12-04 19:37:39]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\重大质量异常闭环.xlsx（2843 KB）
+[2026-12-04 19:37:39]    解析完成: 3 个工作表
+[2026-12-04 19:37:39]    提取图片 133 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-04 19:37:39]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\重大质量异常闭环.json（图片 133 张）
+[2026-12-04 19:37:39] --- 转换: 周报源数据.xlsx
+[2026-12-04 19:37:39]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\周报源数据.xlsx（209 KB）
+[2026-12-04 19:37:40]    解析完成: 2 个工作表
+[2026-12-04 19:37:40]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\周报源数据.json（图片 0 张）
+[2026-12-04 19:37:40] --- 转换: 周度工作计划.xlsx
+[2026-12-04 19:37:40]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\周度工作计划.xlsx（13 KB）
+[2026-12-04 19:37:40]    解析完成: 1 个工作表
+[2026-12-04 19:37:40]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\周度工作计划.json（图片 0 张）
+[2026-12-04 19:37:40] --- 转换: 周度思考.xlsx
+[2026-12-04 19:37:40]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\周度思考.xlsx（21 KB）
+[2026-12-04 19:37:40]    解析完成: 1 个工作表
+[2026-12-04 19:37:40]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\周度思考.json（图片 0 张）
+[2026-12-04 19:37:40] --- 转换: LPA审核问题闭环.xlsx
+[2026-12-04 19:37:40]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\LPA审核问题闭环.xlsx（24931 KB）
+[2026-12-04 19:37:40]    解析完成: 1 个工作表
+[2026-12-04 19:37:40]    提取图片 53 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-04 19:37:40]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\LPA审核问题闭环.json（图片 53 张）
+[2026-12-04 19:37:40] --- 转换: pack客户表现.xlsx
+[2026-12-04 19:37:40]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\pack客户表现.xlsx（316 KB）
+[2026-12-04 19:37:40]    解析完成: 5 个工作表
+[2026-12-04 19:37:40]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\pack客户表现.json（图片 0 张）
+[2026-12-04 19:37:40] --- 转换: qc人力.xlsx
+[2026-12-04 19:37:40]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\qc人力.xlsx（11 KB）
+[2026-12-04 19:37:41]    解析完成: 1 个工作表
+[2026-12-04 19:37:41]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\qc人力.json（图片 0 张）
+[2026-12-04 19:37:41] 
+[2026-12-04 19:37:41] ===== 完成 =====
+[2026-12-04 19:37:41] 成功 17 个 / 失败 0 个；共输出图片 269 张（img/，已全局去重命名）
+[2026-12-04 19:37:41] 耗时 3.1 秒
+[2026-12-04 19:37:41] 日志已保存: D:\代码\screen-framework\screen-framework\public\run_log.txt
+[2026/12/04 周五 19:37:41.04] convert exit code=0 
+[2026/12/04 周五 19:37:41.04] starting file server on 8080 
+[2026-12-04 19:37:41] ==============================================
+[2026-12-04 19:37:41] 文件服务已启动（端口 8080）
+[2026-12-04 19:37:41] 本机访问:   http://localhost:8080/
+[2026-12-04 19:37:41] 内网同事请访问:
+[2026-12-04 19:37:41]     http://192.168.43.5:8080/
+[2026-12-04 19:37:41] 按 Ctrl+C 停止服务
+[2026-12-04 19:37:41] ==============================================
+[2026-12-04 19:37:41] 已打开系统默认浏览器: http://localhost:8080/
+[2026-12-04 19:37:41] 访问 ::1 GET / -> 200 (tool-index.html)
+[2026/12/05 周六  8:53:00.09] ==== run start, SHARE=D:\代码\screen-framework\excal 转换 json ==== 
+[2026/12/05 周六  8:53:00.11] excal cleared for fresh pull 
+[2026/12/05 周六  8:53:00.34] robocopy OK, code=1 
+[2026-12-05 08:53:00] ==============================================
+[2026-12-05 08:53:00] Excel 转 JSON 开始
+[2026-12-05 08:53:00] 环境: Node.js v26.13.1
+[2026-12-05 08:53:00] 运行目录: D:\代码\screen-framework\screen-framework\public
+[2026-12-05 08:53:00] 参数: Excel源目录=excal  JSON输出=data  图片输出=img
+[2026-12-05 08:53:00] 清空 data 目录: 删除旧内容 17 项
+[2026-12-05 08:53:00] 清空 img 目录: 删除旧内容 191 项
+[2026-12-05 08:53:00] 输出目录就绪: D:\代码\screen-framework\screen-framework\public\data
+[2026-12-05 08:53:00] 输出目录就绪: D:\代码\screen-framework\screen-framework\public\img
+[2026-12-05 08:53:00] 在 "excal"（含子目录）扫描到 17 个 Excel 文件
+[2026-12-05 08:53:00] 待转换文件清单:
+[2026-12-05 08:53:00]   1. ☆☆☆☆待开发\不合格品评审单明细.xlsx
+[2026-12-05 08:53:00]   2. ☆☆☆☆待开发\盲检明细台账.xlsx
+[2026-12-05 08:53:00]   3. ☆☆☆☆待开发\一次交检.xlsx
+[2026-12-05 08:53:00]   4. 班组绩效.xlsx
+[2026-12-05 08:53:00]   5. 变更明细.xlsx
+[2026-12-05 08:53:00]   6. 车间培训.xlsx
+[2026-12-05 08:53:00]   7. 错漏检明细台账.xlsx
+[2026-12-05 08:53:00]   8. 过程能力达标率.xlsx
+[2026-12-05 08:53:00]   9. 来料问题台账.xlsx
+[2026-12-05 08:53:00]   10. 索赔台账.xlsx
+[2026-12-05 08:53:00]   11. 重大质量异常闭环.xlsx
+[2026-12-05 08:53:00]   12. 周报源数据.xlsx
+[2026-12-05 08:53:00]   13. 周度工作计划.xlsx
+[2026-12-05 08:53:00]   14. 周度思考.xlsx
+[2026-12-05 08:53:00]   15. LPA审核问题闭环.xlsx
+[2026-12-05 08:53:00]   16. pack客户表现.xlsx
+[2026-12-05 08:53:00]   17. qc人力.xlsx
+[2026-12-05 08:53:00] --- 转换: ☆☆☆☆待开发\不合格品评审单明细.xlsx
+[2026-12-05 08:53:00]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\☆☆☆☆待开发\不合格品评审单明细.xlsx（15 KB）
+[2026-12-05 08:53:00]    解析完成: 3 个工作表
+[2026-12-05 08:53:00]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\不合格品评审单明细.json（图片 0 张）
+[2026-12-05 08:53:00] --- 转换: ☆☆☆☆待开发\盲检明细台账.xlsx
+[2026-12-05 08:53:00]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\☆☆☆☆待开发\盲检明细台账.xlsx（15 KB）
+[2026-12-05 08:53:00]    解析完成: 3 个工作表
+[2026-12-05 08:53:00]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\盲检明细台账.json（图片 0 张）
+[2026-12-05 08:53:00] --- 转换: ☆☆☆☆待开发\一次交检.xlsx
+[2026-12-05 08:53:00]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\☆☆☆☆待开发\一次交检.xlsx（15 KB）
+[2026-12-05 08:53:00]    解析完成: 3 个工作表
+[2026-12-05 08:53:00]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\一次交检.json（图片 0 张）
+[2026-12-05 08:53:00] --- 转换: 班组绩效.xlsx
+[2026-12-05 08:53:00]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\班组绩效.xlsx（25 KB）
+[2026-12-05 08:53:00]    解析完成: 2 个工作表
+[2026-12-05 08:53:00]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\班组绩效.json（图片 0 张）
+[2026-12-05 08:53:00] --- 转换: 变更明细.xlsx
+[2026-12-05 08:53:00]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\变更明细.xlsx（17 KB）
+[2026-12-05 08:53:00]    解析完成: 1 个工作表
+[2026-12-05 08:53:00]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\变更明细.json（图片 0 张）
+[2026-12-05 08:53:00] --- 转换: 车间培训.xlsx
+[2026-12-05 08:53:00]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\车间培训.xlsx（3349 KB）
+[2026-12-05 08:53:01]    解析完成: 5 个工作表
+[2026-12-05 08:53:01]    提取图片 83 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-05 08:53:01]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\车间培训.json（图片 83 张）
+[2026-12-05 08:53:01] --- 转换: 错漏检明细台账.xlsx
+[2026-12-05 08:53:01]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\错漏检明细台账.xlsx（2603 KB）
+[2026-12-05 08:53:01]    解析完成: 3 个工作表
+[2026-12-05 08:53:01]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\错漏检明细台账.json（图片 0 张）
+[2026-12-05 08:53:01] --- 转换: 过程能力达标率.xlsx
+[2026-12-05 08:53:01]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\过程能力达标率.xlsx（10 KB）
+[2026-12-05 08:53:01]    解析完成: 1 个工作表
+[2026-12-05 08:53:01]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\过程能力达标率.json（图片 0 张）
+[2026-12-05 08:53:01] --- 转换: 来料问题台账.xlsx
+[2026-12-05 08:53:01]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\来料问题台账.xlsx（44 KB）
+[2026-12-05 08:53:01]    解析完成: 4 个工作表
+[2026-12-05 08:53:01]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\来料问题台账.json（图片 0 张）
+[2026-12-05 08:53:01] --- 转换: 索赔台账.xlsx
+[2026-12-05 08:53:01]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\索赔台账.xlsx（12 KB）
+[2026-12-05 08:53:01]    解析完成: 1 个工作表
+[2026-12-05 08:53:01]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\索赔台账.json（图片 0 张）
+[2026-12-05 08:53:01] --- 转换: 重大质量异常闭环.xlsx
+[2026-12-05 08:53:01]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\重大质量异常闭环.xlsx（2843 KB）
+[2026-12-05 08:53:01]    解析完成: 3 个工作表
+[2026-12-05 08:53:01]    提取图片 133 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-05 08:53:01]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\重大质量异常闭环.json（图片 133 张）
+[2026-12-05 08:53:01] --- 转换: 周报源数据.xlsx
+[2026-12-05 08:53:01]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\周报源数据.xlsx（209 KB）
+[2026-12-05 08:53:02]    解析完成: 2 个工作表
+[2026-12-05 08:53:02]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\周报源数据.json（图片 0 张）
+[2026-12-05 08:53:02] --- 转换: 周度工作计划.xlsx
+[2026-12-05 08:53:02]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\周度工作计划.xlsx（13 KB）
+[2026-12-05 08:53:02]    解析完成: 1 个工作表
+[2026-12-05 08:53:02]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\周度工作计划.json（图片 0 张）
+[2026-12-05 08:53:02] --- 转换: 周度思考.xlsx
+[2026-12-05 08:53:02]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\周度思考.xlsx（21 KB）
+[2026-12-05 08:53:03]    解析完成: 1 个工作表
+[2026-12-05 08:53:03]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\周度思考.json（图片 0 张）
+[2026-12-05 08:53:03] --- 转换: LPA审核问题闭环.xlsx
+[2026-12-05 08:53:03]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\LPA审核问题闭环.xlsx（24931 KB）
+[2026-12-05 08:53:03]    解析完成: 1 个工作表
+[2026-12-05 08:53:03]    提取图片 53 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-05 08:53:03]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\LPA审核问题闭环.json（图片 53 张）
+[2026-12-05 08:53:03] --- 转换: pack客户表现.xlsx
+[2026-12-05 08:53:03]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\pack客户表现.xlsx（316 KB）
+[2026-12-05 08:53:03]    解析完成: 5 个工作表
+[2026-12-05 08:53:03]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\pack客户表现.json（图片 0 张）
+[2026-12-05 08:53:03] --- 转换: qc人力.xlsx
+[2026-12-05 08:53:03]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\qc人力.xlsx（11 KB）
+[2026-12-05 08:53:03]    解析完成: 1 个工作表
+[2026-12-05 08:53:03]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\qc人力.json（图片 0 张）
+[2026-12-05 08:53:03] 
+[2026-12-05 08:53:03] ===== 完成 =====
+[2026-12-05 08:53:03] 成功 17 个 / 失败 0 个；共输出图片 269 张（img/，已全局去重命名）
+[2026-12-05 08:53:03] 耗时 3.0 秒
+[2026-12-05 08:53:03] 日志已保存: D:\代码\screen-framework\screen-framework\public\run_log.txt
+[2026/12/05 周六  8:53:03.63] convert exit code=0 
+[2026/12/05 周六  8:53:03.63] starting file server on 8080 
+[2026-12-05 08:53:03] ==============================================
+[2026-12-05 08:53:03] 文件服务已启动（端口 8080）
+[2026-12-05 08:53:03] 本机访问:   http://localhost:8080/
+[2026-12-05 08:53:03] 内网同事请访问:
+[2026-12-05 08:53:03]     http://192.168.43.5:8080/
+[2026-12-05 08:53:03] 按 Ctrl+C 停止服务
+[2026-12-05 08:53:03] ==============================================
+[2026-12-05 08:53:03] 已打开系统默认浏览器: http://localhost:8080/
+[2026-12-05 08:53:04] 访问 ::1 GET / -> 200 (tool-index.html)
+[2026/12/05 周六  9:06:07.66] ==== run start, SHARE=D:\代码\screen-framework\excal 转换 json ==== 
+[2026/12/05 周六  9:06:07.68] excal cleared for fresh pull 
+[2026/12/05 周六  9:06:07.94] robocopy OK, code=1 
+[2026-12-05 09:06:08] ==============================================
+[2026-12-05 09:06:08] Excel 转 JSON 开始
+[2026-12-05 09:06:08] 环境: Node.js v26.13.1
+[2026-12-05 09:06:08] 运行目录: D:\代码\screen-framework\screen-framework\public
+[2026-12-05 09:06:08] 参数: Excel源目录=excal  JSON输出=data  图片输出=img
+[2026-12-05 09:06:08] 清空 data 目录: 删除旧内容 17 项
+[2026-12-05 09:06:08] 清空 img 目录: 删除旧内容 191 项
+[2026-12-05 09:06:08] 输出目录就绪: D:\代码\screen-framework\screen-framework\public\data
+[2026-12-05 09:06:08] 输出目录就绪: D:\代码\screen-framework\screen-framework\public\img
+[2026-12-05 09:06:08] 在 "excal"（含子目录）扫描到 17 个 Excel 文件
+[2026-12-05 09:06:08] 待转换文件清单:
+[2026-12-05 09:06:08]   1. ☆☆☆☆待开发\不合格品评审单明细.xlsx
+[2026-12-05 09:06:08]   2. ☆☆☆☆待开发\盲检明细台账.xlsx
+[2026-12-05 09:06:08]   3. ☆☆☆☆待开发\一次交检.xlsx
+[2026-12-05 09:06:08]   4. 班组绩效.xlsx
+[2026-12-05 09:06:08]   5. 变更明细.xlsx
+[2026-12-05 09:06:08]   6. 车间培训.xlsx
+[2026-12-05 09:06:08]   7. 错漏检明细台账.xlsx
+[2026-12-05 09:06:08]   8. 过程能力达标率.xlsx
+[2026-12-05 09:06:08]   9. 来料问题台账.xlsx
+[2026-12-05 09:06:08]   10. 索赔台账.xlsx
+[2026-12-05 09:06:08]   11. 重大质量异常闭环.xlsx
+[2026-12-05 09:06:08]   12. 周报源数据.xlsx
+[2026-12-05 09:06:08]   13. 周度工作计划.xlsx
+[2026-12-05 09:06:08]   14. 周度思考.xlsx
+[2026-12-05 09:06:08]   15. LPA审核问题闭环.xlsx
+[2026-12-05 09:06:08]   16. pack客户表现.xlsx
+[2026-12-05 09:06:08]   17. qc人力.xlsx
+[2026-12-05 09:06:08] --- 转换: ☆☆☆☆待开发\不合格品评审单明细.xlsx
+[2026-12-05 09:06:08]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\☆☆☆☆待开发\不合格品评审单明细.xlsx（15 KB）
+[2026-12-05 09:06:08]    解析完成: 3 个工作表
+[2026-12-05 09:06:08]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\不合格品评审单明细.json（图片 0 张）
+[2026-12-05 09:06:08] --- 转换: ☆☆☆☆待开发\盲检明细台账.xlsx
+[2026-12-05 09:06:08]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\☆☆☆☆待开发\盲检明细台账.xlsx（15 KB）
+[2026-12-05 09:06:08]    解析完成: 3 个工作表
+[2026-12-05 09:06:08]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\盲检明细台账.json（图片 0 张）
+[2026-12-05 09:06:08] --- 转换: ☆☆☆☆待开发\一次交检.xlsx
+[2026-12-05 09:06:08]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\☆☆☆☆待开发\一次交检.xlsx（15 KB）
+[2026-12-05 09:06:08]    解析完成: 3 个工作表
+[2026-12-05 09:06:08]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\一次交检.json（图片 0 张）
+[2026-12-05 09:06:08] --- 转换: 班组绩效.xlsx
+[2026-12-05 09:06:08]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\班组绩效.xlsx（25 KB）
+[2026-12-05 09:06:08]    解析完成: 2 个工作表
+[2026-12-05 09:06:08]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\班组绩效.json（图片 0 张）
+[2026-12-05 09:06:08] --- 转换: 变更明细.xlsx
+[2026-12-05 09:06:08]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\变更明细.xlsx（17 KB）
+[2026-12-05 09:06:08]    解析完成: 1 个工作表
+[2026-12-05 09:06:08]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\变更明细.json（图片 0 张）
+[2026-12-05 09:06:08] --- 转换: 车间培训.xlsx
+[2026-12-05 09:06:08]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\车间培训.xlsx（3349 KB）
+[2026-12-05 09:06:08]    解析完成: 5 个工作表
+[2026-12-05 09:06:08]    提取图片 83 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-05 09:06:08]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\车间培训.json（图片 83 张）
+[2026-12-05 09:06:08] --- 转换: 错漏检明细台账.xlsx
+[2026-12-05 09:06:08]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\错漏检明细台账.xlsx（2603 KB）
+[2026-12-05 09:06:09]    解析完成: 3 个工作表
+[2026-12-05 09:06:09]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\错漏检明细台账.json（图片 0 张）
+[2026-12-05 09:06:09] --- 转换: 过程能力达标率.xlsx
+[2026-12-05 09:06:09]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\过程能力达标率.xlsx（10 KB）
+[2026-12-05 09:06:09]    解析完成: 1 个工作表
+[2026-12-05 09:06:09]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\过程能力达标率.json（图片 0 张）
+[2026-12-05 09:06:09] --- 转换: 来料问题台账.xlsx
+[2026-12-05 09:06:09]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\来料问题台账.xlsx（44 KB）
+[2026-12-05 09:06:09]    解析完成: 4 个工作表
+[2026-12-05 09:06:09]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\来料问题台账.json（图片 0 张）
+[2026-12-05 09:06:09] --- 转换: 索赔台账.xlsx
+[2026-12-05 09:06:09]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\索赔台账.xlsx（12 KB）
+[2026-12-05 09:06:09]    解析完成: 1 个工作表
+[2026-12-05 09:06:09]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\索赔台账.json（图片 0 张）
+[2026-12-05 09:06:09] --- 转换: 重大质量异常闭环.xlsx
+[2026-12-05 09:06:09]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\重大质量异常闭环.xlsx（2843 KB）
+[2026-12-05 09:06:09]    解析完成: 3 个工作表
+[2026-12-05 09:06:09]    提取图片 133 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-05 09:06:09]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\重大质量异常闭环.json（图片 133 张）
+[2026-12-05 09:06:09] --- 转换: 周报源数据.xlsx
+[2026-12-05 09:06:09]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\周报源数据.xlsx（209 KB）
+[2026-12-05 09:06:10]    解析完成: 2 个工作表
+[2026-12-05 09:06:10]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\周报源数据.json（图片 0 张）
+[2026-12-05 09:06:10] --- 转换: 周度工作计划.xlsx
+[2026-12-05 09:06:10]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\周度工作计划.xlsx（13 KB）
+[2026-12-05 09:06:10]    解析完成: 1 个工作表
+[2026-12-05 09:06:10]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\周度工作计划.json（图片 0 张）
+[2026-12-05 09:06:10] --- 转换: 周度思考.xlsx
+[2026-12-05 09:06:10]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\周度思考.xlsx（21 KB）
+[2026-12-05 09:06:10]    解析完成: 1 个工作表
+[2026-12-05 09:06:10]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\周度思考.json（图片 0 张）
+[2026-12-05 09:06:10] --- 转换: LPA审核问题闭环.xlsx
+[2026-12-05 09:06:10]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\LPA审核问题闭环.xlsx（24931 KB）
+[2026-12-05 09:06:10]    解析完成: 1 个工作表
+[2026-12-05 09:06:10]    提取图片 53 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-05 09:06:10]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\LPA审核问题闭环.json（图片 53 张）
+[2026-12-05 09:06:10] --- 转换: pack客户表现.xlsx
+[2026-12-05 09:06:10]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\pack客户表现.xlsx（316 KB）
+[2026-12-05 09:06:11]    解析完成: 5 个工作表
+[2026-12-05 09:06:11]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\pack客户表现.json（图片 0 张）
+[2026-12-05 09:06:11] --- 转换: qc人力.xlsx
+[2026-12-05 09:06:11]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\qc人力.xlsx（11 KB）
+[2026-12-05 09:06:11]    解析完成: 1 个工作表
+[2026-12-05 09:06:11]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\qc人力.json（图片 0 张）
+[2026-12-05 09:06:11] 
+[2026-12-05 09:06:11] ===== 完成 =====
+[2026-12-05 09:06:11] 成功 17 个 / 失败 0 个；共输出图片 269 张（img/，已全局去重命名）
+[2026-12-05 09:06:11] 耗时 3.1 秒
+[2026-12-05 09:06:11] 日志已保存: D:\代码\screen-framework\screen-framework\public\run_log.txt
+[2026/12/05 周六  9:06:11.28] convert exit code=0 
+[2026/12/05 周六  9:06:11.28] starting file server on 8080 
+[2026-12-05 09:06:11] ==============================================
+[2026-12-05 09:06:11] 文件服务已启动（端口 8080）
+[2026-12-05 09:06:11] 本机访问:   http://localhost:8080/
+[2026-12-05 09:06:11] 内网同事请访问:
+[2026-12-05 09:06:11]     http://192.168.43.5:8080/
+[2026-12-05 09:06:11] 按 Ctrl+C 停止服务
+[2026-12-05 09:06:11] ==============================================
+[2026-12-05 09:06:11] 已打开系统默认浏览器: http://localhost:8080/
+[2026-12-05 09:06:12] 访问 ::1 GET / -> 200 (index.html)
+[2026/12/05 周六 10:20:53.14] ==== run start, SHARE=D:\代码\screen-framework\excal 转换 json ==== 
+[2026/12/05 周六 10:20:53.15] excal cleared for fresh pull 
+[2026/12/05 周六 10:20:53.59] robocopy OK, code=1 
+[2026-12-05 10:20:53] ==============================================
+[2026-12-05 10:20:53] Excel 转 JSON 开始
+[2026-12-05 10:20:53] 环境: Node.js v26.13.1
+[2026-12-05 10:20:53] 运行目录: D:\代码\screen-framework\screen-framework\public
+[2026-12-05 10:20:53] 参数: Excel源目录=excal  JSON输出=data  图片输出=img
+[2026-12-05 10:20:53] 清空 data 目录: 删除旧内容 17 项
+[2026-12-05 10:20:53] 清空 img 目录: 删除旧内容 191 项
+[2026-12-05 10:20:53] 输出目录就绪: D:\代码\screen-framework\screen-framework\public\data
+[2026-12-05 10:20:53] 输出目录就绪: D:\代码\screen-framework\screen-framework\public\img
+[2026-12-05 10:20:53] 在 "excal"（含子目录）扫描到 17 个 Excel 文件
+[2026-12-05 10:20:53] 待转换文件清单:
+[2026-12-05 10:20:53]   1. ☆☆☆☆待开发\不合格品评审单明细.xlsx
+[2026-12-05 10:20:53]   2. ☆☆☆☆待开发\盲检明细台账.xlsx
+[2026-12-05 10:20:53]   3. ☆☆☆☆待开发\一次交检.xlsx
+[2026-12-05 10:20:53]   4. 班组绩效.xlsx
+[2026-12-05 10:20:53]   5. 变更明细.xlsx
+[2026-12-05 10:20:53]   6. 车间培训.xlsx
+[2026-12-05 10:20:53]   7. 错漏检明细台账.xlsx
+[2026-12-05 10:20:53]   8. 过程能力达标率.xlsx
+[2026-12-05 10:20:53]   9. 来料问题台账.xlsx
+[2026-12-05 10:20:53]   10. 索赔台账.xlsx
+[2026-12-05 10:20:53]   11. 重大质量异常闭环.xlsx
+[2026-12-05 10:20:53]   12. 周报源数据.xlsx
+[2026-12-05 10:20:53]   13. 周度工作计划.xlsx
+[2026-12-05 10:20:53]   14. 周度思考.xlsx
+[2026-12-05 10:20:53]   15. LPA审核问题闭环.xlsx
+[2026-12-05 10:20:53]   16. pack客户表现.xlsx
+[2026-12-05 10:20:53]   17. qc人力.xlsx
+[2026-12-05 10:20:53] --- 转换: ☆☆☆☆待开发\不合格品评审单明细.xlsx
+[2026-12-05 10:20:53]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\☆☆☆☆待开发\不合格品评审单明细.xlsx（15 KB）
+[2026-12-05 10:20:53]    解析完成: 3 个工作表
+[2026-12-05 10:20:53]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\不合格品评审单明细.json（图片 0 张）
+[2026-12-05 10:20:53] --- 转换: ☆☆☆☆待开发\盲检明细台账.xlsx
+[2026-12-05 10:20:53]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\☆☆☆☆待开发\盲检明细台账.xlsx（15 KB）
+[2026-12-05 10:20:53]    解析完成: 3 个工作表
+[2026-12-05 10:20:53]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\盲检明细台账.json（图片 0 张）
+[2026-12-05 10:20:53] --- 转换: ☆☆☆☆待开发\一次交检.xlsx
+[2026-12-05 10:20:53]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\☆☆☆☆待开发\一次交检.xlsx（15 KB）
+[2026-12-05 10:20:53]    解析完成: 3 个工作表
+[2026-12-05 10:20:53]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\一次交检.json（图片 0 张）
+[2026-12-05 10:20:53] --- 转换: 班组绩效.xlsx
+[2026-12-05 10:20:53]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\班组绩效.xlsx（25 KB）
+[2026-12-05 10:20:54]    解析完成: 2 个工作表
+[2026-12-05 10:20:54]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\班组绩效.json（图片 0 张）
+[2026-12-05 10:20:54] --- 转换: 变更明细.xlsx
+[2026-12-05 10:20:54]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\变更明细.xlsx（17 KB）
+[2026-12-05 10:20:54]    解析完成: 1 个工作表
+[2026-12-05 10:20:54]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\变更明细.json（图片 0 张）
+[2026-12-05 10:20:54] --- 转换: 车间培训.xlsx
+[2026-12-05 10:20:54]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\车间培训.xlsx（3349 KB）
+[2026-12-05 10:20:54]    解析完成: 5 个工作表
+[2026-12-05 10:20:54]    提取图片 83 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-05 10:20:54]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\车间培训.json（图片 83 张）
+[2026-12-05 10:20:54] --- 转换: 错漏检明细台账.xlsx
+[2026-12-05 10:20:54]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\错漏检明细台账.xlsx（2603 KB）
+[2026-12-05 10:20:54]    解析完成: 3 个工作表
+[2026-12-05 10:20:54]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\错漏检明细台账.json（图片 0 张）
+[2026-12-05 10:20:54] --- 转换: 过程能力达标率.xlsx
+[2026-12-05 10:20:54]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\过程能力达标率.xlsx（10 KB）
+[2026-12-05 10:20:55]    解析完成: 1 个工作表
+[2026-12-05 10:20:55]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\过程能力达标率.json（图片 0 张）
+[2026-12-05 10:20:55] --- 转换: 来料问题台账.xlsx
+[2026-12-05 10:20:55]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\来料问题台账.xlsx（1557 KB）
+[2026-12-05 10:20:55]    解析完成: 4 个工作表
+[2026-12-05 10:20:55]    提取图片 43 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-05 10:20:55]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\来料问题台账.json（图片 43 张）
+[2026-12-05 10:20:55] --- 转换: 索赔台账.xlsx
+[2026-12-05 10:20:55]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\索赔台账.xlsx（2422 KB）
+[2026-12-05 10:20:55]    解析完成: 1 个工作表
+[2026-12-05 10:20:55]    提取图片 10 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-05 10:20:55]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\索赔台账.json（图片 10 张）
+[2026-12-05 10:20:55] --- 转换: 重大质量异常闭环.xlsx
+[2026-12-05 10:20:55]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\重大质量异常闭环.xlsx（2843 KB）
+[2026-12-05 10:20:55]    解析完成: 3 个工作表
+[2026-12-05 10:20:55]    提取图片 133 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-05 10:20:55]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\重大质量异常闭环.json（图片 133 张）
+[2026-12-05 10:20:55] --- 转换: 周报源数据.xlsx
+[2026-12-05 10:20:55]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\周报源数据.xlsx（209 KB）
+[2026-12-05 10:20:56]    解析完成: 2 个工作表
+[2026-12-05 10:20:56]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\周报源数据.json（图片 0 张）
+[2026-12-05 10:20:56] --- 转换: 周度工作计划.xlsx
+[2026-12-05 10:20:56]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\周度工作计划.xlsx（13 KB）
+[2026-12-05 10:20:56]    解析完成: 1 个工作表
+[2026-12-05 10:20:56]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\周度工作计划.json（图片 0 张）
+[2026-12-05 10:20:56] --- 转换: 周度思考.xlsx
+[2026-12-05 10:20:56]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\周度思考.xlsx（21 KB）
+[2026-12-05 10:20:56]    解析完成: 1 个工作表
+[2026-12-05 10:20:56]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\周度思考.json（图片 0 张）
+[2026-12-05 10:20:56] --- 转换: LPA审核问题闭环.xlsx
+[2026-12-05 10:20:56]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\LPA审核问题闭环.xlsx（24931 KB）
+[2026-12-05 10:20:56]    解析完成: 1 个工作表
+[2026-12-05 10:20:56]    提取图片 53 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-05 10:20:56]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\LPA审核问题闭环.json（图片 53 张）
+[2026-12-05 10:20:56] --- 转换: pack客户表现.xlsx
+[2026-12-05 10:20:56]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\pack客户表现.xlsx（316 KB）
+[2026-12-05 10:20:56]    解析完成: 5 个工作表
+[2026-12-05 10:20:57]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\pack客户表现.json（图片 0 张）
+[2026-12-05 10:20:57] --- 转换: qc人力.xlsx
+[2026-12-05 10:20:57]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\qc人力.xlsx（11 KB）
+[2026-12-05 10:20:57]    解析完成: 1 个工作表
+[2026-12-05 10:20:57]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\qc人力.json（图片 0 张）
+[2026-12-05 10:20:57] 
+[2026-12-05 10:20:57] ===== 完成 =====
+[2026-12-05 10:20:57] 成功 17 个 / 失败 0 个；共输出图片 322 张（img/，已全局去重命名）
+[2026-12-05 10:20:57] 耗时 3.2 秒
+[2026-12-05 10:20:57] 日志已保存: D:\代码\screen-framework\screen-framework\public\run_log.txt
+[2026/12/05 周六 10:20:57.10] convert exit code=0 
+[2026/12/05 周六 10:20:57.13] starting file server on 8080 
+[2026-12-05 10:20:57] ==============================================
+[2026-12-05 10:20:57] 文件服务已启动（端口 8080）
+[2026-12-05 10:20:57] 本机访问:   http://localhost:8080/
+[2026-12-05 10:20:57] 内网同事请访问:
+[2026-12-05 10:20:57]     http://192.168.43.5:8080/
+[2026-12-05 10:20:57] 按 Ctrl+C 停止服务
+[2026-12-05 10:20:57] ==============================================
+[2026-12-05 10:20:57] 已打开系统默认浏览器: http://localhost:8080/
+[2026-12-05 10:20:57] 访问 ::1 GET / -> 200 (index.html)
+[2026-12-05 10:20:57] 访问 ::1 GET /favicon.ico -> 404
+[2026/12/06 周日  9:24:48.76] ==== run start, SHARE=D:\代码\screen-framework\excal 转换 json ==== 
+[2026/12/06 周日  9:24:48.77] excal cleared for fresh pull 
+[2026/12/06 周日  9:24:49.10] robocopy OK, code=1 
+[2026-12-06 09:24:49] ==============================================
+[2026-12-06 09:24:49] Excel 转 JSON 开始
+[2026-12-06 09:24:49] 环境: Node.js v26.13.1
+[2026-12-06 09:24:49] 运行目录: D:\代码\screen-framework\screen-framework\public
+[2026-12-06 09:24:49] 参数: Excel源目录=excal  JSON输出=data  图片输出=img
+[2026-12-06 09:24:49] 清空 data 目录: 删除旧内容 17 项
+[2026-12-06 09:24:49] 清空 img 目录: 删除旧内容 200 项
+[2026-12-06 09:24:49] 输出目录就绪: D:\代码\screen-framework\screen-framework\public\data
+[2026-12-06 09:24:49] 输出目录就绪: D:\代码\screen-framework\screen-framework\public\img
+[2026-12-06 09:24:49] 在 "excal"（含子目录）扫描到 17 个 Excel 文件
+[2026-12-06 09:24:49] 待转换文件清单:
+[2026-12-06 09:24:49]   1. ☆☆☆☆待开发\不合格品评审单明细.xlsx
+[2026-12-06 09:24:49]   2. ☆☆☆☆待开发\盲检明细台账.xlsx
+[2026-12-06 09:24:49]   3. 班组绩效.xlsx
+[2026-12-06 09:24:49]   4. 变更明细.xlsx
+[2026-12-06 09:24:49]   5. 车间培训.xlsx
+[2026-12-06 09:24:49]   6. 错漏检明细台账.xlsx
+[2026-12-06 09:24:49]   7. 过程能力达标率.xlsx
+[2026-12-06 09:24:49]   8. 来料问题台账.xlsx
+[2026-12-06 09:24:49]   9. 索赔台账.xlsx
+[2026-12-06 09:24:49]   10. 一次交检.xlsx
+[2026-12-06 09:24:49]   11. 重大质量异常闭环.xlsx
+[2026-12-06 09:24:49]   12. 周报源数据.xlsx
+[2026-12-06 09:24:49]   13. 周度工作计划.xlsx
+[2026-12-06 09:24:49]   14. 周度思考.xlsx
+[2026-12-06 09:24:49]   15. LPA审核问题闭环.xlsx
+[2026-12-06 09:24:49]   16. pack客户表现.xlsx
+[2026-12-06 09:24:49]   17. qc人力.xlsx
+[2026-12-06 09:24:49] --- 转换: ☆☆☆☆待开发\不合格品评审单明细.xlsx
+[2026-12-06 09:24:49]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\☆☆☆☆待开发\不合格品评审单明细.xlsx（15 KB）
+[2026-12-06 09:24:49]    解析完成: 3 个工作表
+[2026-12-06 09:24:49]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\不合格品评审单明细.json（图片 0 张）
+[2026-12-06 09:24:49] --- 转换: ☆☆☆☆待开发\盲检明细台账.xlsx
+[2026-12-06 09:24:49]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\☆☆☆☆待开发\盲检明细台账.xlsx（15 KB）
+[2026-12-06 09:24:49]    解析完成: 3 个工作表
+[2026-12-06 09:24:49]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\盲检明细台账.json（图片 0 张）
+[2026-12-06 09:24:49] --- 转换: 班组绩效.xlsx
+[2026-12-06 09:24:49]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\班组绩效.xlsx（25 KB）
+[2026-12-06 09:24:49]    解析完成: 2 个工作表
+[2026-12-06 09:24:49]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\班组绩效.json（图片 0 张）
+[2026-12-06 09:24:49] --- 转换: 变更明细.xlsx
+[2026-12-06 09:24:49]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\变更明细.xlsx（17 KB）
+[2026-12-06 09:24:49]    解析完成: 1 个工作表
+[2026-12-06 09:24:49]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\变更明细.json（图片 0 张）
+[2026-12-06 09:24:49] --- 转换: 车间培训.xlsx
+[2026-12-06 09:24:49]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\车间培训.xlsx（3349 KB）
+[2026-12-06 09:24:50]    解析完成: 5 个工作表
+[2026-12-06 09:24:50]    提取图片 83 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-06 09:24:50]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\车间培训.json（图片 83 张）
+[2026-12-06 09:24:50] --- 转换: 错漏检明细台账.xlsx
+[2026-12-06 09:24:50]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\错漏检明细台账.xlsx（2603 KB）
+[2026-12-06 09:24:50]    解析完成: 3 个工作表
+[2026-12-06 09:24:50]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\错漏检明细台账.json（图片 0 张）
+[2026-12-06 09:24:50] --- 转换: 过程能力达标率.xlsx
+[2026-12-06 09:24:50]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\过程能力达标率.xlsx（10 KB）
+[2026-12-06 09:24:50]    解析完成: 1 个工作表
+[2026-12-06 09:24:50]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\过程能力达标率.json（图片 0 张）
+[2026-12-06 09:24:50] --- 转换: 来料问题台账.xlsx
+[2026-12-06 09:24:50]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\来料问题台账.xlsx（1557 KB）
+[2026-12-06 09:24:50]    解析完成: 4 个工作表
+[2026-12-06 09:24:50]    提取图片 43 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-06 09:24:50]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\来料问题台账.json（图片 43 张）
+[2026-12-06 09:24:50] --- 转换: 索赔台账.xlsx
+[2026-12-06 09:24:50]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\索赔台账.xlsx（2422 KB）
+[2026-12-06 09:24:50]    解析完成: 1 个工作表
+[2026-12-06 09:24:50]    提取图片 10 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-06 09:24:50]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\索赔台账.json（图片 10 张）
+[2026-12-06 09:24:50] --- 转换: 一次交检.xlsx
+[2026-12-06 09:24:50]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\一次交检.xlsx（11690 KB）
+[2026-12-06 09:24:50]    解析完成: 1 个工作表
+[2026-12-06 09:24:51]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\一次交检.json（图片 0 张）
+[2026-12-06 09:24:51] --- 转换: 重大质量异常闭环.xlsx
+[2026-12-06 09:24:51]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\重大质量异常闭环.xlsx（2843 KB）
+[2026-12-06 09:24:51]    解析完成: 3 个工作表
+[2026-12-06 09:24:51]    提取图片 133 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-06 09:24:51]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\重大质量异常闭环.json（图片 133 张）
+[2026-12-06 09:24:51] --- 转换: 周报源数据.xlsx
+[2026-12-06 09:24:51]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\周报源数据.xlsx（209 KB）
+[2026-12-06 09:24:51]    解析完成: 2 个工作表
+[2026-12-06 09:24:52]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\周报源数据.json（图片 0 张）
+[2026-12-06 09:24:52] --- 转换: 周度工作计划.xlsx
+[2026-12-06 09:24:52]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\周度工作计划.xlsx（13 KB）
+[2026-12-06 09:24:52]    解析完成: 1 个工作表
+[2026-12-06 09:24:52]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\周度工作计划.json（图片 0 张）
+[2026-12-06 09:24:52] --- 转换: 周度思考.xlsx
+[2026-12-06 09:24:52]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\周度思考.xlsx（21 KB）
+[2026-12-06 09:24:52]    解析完成: 1 个工作表
+[2026-12-06 09:24:52]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\周度思考.json（图片 0 张）
+[2026-12-06 09:24:52] --- 转换: LPA审核问题闭环.xlsx
+[2026-12-06 09:24:52]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\LPA审核问题闭环.xlsx（24931 KB）
+[2026-12-06 09:24:52]    解析完成: 1 个工作表
+[2026-12-06 09:24:52]    提取图片 53 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-06 09:24:52]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\LPA审核问题闭环.json（图片 53 张）
+[2026-12-06 09:24:52] --- 转换: pack客户表现.xlsx
+[2026-12-06 09:24:52]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\pack客户表现.xlsx（316 KB）
+[2026-12-06 09:24:52]    解析完成: 5 个工作表
+[2026-12-06 09:24:52]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\pack客户表现.json（图片 0 张）
+[2026-12-06 09:24:52] --- 转换: qc人力.xlsx
+[2026-12-06 09:24:52]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\qc人力.xlsx（11 KB）
+[2026-12-06 09:24:52]    解析完成: 1 个工作表
+[2026-12-06 09:24:52]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\qc人力.json（图片 0 张）
+[2026-12-06 09:24:52] 
+[2026-12-06 09:24:52] ===== 完成 =====
+[2026-12-06 09:24:52] 成功 17 个 / 失败 0 个；共输出图片 322 张（img/，已全局去重命名）
+[2026-12-06 09:24:52] 耗时 3.5 秒
+[2026-12-06 09:24:52] 日志已保存: D:\代码\screen-framework\screen-framework\public\run_log.txt
+[2026/12/06 周日  9:24:52.90] convert exit code=0 
+[2026/12/06 周日  9:24:52.90] starting file server on 8080 
+[2026-12-06 09:24:53] ==============================================
+[2026-12-06 09:24:53] 文件服务已启动（端口 8080）
+[2026-12-06 09:24:53] 本机访问:   http://localhost:8080/
+[2026-12-06 09:24:53] 内网同事请访问:
+[2026-12-06 09:24:53]     http://192.168.43.5:8080/
+[2026-12-06 09:24:53] 按 Ctrl+C 停止服务
+[2026-12-06 09:24:53] ==============================================
+[2026-12-06 09:24:53] 已打开系统默认浏览器: http://localhost:8080/
+[2026-12-06 09:24:54] 访问 ::1 GET / -> 200 (index.html)
+[2026-12-06 09:24:54] 访问 ::1 GET /favicon.ico -> 404
+[2026/12/06 周日 19:30:06.45] ==== run start, SHARE=D:\代码\screen-framework\excal 转换 json ==== 
+[2026/12/06 周日 19:30:06.46] excal cleared for fresh pull 
+[2026/12/06 周日 19:30:06.98] robocopy OK, code=1 
+[2026-12-06 19:30:07] ==============================================
+[2026-12-06 19:30:07] Excel 转 JSON 开始
+[2026-12-06 19:30:07] 环境: Node.js v26.13.1
+[2026-12-06 19:30:07] 运行目录: D:\代码\screen-framework\screen-framework\public
+[2026-12-06 19:30:07] 参数: Excel源目录=excal  JSON输出=data  图片输出=img
+[2026-12-06 19:30:07] 清空 data 目录: 删除旧内容 17 项
+[2026-12-06 19:30:07] 清空 img 目录: 删除旧内容 219 项
+[2026-12-06 19:30:07] 输出目录就绪: D:\代码\screen-framework\screen-framework\public\data
+[2026-12-06 19:30:07] 输出目录就绪: D:\代码\screen-framework\screen-framework\public\img
+[2026-12-06 19:30:07] 在 "excal"（含子目录）扫描到 17 个 Excel 文件
+[2026-12-06 19:30:07] 待转换文件清单:
+[2026-12-06 19:30:07]   1. ☆☆☆☆待开发\盲检明细台账.xlsx
+[2026-12-06 19:30:07]   2. 班组绩效.xlsx
+[2026-12-06 19:30:07]   3. 变更明细.xlsx
+[2026-12-06 19:30:07]   4. 不合格品评审单明细.xlsx
+[2026-12-06 19:30:07]   5. 车间培训.xlsx
+[2026-12-06 19:30:07]   6. 错漏检明细台账.xlsx
+[2026-12-06 19:30:07]   7. 过程能力达标率.xlsx
+[2026-12-06 19:30:07]   8. 来料问题台账.xlsx
+[2026-12-06 19:30:07]   9. 索赔台账.xlsx
+[2026-12-06 19:30:07]   10. 一次交检.xlsx
+[2026-12-06 19:30:07]   11. 重大质量异常闭环.xlsx
+[2026-12-06 19:30:07]   12. 周报源数据.xlsx
+[2026-12-06 19:30:07]   13. 周度工作计划.xlsx
+[2026-12-06 19:30:07]   14. 周度思考.xlsx
+[2026-12-06 19:30:07]   15. LPA审核问题闭环.xlsx
+[2026-12-06 19:30:07]   16. pack客户表现.xlsx
+[2026-12-06 19:30:07]   17. qc人力.xlsx
+[2026-12-06 19:30:07] --- 转换: ☆☆☆☆待开发\盲检明细台账.xlsx
+[2026-12-06 19:30:07]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\☆☆☆☆待开发\盲检明细台账.xlsx（15 KB）
+[2026-12-06 19:30:07]    解析完成: 3 个工作表
+[2026-12-06 19:30:07]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\盲检明细台账.json（图片 0 张）
+[2026-12-06 19:30:07] --- 转换: 班组绩效.xlsx
+[2026-12-06 19:30:07]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\班组绩效.xlsx（25 KB）
+[2026-12-06 19:30:07]    解析完成: 2 个工作表
+[2026-12-06 19:30:07]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\班组绩效.json（图片 0 张）
+[2026-12-06 19:30:07] --- 转换: 变更明细.xlsx
+[2026-12-06 19:30:07]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\变更明细.xlsx（17 KB）
+[2026-12-06 19:30:07]    解析完成: 1 个工作表
+[2026-12-06 19:30:07]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\变更明细.json（图片 0 张）
+[2026-12-06 19:30:07] --- 转换: 不合格品评审单明细.xlsx
+[2026-12-06 19:30:07]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\不合格品评审单明细.xlsx（40 KB）
+[2026-12-06 19:30:07]    解析完成: 3 个工作表
+[2026-12-06 19:30:07]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\不合格品评审单明细.json（图片 0 张）
+[2026-12-06 19:30:07] --- 转换: 车间培训.xlsx
+[2026-12-06 19:30:07]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\车间培训.xlsx（3349 KB）
+[2026-12-06 19:30:08]    解析完成: 5 个工作表
+[2026-12-06 19:30:08]    提取图片 83 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-06 19:30:08]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\车间培训.json（图片 83 张）
+[2026-12-06 19:30:08] --- 转换: 错漏检明细台账.xlsx
+[2026-12-06 19:30:08]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\错漏检明细台账.xlsx（2603 KB）
+[2026-12-06 19:30:08]    解析完成: 3 个工作表
+[2026-12-06 19:30:08]    提取图片 4 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-06 19:30:08]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\错漏检明细台账.json（图片 4 张）
+[2026-12-06 19:30:08] --- 转换: 过程能力达标率.xlsx
+[2026-12-06 19:30:08]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\过程能力达标率.xlsx（10 KB）
+[2026-12-06 19:30:08]    解析完成: 1 个工作表
+[2026-12-06 19:30:08]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\过程能力达标率.json（图片 0 张）
+[2026-12-06 19:30:08] --- 转换: 来料问题台账.xlsx
+[2026-12-06 19:30:08]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\来料问题台账.xlsx（1557 KB）
+[2026-12-06 19:30:08]    解析完成: 4 个工作表
+[2026-12-06 19:30:08]    提取图片 346 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-06 19:30:08]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\来料问题台账.json（图片 346 张）
+[2026-12-06 19:30:08] --- 转换: 索赔台账.xlsx
+[2026-12-06 19:30:08]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\索赔台账.xlsx（2422 KB）
+[2026-12-06 19:30:08]    解析完成: 1 个工作表
+[2026-12-06 19:30:08]    提取图片 10 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-06 19:30:08]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\索赔台账.json（图片 10 张）
+[2026-12-06 19:30:08] --- 转换: 一次交检.xlsx
+[2026-12-06 19:30:08]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\一次交检.xlsx（11690 KB）
+[2026-12-06 19:30:09]    解析完成: 1 个工作表
+[2026-12-06 19:30:09]    提取图片 19 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-06 19:30:09]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\一次交检.json（图片 19 张）
+[2026-12-06 19:30:09] --- 转换: 重大质量异常闭环.xlsx
+[2026-12-06 19:30:09]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\重大质量异常闭环.xlsx（2843 KB）
+[2026-12-06 19:30:09]    解析完成: 3 个工作表
+[2026-12-06 19:30:09]    提取图片 133 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-06 19:30:09]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\重大质量异常闭环.json（图片 133 张）
+[2026-12-06 19:30:09] --- 转换: 周报源数据.xlsx
+[2026-12-06 19:30:09]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\周报源数据.xlsx（209 KB）
+[2026-12-06 19:30:10]    解析完成: 2 个工作表
+[2026-12-06 19:30:10]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\周报源数据.json（图片 0 张）
+[2026-12-06 19:30:10] --- 转换: 周度工作计划.xlsx
+[2026-12-06 19:30:10]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\周度工作计划.xlsx（13 KB）
+[2026-12-06 19:30:10]    解析完成: 1 个工作表
+[2026-12-06 19:30:10]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\周度工作计划.json（图片 0 张）
+[2026-12-06 19:30:10] --- 转换: 周度思考.xlsx
+[2026-12-06 19:30:10]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\周度思考.xlsx（21 KB）
+[2026-12-06 19:30:10]    解析完成: 1 个工作表
+[2026-12-06 19:30:10]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\周度思考.json（图片 0 张）
+[2026-12-06 19:30:10] --- 转换: LPA审核问题闭环.xlsx
+[2026-12-06 19:30:10]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\LPA审核问题闭环.xlsx（24931 KB）
+[2026-12-06 19:30:10]    解析完成: 1 个工作表
+[2026-12-06 19:30:10]    提取图片 53 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-06 19:30:10]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\LPA审核问题闭环.json（图片 53 张）
+[2026-12-06 19:30:10] --- 转换: pack客户表现.xlsx
+[2026-12-06 19:30:10]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\pack客户表现.xlsx（316 KB）
+[2026-12-06 19:30:10]    解析完成: 5 个工作表
+[2026-12-06 19:30:11]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\pack客户表现.json（图片 0 张）
+[2026-12-06 19:30:11] --- 转换: qc人力.xlsx
+[2026-12-06 19:30:11]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\qc人力.xlsx（11 KB）
+[2026-12-06 19:30:11]    解析完成: 1 个工作表
+[2026-12-06 19:30:11]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\qc人力.json（图片 0 张）
+[2026-12-06 19:30:11] 
+[2026-12-06 19:30:11] ===== 完成 =====
+[2026-12-06 19:30:11] 成功 17 个 / 失败 0 个；共输出图片 648 张（img/，已全局去重命名）
+[2026-12-06 19:30:11] 耗时 3.8 秒
+[2026-12-06 19:30:11] 日志已保存: D:\代码\screen-framework\screen-framework\public\run_log.txt
+[2026/12/06 周日 19:30:11.09] convert exit code=0 
+[2026/12/06 周日 19:30:11.09] starting file server on 8080 
+[2026-12-06 19:30:11] ==============================================
+[2026-12-06 19:30:11] 文件服务已启动（端口 8080）
+[2026-12-06 19:30:11] 本机访问:   http://localhost:8080/
+[2026-12-06 19:30:11] 内网同事请访问:
+[2026-12-06 19:30:11]     http://192.168.43.5:8080/
+[2026-12-06 19:30:11] 按 Ctrl+C 停止服务
+[2026-12-06 19:30:11] ==============================================
+[2026-12-06 19:30:11] 已打开系统默认浏览器: http://localhost:8080/
+[2026-12-06 19:30:12] 访问 ::1 GET / -> 200 (index.html)
+[2026-12-06 19:30:12] 访问 ::1 GET /favicon.ico -> 404
+[2026/12/07 周一  9:41:33.53] ==== run start, SHARE=D:\代码\screen-framework\excal 转换 json ==== 
+[2026/12/07 周一  9:41:33.54] excal cleared for fresh pull 
+[2026/12/07 周一  9:41:33.88] robocopy OK, code=1 
+[2026-12-07 09:41:34] ==============================================
+[2026-12-07 09:41:34] Excel 转 JSON 开始
+[2026-12-07 09:41:34] 环境: Node.js v26.13.1
+[2026-12-07 09:41:34] 运行目录: D:\代码\screen-framework\screen-framework\public
+[2026-12-07 09:41:34] 参数: Excel源目录=excal  JSON输出=data  图片输出=img
+[2026-12-07 09:41:34] 清空 data 目录: 删除旧内容 17 项
+[2026-12-07 09:41:34] 清空 img 目录: 删除旧内容 224 项
+[2026-12-07 09:41:34] 输出目录就绪: D:\代码\screen-framework\screen-framework\public\data
+[2026-12-07 09:41:34] 输出目录就绪: D:\代码\screen-framework\screen-framework\public\img
+[2026-12-07 09:41:34] 在 "excal"（含子目录）扫描到 17 个 Excel 文件
+[2026-12-07 09:41:34] 待转换文件清单:
+[2026-12-07 09:41:34]   1. 班组绩效.xlsx
+[2026-12-07 09:41:34]   2. 变更明细.xlsx
+[2026-12-07 09:41:34]   3. 不合格品评审单明细.xlsx
+[2026-12-07 09:41:34]   4. 车间培训.xlsx
+[2026-12-07 09:41:34]   5. 错漏检明细台账.xlsx
+[2026-12-07 09:41:34]   6. 过程能力达标率.xlsx
+[2026-12-07 09:41:34]   7. 来料问题台账.xlsx
+[2026-12-07 09:41:34]   8. 盲检明细台账.xlsx
+[2026-12-07 09:41:34]   9. 索赔台账.xlsx
+[2026-12-07 09:41:34]   10. 一次交检.xlsx
+[2026-12-07 09:41:34]   11. 重大质量异常闭环.xlsx
+[2026-12-07 09:41:34]   12. 周报源数据.xlsx
+[2026-12-07 09:41:34]   13. 周度工作计划.xlsx
+[2026-12-07 09:41:34]   14. 周度思考.xlsx
+[2026-12-07 09:41:34]   15. LPA审核问题闭环.xlsx
+[2026-12-07 09:41:34]   16. pack客户表现.xlsx
+[2026-12-07 09:41:34]   17. qc人力.xlsx
+[2026-12-07 09:41:34] --- 转换: 班组绩效.xlsx
+[2026-12-07 09:41:34]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\班组绩效.xlsx（25 KB）
+[2026-12-07 09:41:34]    解析完成: 2 个工作表
+[2026-12-07 09:41:34]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\班组绩效.json（图片 0 张）
+[2026-12-07 09:41:34] --- 转换: 变更明细.xlsx
+[2026-12-07 09:41:34]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\变更明细.xlsx（17 KB）
+[2026-12-07 09:41:34]    解析完成: 1 个工作表
+[2026-12-07 09:41:34]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\变更明细.json（图片 0 张）
+[2026-12-07 09:41:34] --- 转换: 不合格品评审单明细.xlsx
+[2026-12-07 09:41:34]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\不合格品评审单明细.xlsx（40 KB）
+[2026-12-07 09:41:34]    解析完成: 3 个工作表
+[2026-12-07 09:41:34]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\不合格品评审单明细.json（图片 0 张）
+[2026-12-07 09:41:34] --- 转换: 车间培训.xlsx
+[2026-12-07 09:41:34]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\车间培训.xlsx（3349 KB）
+[2026-12-07 09:41:34]    解析完成: 5 个工作表
+[2026-12-07 09:41:35]    提取图片 83 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-07 09:41:35]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\车间培训.json（图片 83 张）
+[2026-12-07 09:41:35] --- 转换: 错漏检明细台账.xlsx
+[2026-12-07 09:41:35]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\错漏检明细台账.xlsx（2603 KB）
+[2026-12-07 09:41:35]    解析完成: 3 个工作表
+[2026-12-07 09:41:35]    提取图片 4 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-07 09:41:35]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\错漏检明细台账.json（图片 4 张）
+[2026-12-07 09:41:35] --- 转换: 过程能力达标率.xlsx
+[2026-12-07 09:41:35]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\过程能力达标率.xlsx（10 KB）
+[2026-12-07 09:41:35]    解析完成: 1 个工作表
+[2026-12-07 09:41:35]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\过程能力达标率.json（图片 0 张）
+[2026-12-07 09:41:35] --- 转换: 来料问题台账.xlsx
+[2026-12-07 09:41:35]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\来料问题台账.xlsx（1557 KB）
+[2026-12-07 09:41:35]    解析完成: 4 个工作表
+[2026-12-07 09:41:35]    提取图片 346 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-07 09:41:35]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\来料问题台账.json（图片 346 张）
+[2026-12-07 09:41:35] --- 转换: 盲检明细台账.xlsx
+[2026-12-07 09:41:35]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\盲检明细台账.xlsx（18 KB）
+[2026-12-07 09:41:35]    解析完成: 3 个工作表
+[2026-12-07 09:41:35]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\盲检明细台账.json（图片 0 张）
+[2026-12-07 09:41:35] --- 转换: 索赔台账.xlsx
+[2026-12-07 09:41:35]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\索赔台账.xlsx（2422 KB）
+[2026-12-07 09:41:35]    解析完成: 1 个工作表
+[2026-12-07 09:41:35]    提取图片 10 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-07 09:41:35]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\索赔台账.json（图片 10 张）
+[2026-12-07 09:41:35] --- 转换: 一次交检.xlsx
+[2026-12-07 09:41:35]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\一次交检.xlsx（11690 KB）
+[2026-12-07 09:41:36]    解析完成: 1 个工作表
+[2026-12-07 09:41:36]    提取图片 19 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-07 09:41:36]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\一次交检.json（图片 19 张）
+[2026-12-07 09:41:36] --- 转换: 重大质量异常闭环.xlsx
+[2026-12-07 09:41:36]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\重大质量异常闭环.xlsx（2843 KB）
+[2026-12-07 09:41:36]    解析完成: 3 个工作表
+[2026-12-07 09:41:36]    提取图片 133 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-07 09:41:36]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\重大质量异常闭环.json（图片 133 张）
+[2026-12-07 09:41:36] --- 转换: 周报源数据.xlsx
+[2026-12-07 09:41:36]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\周报源数据.xlsx（209 KB）
+[2026-12-07 09:41:37]    解析完成: 2 个工作表
+[2026-12-07 09:41:37]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\周报源数据.json（图片 0 张）
+[2026-12-07 09:41:37] --- 转换: 周度工作计划.xlsx
+[2026-12-07 09:41:37]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\周度工作计划.xlsx（13 KB）
+[2026-12-07 09:41:37]    解析完成: 1 个工作表
+[2026-12-07 09:41:37]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\周度工作计划.json（图片 0 张）
+[2026-12-07 09:41:37] --- 转换: 周度思考.xlsx
+[2026-12-07 09:41:37]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\周度思考.xlsx（21 KB）
+[2026-12-07 09:41:37]    解析完成: 1 个工作表
+[2026-12-07 09:41:37]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\周度思考.json（图片 0 张）
+[2026-12-07 09:41:37] --- 转换: LPA审核问题闭环.xlsx
+[2026-12-07 09:41:37]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\LPA审核问题闭环.xlsx（24931 KB）
+[2026-12-07 09:41:37]    解析完成: 1 个工作表
+[2026-12-07 09:41:37]    提取图片 53 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-07 09:41:37]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\LPA审核问题闭环.json（图片 53 张）
+[2026-12-07 09:41:37] --- 转换: pack客户表现.xlsx
+[2026-12-07 09:41:37]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\pack客户表现.xlsx（316 KB）
+[2026-12-07 09:41:37]    解析完成: 5 个工作表
+[2026-12-07 09:41:37]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\pack客户表现.json（图片 0 张）
+[2026-12-07 09:41:37] --- 转换: qc人力.xlsx
+[2026-12-07 09:41:37]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\qc人力.xlsx（11 KB）
+[2026-12-07 09:41:37]    解析完成: 1 个工作表
+[2026-12-07 09:41:37]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\qc人力.json（图片 0 张）
+[2026-12-07 09:41:37] 
+[2026-12-07 09:41:37] ===== 完成 =====
+[2026-12-07 09:41:37] 成功 17 个 / 失败 0 个；共输出图片 648 张（img/，已全局去重命名）
+[2026-12-07 09:41:37] 耗时 3.8 秒
+[2026-12-07 09:41:37] 日志已保存: D:\代码\screen-framework\screen-framework\public\run_log.txt
+[2026/12/07 周一  9:41:38.02] convert exit code=0 
+[2026/12/07 周一  9:41:38.03] starting file server on 8080 
+[2026-12-07 09:41:38] ==============================================
+[2026-12-07 09:41:38] 文件服务已启动（端口 8080）
+[2026-12-07 09:41:38] 本机访问:   http://localhost:8080/
+[2026-12-07 09:41:38] 内网同事请访问:
+[2026-12-07 09:41:38]     http://192.168.43.5:8080/
+[2026-12-07 09:41:38] 按 Ctrl+C 停止服务
+[2026-12-07 09:41:38] ==============================================
+[2026-12-07 09:41:38] 已打开系统默认浏览器: http://localhost:8080/
+[2026-12-07 09:41:38] 访问 ::1 GET / -> 200 (index.html)
+[2026-12-07 09:41:38] 访问 ::1 GET /favicon.ico -> 404
+[2026/12/07 周一 11:06:02.03] ==== run start, SHARE=D:\代码\screen-framework\excal 转换 json ==== 
+[2026/12/07 周一 11:06:02.03] excal cleared for fresh pull 
+[2026/12/07 周一 11:06:02.50] robocopy OK, code=1 
+[2026-12-07 11:06:02] ==============================================
+[2026-12-07 11:06:02] Excel 转 JSON 开始
+[2026-12-07 11:06:02] 环境: Node.js v26.13.1
+[2026-12-07 11:06:02] 运行目录: D:\代码\screen-framework\screen-framework\public
+[2026-12-07 11:06:02] 参数: Excel源目录=excal  JSON输出=data  图片输出=img
+[2026-12-07 11:06:02] 清空 data 目录: 删除旧内容 17 项
+[2026-12-07 11:06:02] 清空 img 目录: 删除旧内容 224 项
+[2026-12-07 11:06:02] 输出目录就绪: D:\代码\screen-framework\screen-framework\public\data
+[2026-12-07 11:06:02] 输出目录就绪: D:\代码\screen-framework\screen-framework\public\img
+[2026-12-07 11:06:02] 在 "excal"（含子目录）扫描到 18 个 Excel 文件
+[2026-12-07 11:06:02] 待转换文件清单:
+[2026-12-07 11:06:02]   1. ☆☆☆☆待开发\盲检明细台账.xlsx
+[2026-12-07 11:06:02]   2. 班组绩效.xlsx
+[2026-12-07 11:06:02]   3. 变更明细.xlsx
+[2026-12-07 11:06:02]   4. 不合格品评审单明细.xlsx
+[2026-12-07 11:06:02]   5. 车间培训.xlsx
+[2026-12-07 11:06:02]   6. 错漏检明细台账.xlsx
+[2026-12-07 11:06:02]   7. 过程能力达标率.xlsx
+[2026-12-07 11:06:02]   8. 来料问题台账.xlsx
+[2026-12-07 11:06:02]   9. 盲检明细台账.xlsx
+[2026-12-07 11:06:02]   10. 索赔台账.xlsx
+[2026-12-07 11:06:02]   11. 一次交检.xlsx
+[2026-12-07 11:06:02]   12. 重大质量异常闭环.xlsx
+[2026-12-07 11:06:02]   13. 周报源数据.xlsx
+[2026-12-07 11:06:02]   14. 周度工作计划.xlsx
+[2026-12-07 11:06:02]   15. 周度思考.xlsx
+[2026-12-07 11:06:02]   16. LPA审核问题闭环.xlsx
+[2026-12-07 11:06:02]   17. pack客户表现.xlsx
+[2026-12-07 11:06:02]   18. qc人力.xlsx
+[2026-12-07 11:06:02] --- 转换: ☆☆☆☆待开发\盲检明细台账.xlsx
+[2026-12-07 11:06:02]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\☆☆☆☆待开发\盲检明细台账.xlsx（5372 KB）
+[2026-12-07 11:06:02]    解析完成: 3 个工作表
+[2026-12-07 11:06:03]    提取图片 50 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-07 11:06:03]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\盲检明细台账.json（图片 50 张）
+[2026-12-07 11:06:03] --- 转换: 班组绩效.xlsx
+[2026-12-07 11:06:03]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\班组绩效.xlsx（25 KB）
+[2026-12-07 11:06:03]    解析完成: 2 个工作表
+[2026-12-07 11:06:03]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\班组绩效.json（图片 0 张）
+[2026-12-07 11:06:03] --- 转换: 变更明细.xlsx
+[2026-12-07 11:06:03]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\变更明细.xlsx（17 KB）
+[2026-12-07 11:06:03]    解析完成: 1 个工作表
+[2026-12-07 11:06:03]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\变更明细.json（图片 0 张）
+[2026-12-07 11:06:03] --- 转换: 不合格品评审单明细.xlsx
+[2026-12-07 11:06:03]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\不合格品评审单明细.xlsx（40 KB）
+[2026-12-07 11:06:03]    解析完成: 3 个工作表
+[2026-12-07 11:06:03]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\不合格品评审单明细.json（图片 0 张）
+[2026-12-07 11:06:03] --- 转换: 车间培训.xlsx
+[2026-12-07 11:06:03]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\车间培训.xlsx（3349 KB）
+[2026-12-07 11:06:03]    解析完成: 5 个工作表
+[2026-12-07 11:06:03]    提取图片 83 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-07 11:06:03]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\车间培训.json（图片 83 张）
+[2026-12-07 11:06:03] --- 转换: 错漏检明细台账.xlsx
+[2026-12-07 11:06:03]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\错漏检明细台账.xlsx（2603 KB）
+[2026-12-07 11:06:04]    解析完成: 3 个工作表
+[2026-12-07 11:06:04]    提取图片 4 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-07 11:06:04]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\错漏检明细台账.json（图片 4 张）
+[2026-12-07 11:06:04] --- 转换: 过程能力达标率.xlsx
+[2026-12-07 11:06:04]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\过程能力达标率.xlsx（10 KB）
+[2026-12-07 11:06:04]    解析完成: 1 个工作表
+[2026-12-07 11:06:04]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\过程能力达标率.json（图片 0 张）
+[2026-12-07 11:06:04] --- 转换: 来料问题台账.xlsx
+[2026-12-07 11:06:04]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\来料问题台账.xlsx（1557 KB）
+[2026-12-07 11:06:04]    解析完成: 4 个工作表
+[2026-12-07 11:06:04]    提取图片 346 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-07 11:06:04]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\来料问题台账.json（图片 346 张）
+[2026-12-07 11:06:04] --- 转换: 盲检明细台账.xlsx
+[2026-12-07 11:06:04]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\盲检明细台账.xlsx（5372 KB）
+[2026-12-07 11:06:04]    解析完成: 3 个工作表
+[2026-12-07 11:06:04]    提取图片 50 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-07 11:06:04]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\盲检明细台账_2.json（图片 50 张）
+[2026-12-07 11:06:04] --- 转换: 索赔台账.xlsx
+[2026-12-07 11:06:04]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\索赔台账.xlsx（2422 KB）
+[2026-12-07 11:06:04]    解析完成: 1 个工作表
+[2026-12-07 11:06:04]    提取图片 10 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-07 11:06:04]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\索赔台账.json（图片 10 张）
+[2026-12-07 11:06:04] --- 转换: 一次交检.xlsx
+[2026-12-07 11:06:04]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\一次交检.xlsx（11690 KB）
+[2026-12-07 11:06:05]    解析完成: 1 个工作表
+[2026-12-07 11:06:05]    提取图片 19 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-07 11:06:05]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\一次交检.json（图片 19 张）
+[2026-12-07 11:06:05] --- 转换: 重大质量异常闭环.xlsx
+[2026-12-07 11:06:05]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\重大质量异常闭环.xlsx（2843 KB）
+[2026-12-07 11:06:05]    解析完成: 3 个工作表
+[2026-12-07 11:06:05]    提取图片 133 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-07 11:06:05]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\重大质量异常闭环.json（图片 133 张）
+[2026-12-07 11:06:05] --- 转换: 周报源数据.xlsx
+[2026-12-07 11:06:05]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\周报源数据.xlsx（209 KB）
+[2026-12-07 11:06:06]    解析完成: 2 个工作表
+[2026-12-07 11:06:06]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\周报源数据.json（图片 0 张）
+[2026-12-07 11:06:06] --- 转换: 周度工作计划.xlsx
+[2026-12-07 11:06:06]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\周度工作计划.xlsx（13 KB）
+[2026-12-07 11:06:06]    解析完成: 1 个工作表
+[2026-12-07 11:06:06]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\周度工作计划.json（图片 0 张）
+[2026-12-07 11:06:06] --- 转换: 周度思考.xlsx
+[2026-12-07 11:06:06]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\周度思考.xlsx（21 KB）
+[2026-12-07 11:06:06]    解析完成: 1 个工作表
+[2026-12-07 11:06:06]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\周度思考.json（图片 0 张）
+[2026-12-07 11:06:06] --- 转换: LPA审核问题闭环.xlsx
+[2026-12-07 11:06:06]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\LPA审核问题闭环.xlsx（24931 KB）
+[2026-12-07 11:06:06]    解析完成: 1 个工作表
+[2026-12-07 11:06:06]    提取图片 53 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-07 11:06:06]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\LPA审核问题闭环.json（图片 53 张）
+[2026-12-07 11:06:06] --- 转换: pack客户表现.xlsx
+[2026-12-07 11:06:06]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\pack客户表现.xlsx（316 KB）
+[2026-12-07 11:06:06]    解析完成: 5 个工作表
+[2026-12-07 11:06:06]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\pack客户表现.json（图片 0 张）
+[2026-12-07 11:06:06] --- 转换: qc人力.xlsx
+[2026-12-07 11:06:06]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\qc人力.xlsx（11 KB）
+[2026-12-07 11:06:07]    解析完成: 1 个工作表
+[2026-12-07 11:06:07]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\qc人力.json（图片 0 张）
+[2026-12-07 11:06:07] 
+[2026-12-07 11:06:07] ===== 完成 =====
+[2026-12-07 11:06:07] 成功 18 个 / 失败 0 个；共输出图片 748 张（img/，已全局去重命名）
+[2026-12-07 11:06:07] 耗时 4.2 秒
+[2026-12-07 11:06:07] 日志已保存: D:\代码\screen-framework\screen-framework\public\run_log.txt
+[2026/12/07 周一 11:06:07.03] convert exit code=0 
+[2026/12/07 周一 11:06:07.05] starting file server on 8080 
+[2026-12-07 11:06:07] ==============================================
+[2026-12-07 11:06:07] 文件服务已启动（端口 8080）
+[2026-12-07 11:06:07] 本机访问:   http://localhost:8080/
+[2026-12-07 11:06:07] 按 Ctrl+C 停止服务
+[2026-12-07 11:06:07] ==============================================
+[2026-12-07 11:06:07] 已打开系统默认浏览器: http://localhost:8080/
+[2026-12-07 11:06:07] 访问 ::1 GET / -> 200 (index.html)
+[2026/12/07 周一 11:08:46.64] ==== run start, SHARE=D:\代码\screen-framework\excal 转换 json ==== 
+[2026/12/07 周一 11:08:46.65] excal cleared for fresh pull 
+[2026/12/07 周一 11:08:47.07] robocopy OK, code=1 
+[2026-12-07 11:08:47] ==============================================
+[2026-12-07 11:08:47] Excel 转 JSON 开始
+[2026-12-07 11:08:47] 环境: Node.js v26.13.1
+[2026-12-07 11:08:47] 运行目录: D:\代码\screen-framework\screen-framework\public
+[2026-12-07 11:08:47] 参数: Excel源目录=excal  JSON输出=data  图片输出=img
+[2026-12-07 11:08:47] 清空 data 目录: 删除旧内容 17 项
+[2026-12-07 11:08:47] 清空 img 目录: 删除旧内容 240 项
+[2026-12-07 11:08:47] 输出目录就绪: D:\代码\screen-framework\screen-framework\public\data
+[2026-12-07 11:08:47] 输出目录就绪: D:\代码\screen-framework\screen-framework\public\img
+[2026-12-07 11:08:47] 在 "excal"（含子目录）扫描到 18 个 Excel 文件
+[2026-12-07 11:08:47] 待转换文件清单:
+[2026-12-07 11:08:47]   1. ☆☆☆☆待开发\盲检明细台账.xlsx
+[2026-12-07 11:08:47]   2. 班组绩效.xlsx
+[2026-12-07 11:08:47]   3. 变更明细.xlsx
+[2026-12-07 11:08:47]   4. 不合格品评审单明细.xlsx
+[2026-12-07 11:08:47]   5. 车间培训.xlsx
+[2026-12-07 11:08:47]   6. 错漏检明细台账.xlsx
+[2026-12-07 11:08:47]   7. 过程能力达标率.xlsx
+[2026-12-07 11:08:47]   8. 来料问题台账.xlsx
+[2026-12-07 11:08:47]   9. 盲检明细台账.xlsx
+[2026-12-07 11:08:47]   10. 索赔台账.xlsx
+[2026-12-07 11:08:47]   11. 一次交检.xlsx
+[2026-12-07 11:08:47]   12. 重大质量异常闭环.xlsx
+[2026-12-07 11:08:47]   13. 周报源数据.xlsx
+[2026-12-07 11:08:47]   14. 周度工作计划.xlsx
+[2026-12-07 11:08:47]   15. 周度思考.xlsx
+[2026-12-07 11:08:47]   16. LPA审核问题闭环.xlsx
+[2026-12-07 11:08:47]   17. pack客户表现.xlsx
+[2026-12-07 11:08:47]   18. qc人力.xlsx
+[2026-12-07 11:08:47] --- 转换: ☆☆☆☆待开发\盲检明细台账.xlsx
+[2026-12-07 11:08:47]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\☆☆☆☆待开发\盲检明细台账.xlsx（5372 KB）
+[2026-12-07 11:08:47]    解析完成: 3 个工作表
+[2026-12-07 11:08:47]    提取图片 50 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-07 11:08:47]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\盲检明细台账.json（图片 50 张）
+[2026-12-07 11:08:47] --- 转换: 班组绩效.xlsx
+[2026-12-07 11:08:47]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\班组绩效.xlsx（25 KB）
+[2026-12-07 11:08:47]    解析完成: 2 个工作表
+[2026-12-07 11:08:47]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\班组绩效.json（图片 0 张）
+[2026-12-07 11:08:47] --- 转换: 变更明细.xlsx
+[2026-12-07 11:08:47]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\变更明细.xlsx（17 KB）
+[2026-12-07 11:08:47]    解析完成: 1 个工作表
+[2026-12-07 11:08:47]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\变更明细.json（图片 0 张）
+[2026-12-07 11:08:47] --- 转换: 不合格品评审单明细.xlsx
+[2026-12-07 11:08:47]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\不合格品评审单明细.xlsx（40 KB）
+[2026-12-07 11:08:47]    解析完成: 3 个工作表
+[2026-12-07 11:08:48]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\不合格品评审单明细.json（图片 0 张）
+[2026-12-07 11:08:48] --- 转换: 车间培训.xlsx
+[2026-12-07 11:08:48]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\车间培训.xlsx（3349 KB）
+[2026-12-07 11:08:48]    解析完成: 5 个工作表
+[2026-12-07 11:08:48]    提取图片 83 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-07 11:08:48]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\车间培训.json（图片 83 张）
+[2026-12-07 11:08:48] --- 转换: 错漏检明细台账.xlsx
+[2026-12-07 11:08:48]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\错漏检明细台账.xlsx（2603 KB）
+[2026-12-07 11:08:48]    解析完成: 3 个工作表
+[2026-12-07 11:08:48]    提取图片 4 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-07 11:08:48]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\错漏检明细台账.json（图片 4 张）
+[2026-12-07 11:08:48] --- 转换: 过程能力达标率.xlsx
+[2026-12-07 11:08:48]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\过程能力达标率.xlsx（10 KB）
+[2026-12-07 11:08:48]    解析完成: 1 个工作表
+[2026-12-07 11:08:48]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\过程能力达标率.json（图片 0 张）
+[2026-12-07 11:08:48] --- 转换: 来料问题台账.xlsx
+[2026-12-07 11:08:48]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\来料问题台账.xlsx（1557 KB）
+[2026-12-07 11:08:48]    解析完成: 4 个工作表
+[2026-12-07 11:08:49]    提取图片 346 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-07 11:08:49]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\来料问题台账.json（图片 346 张）
+[2026-12-07 11:08:49] --- 转换: 盲检明细台账.xlsx
+[2026-12-07 11:08:49]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\盲检明细台账.xlsx（5372 KB）
+[2026-12-07 11:08:49]    解析完成: 3 个工作表
+[2026-12-07 11:08:49]    提取图片 50 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-07 11:08:49]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\盲检明细台账_2.json（图片 50 张）
+[2026-12-07 11:08:49] --- 转换: 索赔台账.xlsx
+[2026-12-07 11:08:49]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\索赔台账.xlsx（2422 KB）
+[2026-12-07 11:08:49]    解析完成: 1 个工作表
+[2026-12-07 11:08:49]    提取图片 10 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-07 11:08:49]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\索赔台账.json（图片 10 张）
+[2026-12-07 11:08:49] --- 转换: 一次交检.xlsx
+[2026-12-07 11:08:49]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\一次交检.xlsx（11690 KB）
+[2026-12-07 11:08:49]    解析完成: 1 个工作表
+[2026-12-07 11:08:49]    提取图片 19 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-07 11:08:49]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\一次交检.json（图片 19 张）
+[2026-12-07 11:08:49] --- 转换: 重大质量异常闭环.xlsx
+[2026-12-07 11:08:49]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\重大质量异常闭环.xlsx（2843 KB）
+[2026-12-07 11:08:49]    解析完成: 3 个工作表
+[2026-12-07 11:08:49]    提取图片 133 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-07 11:08:49]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\重大质量异常闭环.json（图片 133 张）
+[2026-12-07 11:08:49] --- 转换: 周报源数据.xlsx
+[2026-12-07 11:08:49]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\周报源数据.xlsx（209 KB）
+[2026-12-07 11:08:50]    解析完成: 2 个工作表
+[2026-12-07 11:08:50]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\周报源数据.json（图片 0 张）
+[2026-12-07 11:08:50] --- 转换: 周度工作计划.xlsx
+[2026-12-07 11:08:50]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\周度工作计划.xlsx（13 KB）
+[2026-12-07 11:08:50]    解析完成: 1 个工作表
+[2026-12-07 11:08:50]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\周度工作计划.json（图片 0 张）
+[2026-12-07 11:08:50] --- 转换: 周度思考.xlsx
+[2026-12-07 11:08:50]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\周度思考.xlsx（21 KB）
+[2026-12-07 11:08:50]    解析完成: 1 个工作表
+[2026-12-07 11:08:51]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\周度思考.json（图片 0 张）
+[2026-12-07 11:08:51] --- 转换: LPA审核问题闭环.xlsx
+[2026-12-07 11:08:51]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\LPA审核问题闭环.xlsx（24931 KB）
+[2026-12-07 11:08:51]    解析完成: 1 个工作表
+[2026-12-07 11:08:51]    提取图片 53 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-07 11:08:51]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\LPA审核问题闭环.json（图片 53 张）
+[2026-12-07 11:08:51] --- 转换: pack客户表现.xlsx
+[2026-12-07 11:08:51]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\pack客户表现.xlsx（316 KB）
+[2026-12-07 11:08:51]    解析完成: 5 个工作表
+[2026-12-07 11:08:51]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\pack客户表现.json（图片 0 张）
+[2026-12-07 11:08:51] --- 转换: qc人力.xlsx
+[2026-12-07 11:08:51]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\qc人力.xlsx（11 KB）
+[2026-12-07 11:08:51]    解析完成: 1 个工作表
+[2026-12-07 11:08:51]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\qc人力.json（图片 0 张）
+[2026-12-07 11:08:51] 
+[2026-12-07 11:08:51] ===== 完成 =====
+[2026-12-07 11:08:51] 成功 18 个 / 失败 0 个；共输出图片 748 张（img/，已全局去重命名）
+[2026-12-07 11:08:51] 耗时 4.2 秒
+[2026-12-07 11:08:51] 日志已保存: D:\代码\screen-framework\screen-framework\public\run_log.txt
+[2026/12/07 周一 11:08:51.62] convert exit code=0 
+[2026/12/07 周一 11:08:51.63] starting file server on 8080 
+[2026-12-07 11:08:51] ==============================================
+[2026-12-07 11:08:51] 文件服务已启动（端口 8080）
+[2026-12-07 11:08:51] 本机访问:   http://localhost:8080/
+[2026-12-07 11:08:51] 按 Ctrl+C 停止服务
+[2026-12-07 11:08:51] ==============================================
+[2026-12-07 11:08:51] 已打开系统默认浏览器: http://localhost:8080/
+[2026-12-07 11:08:52] 访问 ::1 GET / -> 200 (index.html)
+[2026/12/07 周一 11:10:39.03] ==== run start, SHARE=D:\代码\screen-framework\excal 转换 json ==== 
+[2026/12/07 周一 11:10:39.05] excal cleared for fresh pull 
+[2026/12/07 周一 11:10:39.42] robocopy OK, code=1 
+[2026-12-07 11:10:39] ==============================================
+[2026-12-07 11:10:39] Excel 转 JSON 开始
+[2026-12-07 11:10:39] 环境: Node.js v26.13.1
+[2026-12-07 11:10:39] 运行目录: D:\代码\screen-framework\screen-framework\public
+[2026-12-07 11:10:39] 参数: Excel源目录=excal  JSON输出=data  图片输出=img
+[2026-12-07 11:10:39] 清空 data 目录: 删除旧内容 17 项
+[2026-12-07 11:10:39] 清空 img 目录: 删除旧内容 240 项
+[2026-12-07 11:10:39] 输出目录就绪: D:\代码\screen-framework\screen-framework\public\data
+[2026-12-07 11:10:39] 输出目录就绪: D:\代码\screen-framework\screen-framework\public\img
+[2026-12-07 11:10:39] 在 "excal"（含子目录）扫描到 17 个 Excel 文件
+[2026-12-07 11:10:39] 待转换文件清单:
+[2026-12-07 11:10:39]   1. 班组绩效.xlsx
+[2026-12-07 11:10:39]   2. 变更明细.xlsx
+[2026-12-07 11:10:39]   3. 不合格品评审单明细.xlsx
+[2026-12-07 11:10:39]   4. 车间培训.xlsx
+[2026-12-07 11:10:39]   5. 错漏检明细台账.xlsx
+[2026-12-07 11:10:39]   6. 过程能力达标率.xlsx
+[2026-12-07 11:10:39]   7. 来料问题台账.xlsx
+[2026-12-07 11:10:39]   8. 盲检明细台账.xlsx
+[2026-12-07 11:10:39]   9. 索赔台账.xlsx
+[2026-12-07 11:10:39]   10. 一次交检.xlsx
+[2026-12-07 11:10:39]   11. 重大质量异常闭环.xlsx
+[2026-12-07 11:10:39]   12. 周报源数据.xlsx
+[2026-12-07 11:10:39]   13. 周度工作计划.xlsx
+[2026-12-07 11:10:39]   14. 周度思考.xlsx
+[2026-12-07 11:10:39]   15. LPA审核问题闭环.xlsx
+[2026-12-07 11:10:39]   16. pack客户表现.xlsx
+[2026-12-07 11:10:39]   17. qc人力.xlsx
+[2026-12-07 11:10:39] --- 转换: 班组绩效.xlsx
+[2026-12-07 11:10:39]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\班组绩效.xlsx（25 KB）
+[2026-12-07 11:10:39]    解析完成: 2 个工作表
+[2026-12-07 11:10:39]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\班组绩效.json（图片 0 张）
+[2026-12-07 11:10:39] --- 转换: 变更明细.xlsx
+[2026-12-07 11:10:39]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\变更明细.xlsx（17 KB）
+[2026-12-07 11:10:39]    解析完成: 1 个工作表
+[2026-12-07 11:10:39]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\变更明细.json（图片 0 张）
+[2026-12-07 11:10:39] --- 转换: 不合格品评审单明细.xlsx
+[2026-12-07 11:10:39]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\不合格品评审单明细.xlsx（40 KB）
+[2026-12-07 11:10:40]    解析完成: 3 个工作表
+[2026-12-07 11:10:40]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\不合格品评审单明细.json（图片 0 张）
+[2026-12-07 11:10:40] --- 转换: 车间培训.xlsx
+[2026-12-07 11:10:40]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\车间培训.xlsx（3349 KB）
+[2026-12-07 11:10:40]    解析完成: 5 个工作表
+[2026-12-07 11:10:40]    提取图片 83 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-07 11:10:40]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\车间培训.json（图片 83 张）
+[2026-12-07 11:10:40] --- 转换: 错漏检明细台账.xlsx
+[2026-12-07 11:10:40]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\错漏检明细台账.xlsx（2603 KB）
+[2026-12-07 11:10:40]    解析完成: 3 个工作表
+[2026-12-07 11:10:40]    提取图片 4 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-07 11:10:41]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\错漏检明细台账.json（图片 4 张）
+[2026-12-07 11:10:41] --- 转换: 过程能力达标率.xlsx
+[2026-12-07 11:10:41]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\过程能力达标率.xlsx（10 KB）
+[2026-12-07 11:10:41]    解析完成: 1 个工作表
+[2026-12-07 11:10:41]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\过程能力达标率.json（图片 0 张）
+[2026-12-07 11:10:41] --- 转换: 来料问题台账.xlsx
+[2026-12-07 11:10:41]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\来料问题台账.xlsx（1557 KB）
+[2026-12-07 11:10:41]    解析完成: 4 个工作表
+[2026-12-07 11:10:41]    提取图片 346 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-07 11:10:41]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\来料问题台账.json（图片 346 张）
+[2026-12-07 11:10:41] --- 转换: 盲检明细台账.xlsx
+[2026-12-07 11:10:41]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\盲检明细台账.xlsx（5372 KB）
+[2026-12-07 11:10:41]    解析完成: 3 个工作表
+[2026-12-07 11:10:41]    提取图片 50 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-07 11:10:41]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\盲检明细台账.json（图片 50 张）
+[2026-12-07 11:10:41] --- 转换: 索赔台账.xlsx
+[2026-12-07 11:10:41]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\索赔台账.xlsx（2422 KB）
+[2026-12-07 11:10:41]    解析完成: 1 个工作表
+[2026-12-07 11:10:41]    提取图片 10 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-07 11:10:41]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\索赔台账.json（图片 10 张）
+[2026-12-07 11:10:41] --- 转换: 一次交检.xlsx
+[2026-12-07 11:10:41]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\一次交检.xlsx（11690 KB）
+[2026-12-07 11:10:41]    解析完成: 1 个工作表
+[2026-12-07 11:10:42]    提取图片 19 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-07 11:10:42]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\一次交检.json（图片 19 张）
+[2026-12-07 11:10:42] --- 转换: 重大质量异常闭环.xlsx
+[2026-12-07 11:10:42]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\重大质量异常闭环.xlsx（2843 KB）
+[2026-12-07 11:10:42]    解析完成: 3 个工作表
+[2026-12-07 11:10:42]    提取图片 133 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-07 11:10:42]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\重大质量异常闭环.json（图片 133 张）
+[2026-12-07 11:10:42] --- 转换: 周报源数据.xlsx
+[2026-12-07 11:10:42]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\周报源数据.xlsx（209 KB）
+[2026-12-07 11:10:43]    解析完成: 2 个工作表
+[2026-12-07 11:10:43]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\周报源数据.json（图片 0 张）
+[2026-12-07 11:10:43] --- 转换: 周度工作计划.xlsx
+[2026-12-07 11:10:43]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\周度工作计划.xlsx（13 KB）
+[2026-12-07 11:10:43]    解析完成: 1 个工作表
+[2026-12-07 11:10:43]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\周度工作计划.json（图片 0 张）
+[2026-12-07 11:10:43] --- 转换: 周度思考.xlsx
+[2026-12-07 11:10:43]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\周度思考.xlsx（21 KB）
+[2026-12-07 11:10:43]    解析完成: 1 个工作表
+[2026-12-07 11:10:43]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\周度思考.json（图片 0 张）
+[2026-12-07 11:10:43] --- 转换: LPA审核问题闭环.xlsx
+[2026-12-07 11:10:43]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\LPA审核问题闭环.xlsx（24931 KB）
+[2026-12-07 11:10:43]    解析完成: 1 个工作表
+[2026-12-07 11:10:43]    提取图片 53 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-07 11:10:43]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\LPA审核问题闭环.json（图片 53 张）
+[2026-12-07 11:10:43] --- 转换: pack客户表现.xlsx
+[2026-12-07 11:10:43]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\pack客户表现.xlsx（316 KB）
+[2026-12-07 11:10:44]    解析完成: 5 个工作表
+[2026-12-07 11:10:44]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\pack客户表现.json（图片 0 张）
+[2026-12-07 11:10:44] --- 转换: qc人力.xlsx
+[2026-12-07 11:10:44]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\qc人力.xlsx（11 KB）
+[2026-12-07 11:10:44]    解析完成: 1 个工作表
+[2026-12-07 11:10:44]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\qc人力.json（图片 0 张）
+[2026-12-07 11:10:44] 
+[2026-12-07 11:10:44] ===== 完成 =====
+[2026-12-07 11:10:44] 成功 17 个 / 失败 0 个；共输出图片 698 张（img/，已全局去重命名）
+[2026-12-07 11:10:44] 耗时 4.6 秒
+[2026-12-07 11:10:44] 日志已保存: D:\代码\screen-framework\screen-framework\public\run_log.txt
+[2026/12/07 周一 11:10:44.34] convert exit code=0 
+[2026/12/07 周一 11:10:44.34] starting file server on 8080 
+[2026-12-07 11:10:44] ==============================================
+[2026-12-07 11:10:44] 文件服务已启动（端口 8080）
+[2026-12-07 11:10:44] 本机访问:   http://localhost:8080/
+[2026-12-07 11:10:44] 按 Ctrl+C 停止服务
+[2026-12-07 11:10:44] ==============================================
+[2026-12-07 11:10:44] 已打开系统默认浏览器: http://localhost:8080/
+[2026-12-07 11:10:45] 访问 ::1 GET / -> 200 (index.html)
+[2026-12-07 15:53:54] ==============================================
+[2026-12-07 15:53:54] 文件服务已启动（端口 8099）
+[2026-12-07 15:53:54] 本机访问:   http://localhost:8099/
+[2026-12-07 15:53:54] 内网同事请访问:
+[2026-12-07 15:53:54]     http://192.168.43.5:8099/
+[2026-12-07 15:53:54] 按 Ctrl+C 停止服务
+[2026-12-07 15:53:54] ==============================================
+[2026-12-07 15:53:54] 未找到 Edge/Chrome/Firefox，已用系统默认浏览器打开: http://localhost:8099/
+[2026-12-07 15:53:56] 访问 ::ffff:127.0.0.1 GET / -> 200 (index.html)
+[2026-12-07 15:53:56] 访问 ::ffff:127.0.0.1 GET /data/ -> 200 (列表)
+[2026-12-07 15:53:57] 访问 ::1 GET / -> 200 (index.html)
+[2026/12/07 周一 15:56:20.60] starting file server on 8080 
+[2026-12-07 15:56:20] ==============================================
+[2026-12-07 15:56:20] 文件服务已启动（端口 8080）
+[2026-12-07 15:56:20] 本机访问:   http://localhost:8080/
+[2026-12-07 15:56:20] 内网同事请访问:
+[2026-12-07 15:56:20]     http://192.168.43.5:8080/
+[2026-12-07 15:56:20] 按 Ctrl+C 停止服务
+[2026-12-07 15:56:20] ==============================================
+[2026-12-07 15:56:20] 已打开系统默认浏览器: http://localhost:8080/
+[2026-12-07 15:56:22] 访问 ::1 GET / -> 200 (index.html)
+[2026-12-07 15:56:22] 访问 ::1 GET /favicon.ico -> 404
+[2026-12-08 08:47:58] ==== PPT export start ====
+[2026-12-08 08:47:58] [INFO] No PPT files found in ppt\ - will emit an empty manifest.
+[2026-12-08 08:47:58] [OK] manifest written: D:\代码\screen-framework\screen-framework\public\data\ppt娓呭崟.json (decks=0)
+[2026-12-08 08:47:58] ==== PPT export end ====
+[2026-12-08 08:48:20] ==== PPT export start ====
+[2026-12-08 08:48:22] [OK] COM initialized: Microsoft PowerPoint
+[2026-12-08 08:48:35] ==== PPT export start ====
+[2026-12-08 08:48:37] [OK] COM initialized: Microsoft PowerPoint
+[2026-12-08 08:48:37] [工艺流程图-P1] exporting: 工艺流程图-P1.pptx
+[2026-12-08 08:48:38] [工艺流程图-P1] done: 8/8 slides
+[2026-12-08 08:48:38] [直方图交互分析工具介绍] exporting: 直方图交互分析工具介绍.pptx
+[2026-12-08 08:48:39] [直方图交互分析工具介绍] [ERROR] open/export failed: 不能对 Null 值表达式调用方法。
+[2026-12-08 08:48:39] [OK] manifest written: D:\代码\screen-framework\screen-framework\public\data\ppt-manifest.json (decks=1)
+[2026-12-08 08:48:39] ==== PPT export end ====
+[2026-12-08 08:49:33] ==== PPT export start ====
+[2026-12-08 08:49:35] [OK] COM engine: Microsoft PowerPoint
+[2026-12-08 08:50:03] ==== PPT export start ====
+[2026-12-08 08:50:05] [OK] COM engine: Microsoft PowerPoint
+[2026-12-08 08:50:05] [工艺流程图-P1] exporting: 工艺流程图-P1.pptx
+[2026-12-08 08:50:07] [工艺流程图-P1] done: 8/8 slides
+[2026-12-08 08:50:08] [直方图交互分析工具介绍] exporting: 直方图交互分析工具介绍.pptx
+[2026-12-08 08:50:10] [直方图交互分析工具介绍] done: 5/5 slides
+[2026-12-08 08:50:11] [OK] manifest written: D:\代码\screen-framework\screen-framework\public\data\ppt-manifest.json (decks=2)
+[2026-12-08 08:50:11] ==== PPT export end ====
+[2026/12/08 周二  9:38:06.41] ==== run start, SHARE=D:\代码\screen-framework\excal 转换 json ==== 
+[2026/12/08 周二  9:38:06.43] excal cleared for fresh pull 
+[2026/12/08 周二  9:38:06.73] robocopy OK, code=1 
+[2026-12-08 09:38:06] ==============================================
+[2026-12-08 09:38:06] Excel 转 JSON 开始
+[2026-12-08 09:38:06] 环境: Node.js v26.13.1
+[2026-12-08 09:38:06] 运行目录: D:\代码\screen-framework\screen-framework\public
+[2026-12-08 09:38:06] 参数: Excel源目录=excal  JSON输出=data  图片输出=img
+[2026-12-08 09:38:06] 清空 data 目录: 删除旧内容 17 项
+[2026-12-08 09:38:06] 清空 img 目录: 删除旧内容 232 项
+[2026-12-08 09:38:06] 输出目录就绪: D:\代码\screen-framework\screen-framework\public\data
+[2026-12-08 09:38:06] 输出目录就绪: D:\代码\screen-framework\screen-framework\public\img
+[2026-12-08 09:38:06] 在 "excal"（含子目录）扫描到 16 个 Excel 文件
+[2026-12-08 09:38:06] 待转换文件清单:
+[2026-12-08 09:38:06]   1. 班组绩效.xlsx
+[2026-12-08 09:38:06]   2. 变更明细.xlsx
+[2026-12-08 09:38:06]   3. 不合格品评审单明细.xlsx
+[2026-12-08 09:38:06]   4. 车间培训.xlsx
+[2026-12-08 09:38:06]   5. 错漏检明细台账.xlsx
+[2026-12-08 09:38:06]   6. 过程能力达标率.xlsx
+[2026-12-08 09:38:06]   7. 来料问题台账.xlsx
+[2026-12-08 09:38:06]   8. 盲检明细台账.xlsx
+[2026-12-08 09:38:06]   9. 索赔台账.xlsx
+[2026-12-08 09:38:06]   10. 一次交检.xlsx
+[2026-12-08 09:38:06]   11. 重大质量异常闭环.xlsx
+[2026-12-08 09:38:06]   12. 周报源数据.xlsx
+[2026-12-08 09:38:07]   13. 周度工作计划.xlsx
+[2026-12-08 09:38:07]   14. 周度思考.xlsx
+[2026-12-08 09:38:07]   15. pack客户表现.xlsx
+[2026-12-08 09:38:07]   16. qc人力.xlsx
+[2026-12-08 09:38:07] --- 转换: 班组绩效.xlsx
+[2026-12-08 09:38:07]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\班组绩效.xlsx（25 KB）
+[2026-12-08 09:38:07]    解析完成: 2 个工作表
+[2026-12-08 09:38:07]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\班组绩效.json（图片 0 张）
+[2026-12-08 09:38:07] --- 转换: 变更明细.xlsx
+[2026-12-08 09:38:07]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\变更明细.xlsx（17 KB）
+[2026-12-08 09:38:07]    解析完成: 1 个工作表
+[2026-12-08 09:38:07]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\变更明细.json（图片 0 张）
+[2026-12-08 09:38:07] --- 转换: 不合格品评审单明细.xlsx
+[2026-12-08 09:38:07]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\不合格品评审单明细.xlsx（35 KB）
+[2026-12-08 09:38:07]    解析完成: 3 个工作表
+[2026-12-08 09:38:07]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\不合格品评审单明细.json（图片 0 张）
+[2026-12-08 09:38:07] --- 转换: 车间培训.xlsx
+[2026-12-08 09:38:07]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\车间培训.xlsx（3349 KB）
+[2026-12-08 09:38:07]    解析完成: 5 个工作表
+[2026-12-08 09:38:07]    提取图片 83 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-08 09:38:07]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\车间培训.json（图片 83 张）
+[2026-12-08 09:38:07] --- 转换: 错漏检明细台账.xlsx
+[2026-12-08 09:38:07]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\错漏检明细台账.xlsx（2588 KB）
+[2026-12-08 09:38:08]    解析完成: 3 个工作表
+[2026-12-08 09:38:08]    提取图片 4 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-08 09:38:08]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\错漏检明细台账.json（图片 4 张）
+[2026-12-08 09:38:08] --- 转换: 过程能力达标率.xlsx
+[2026-12-08 09:38:08]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\过程能力达标率.xlsx（10 KB）
+[2026-12-08 09:38:08]    解析完成: 1 个工作表
+[2026-12-08 09:38:08]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\过程能力达标率.json（图片 0 张）
+[2026-12-08 09:38:08] --- 转换: 来料问题台账.xlsx
+[2026-12-08 09:38:08]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\来料问题台账.xlsx（1547 KB）
+[2026-12-08 09:38:08]    解析完成: 4 个工作表
+[2026-12-08 09:38:08]    提取图片 346 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-08 09:38:08]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\来料问题台账.json（图片 346 张）
+[2026-12-08 09:38:08] --- 转换: 盲检明细台账.xlsx
+[2026-12-08 09:38:08]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\盲检明细台账.xlsx（5347 KB）
+[2026-12-08 09:38:09]    解析完成: 3 个工作表
+[2026-12-08 09:38:09]    提取图片 50 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-08 09:38:09]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\盲检明细台账.json（图片 50 张）
+[2026-12-08 09:38:09] --- 转换: 索赔台账.xlsx
+[2026-12-08 09:38:09]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\索赔台账.xlsx（2419 KB）
+[2026-12-08 09:38:09]    解析完成: 1 个工作表
+[2026-12-08 09:38:09]    提取图片 10 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-08 09:38:09]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\索赔台账.json（图片 10 张）
+[2026-12-08 09:38:09] --- 转换: 一次交检.xlsx
+[2026-12-08 09:38:09]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\一次交检.xlsx（11657 KB）
+[2026-12-08 09:38:09]    解析完成: 1 个工作表
+[2026-12-08 09:38:09]    提取图片 19 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-08 09:38:09]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\一次交检.json（图片 19 张）
+[2026-12-08 09:38:09] --- 转换: 重大质量异常闭环.xlsx
+[2026-12-08 09:38:09]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\重大质量异常闭环.xlsx（2725 KB）
+[2026-12-08 09:38:09]    解析完成: 3 个工作表
+[2026-12-08 09:38:09]    提取图片 133 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-08 09:38:09]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\重大质量异常闭环.json（图片 133 张）
+[2026-12-08 09:38:09] --- 转换: 周报源数据.xlsx
+[2026-12-08 09:38:09]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\周报源数据.xlsx（209 KB）
+[2026-12-08 09:38:10]    解析完成: 2 个工作表
+[2026-12-08 09:38:10]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\周报源数据.json（图片 0 张）
+[2026-12-08 09:38:10] --- 转换: 周度工作计划.xlsx
+[2026-12-08 09:38:10]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\周度工作计划.xlsx（12 KB）
+[2026-12-08 09:38:10]    解析完成: 1 个工作表
+[2026-12-08 09:38:10]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\周度工作计划.json（图片 0 张）
+[2026-12-08 09:38:10] --- 转换: 周度思考.xlsx
+[2026-12-08 09:38:10]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\周度思考.xlsx（21 KB）
+[2026-12-08 09:38:11]    解析完成: 1 个工作表
+[2026-12-08 09:38:11]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\周度思考.json（图片 0 张）
+[2026-12-08 09:38:11] --- 转换: pack客户表现.xlsx
+[2026-12-08 09:38:11]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\pack客户表现.xlsx（316 KB）
+[2026-12-08 09:38:11]    解析完成: 5 个工作表
+[2026-12-08 09:38:11]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\pack客户表现.json（图片 0 张）
+[2026-12-08 09:38:11] --- 转换: qc人力.xlsx
+[2026-12-08 09:38:11]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\qc人力.xlsx（11 KB）
+[2026-12-08 09:38:11]    解析完成: 1 个工作表
+[2026-12-08 09:38:11]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\qc人力.json（图片 0 张）
+[2026-12-08 09:38:11] 
+[2026-12-08 09:38:11] ===== 完成 =====
+[2026-12-08 09:38:11] 成功 16 个 / 失败 0 个；共输出图片 645 张（img/，已全局去重命名）
+[2026-12-08 09:38:11] 耗时 4.4 秒
+[2026-12-08 09:38:11] 日志已保存: D:\代码\screen-framework\screen-framework\public\run_log.txt
+[2026/12/08 周二  9:38:11.45] convert exit code=0 
+[2026/12/08 周二  9:38:11.46] ==== PPT pull start ==== 
+[2026/12/08 周二  9:38:11.46] ppt robocopy OK 
+[2026-12-08 09:38:13] ==== PPT export start ====
+[2026-12-08 09:38:15] [OK] COM engine: Microsoft PowerPoint
+[2026-12-08 09:38:15] [工艺流程图-P1] exporting: 工艺流程图-P1.pptx
+[2026-12-08 09:38:17] [工艺流程图-P1] done: 8/8 slides
+[2026-12-08 09:38:18] [直方图交互分析工具介绍] exporting: 直方图交互分析工具介绍.pptx
+[2026-12-08 09:38:20] [直方图交互分析工具介绍] done: 5/5 slides
+[2026-12-08 09:38:20] [OK] manifest written: D:\代码\screen-framework\screen-framework\public\data\ppt-manifest.json (decks=2)
+[2026-12-08 09:38:20] ==== PPT export end ====
+[2026/12/08 周二  9:38:20.78] ppt export exit code=0 
+[2026/12/08 周二  9:38:20.78] starting file server on 8080 
+[2026-12-08 09:38:20] ==============================================
+[2026-12-08 09:38:20] 文件服务已启动（端口 8080）
+[2026-12-08 09:38:20] 本机访问:   http://localhost:8080/
+[2026-12-08 09:38:20] 内网同事请访问:
+[2026-12-08 09:38:20]     http://192.168.43.5:8080/
+[2026-12-08 09:38:20] 按 Ctrl+C 停止服务
+[2026-12-08 09:38:20] ==============================================
+[2026-12-08 09:38:21] 已打开系统默认浏览器: http://localhost:8080/
+[2026-12-08 09:38:21] 访问 ::1 GET / -> 200 (index.html)
+[2026/12/08 周二 10:10:50.18] ==== run start, SHARE=D:\代码\screen-framework\excal 转换 json ==== 
+[2026/12/08 周二 10:10:50.19] excal cleared for fresh pull 
+[2026/12/08 周二 10:10:51.21] robocopy OK, code=1 
+[2026-12-08 10:10:51] ==============================================
+[2026-12-08 10:10:51] Excel 转 JSON 开始
+[2026-12-08 10:10:51] 环境: Node.js v26.13.1
+[2026-12-08 10:10:51] 运行目录: D:\代码\screen-framework\screen-framework\public
+[2026-12-08 10:10:51] 参数: Excel源目录=excal  JSON输出=data  图片输出=img
+[2026-12-08 10:10:51] 清空 data 目录: 删除旧内容 17 项
+[2026-12-08 10:10:51] 清空 img 目录: 删除旧内容 180 项
+[2026-12-08 10:10:51] 输出目录就绪: D:\代码\screen-framework\screen-framework\public\data
+[2026-12-08 10:10:51] 输出目录就绪: D:\代码\screen-framework\screen-framework\public\img
+[2026-12-08 10:10:51] 在 "excal"（含子目录）扫描到 16 个 Excel 文件
+[2026-12-08 10:10:51] 待转换文件清单:
+[2026-12-08 10:10:51]   1. 班组绩效.xlsx
+[2026-12-08 10:10:51]   2. 变更明细.xlsx
+[2026-12-08 10:10:51]   3. 不合格品评审单明细.xlsx
+[2026-12-08 10:10:51]   4. 车间培训.xlsx
+[2026-12-08 10:10:51]   5. 错漏检明细台账.xlsx
+[2026-12-08 10:10:51]   6. 过程能力达标率.xlsx
+[2026-12-08 10:10:51]   7. 来料问题台账.xlsx
+[2026-12-08 10:10:51]   8. 盲检明细台账.xlsx
+[2026-12-08 10:10:51]   9. 索赔台账.xlsx
+[2026-12-08 10:10:51]   10. 一次交检.xlsx
+[2026-12-08 10:10:51]   11. 重大质量异常闭环.xlsx
+[2026-12-08 10:10:51]   12. 周报源数据.xlsx
+[2026-12-08 10:10:51]   13. 周度工作计划.xlsx
+[2026-12-08 10:10:51]   14. 周度思考.xlsx
+[2026-12-08 10:10:51]   15. pack客户表现.xlsx
+[2026-12-08 10:10:51]   16. qc人力.xlsx
+[2026-12-08 10:10:51] --- 转换: 班组绩效.xlsx
+[2026-12-08 10:10:51]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\班组绩效.xlsx（25 KB）
+[2026-12-08 10:10:51]    解析完成: 2 个工作表
+[2026-12-08 10:10:51]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\班组绩效.json（图片 0 张）
+[2026-12-08 10:10:51] --- 转换: 变更明细.xlsx
+[2026-12-08 10:10:51]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\变更明细.xlsx（19 KB）
+[2026-12-08 10:10:51]    解析完成: 1 个工作表
+[2026-12-08 10:10:51]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\变更明细.json（图片 0 张）
+[2026-12-08 10:10:51] --- 转换: 不合格品评审单明细.xlsx
+[2026-12-08 10:10:51]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\不合格品评审单明细.xlsx（41 KB）
+[2026-12-08 10:10:51]    解析完成: 3 个工作表
+[2026-12-08 10:10:52]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\不合格品评审单明细.json（图片 0 张）
+[2026-12-08 10:10:52] --- 转换: 车间培训.xlsx
+[2026-12-08 10:10:52]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\车间培训.xlsx（3349 KB）
+[2026-12-08 10:10:52]    解析完成: 5 个工作表
+[2026-12-08 10:10:52]    提取图片 83 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-08 10:10:52]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\车间培训.json（图片 83 张）
+[2026-12-08 10:10:52] --- 转换: 错漏检明细台账.xlsx
+[2026-12-08 10:10:52]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\错漏检明细台账.xlsx（2605 KB）
+[2026-12-08 10:10:52]    解析完成: 3 个工作表
+[2026-12-08 10:10:52]    提取图片 4 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-08 10:10:52]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\错漏检明细台账.json（图片 4 张）
+[2026-12-08 10:10:52] --- 转换: 过程能力达标率.xlsx
+[2026-12-08 10:10:52]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\过程能力达标率.xlsx（10 KB）
+[2026-12-08 10:10:52]    解析完成: 1 个工作表
+[2026-12-08 10:10:52]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\过程能力达标率.json（图片 0 张）
+[2026-12-08 10:10:52] --- 转换: 来料问题台账.xlsx
+[2026-12-08 10:10:52]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\来料问题台账.xlsx（1560 KB）
+[2026-12-08 10:10:52]    解析完成: 4 个工作表
+[2026-12-08 10:10:53]    提取图片 346 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-08 10:10:53]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\来料问题台账.json（图片 346 张）
+[2026-12-08 10:10:53] --- 转换: 盲检明细台账.xlsx
+[2026-12-08 10:10:53]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\盲检明细台账.xlsx（5373 KB）
+[2026-12-08 10:10:53]    解析完成: 3 个工作表
+[2026-12-08 10:10:53]    提取图片 50 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-08 10:10:53]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\盲检明细台账.json（图片 50 张）
+[2026-12-08 10:10:53] --- 转换: 索赔台账.xlsx
+[2026-12-08 10:10:53]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\索赔台账.xlsx（2423 KB）
+[2026-12-08 10:10:53]    解析完成: 1 个工作表
+[2026-12-08 10:10:53]    提取图片 10 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-08 10:10:53]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\索赔台账.json（图片 10 张）
+[2026-12-08 10:10:53] --- 转换: 一次交检.xlsx
+[2026-12-08 10:10:53]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\一次交检.xlsx（11691 KB）
+[2026-12-08 10:10:53]    解析完成: 1 个工作表
+[2026-12-08 10:10:53]    提取图片 19 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-08 10:10:53]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\一次交检.json（图片 19 张）
+[2026-12-08 10:10:53] --- 转换: 重大质量异常闭环.xlsx
+[2026-12-08 10:10:53]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\重大质量异常闭环.xlsx（2848 KB）
+[2026-12-08 10:10:53]    解析完成: 3 个工作表
+[2026-12-08 10:10:53]    提取图片 133 张 -> D:\代码\screen-framework\screen-framework\public\img
+[2026-12-08 10:10:53]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\重大质量异常闭环.json（图片 133 张）
+[2026-12-08 10:10:53] --- 转换: 周报源数据.xlsx
+[2026-12-08 10:10:53]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\周报源数据.xlsx（209 KB）
+[2026-12-08 10:10:54]    解析完成: 2 个工作表
+[2026-12-08 10:10:54]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\周报源数据.json（图片 0 张）
+[2026-12-08 10:10:54] --- 转换: 周度工作计划.xlsx
+[2026-12-08 10:10:54]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\周度工作计划.xlsx（13 KB）
+[2026-12-08 10:10:54]    解析完成: 1 个工作表
+[2026-12-08 10:10:54]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\周度工作计划.json（图片 0 张）
+[2026-12-08 10:10:54] --- 转换: 周度思考.xlsx
+[2026-12-08 10:10:54]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\周度思考.xlsx（22 KB）
+[2026-12-08 10:10:55]    解析完成: 1 个工作表
+[2026-12-08 10:10:55]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\周度思考.json（图片 0 张）
+[2026-12-08 10:10:55] --- 转换: pack客户表现.xlsx
+[2026-12-08 10:10:55]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\pack客户表现.xlsx（316 KB）
+[2026-12-08 10:10:55]    解析完成: 5 个工作表
+[2026-12-08 10:10:55]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\pack客户表现.json（图片 0 张）
+[2026-12-08 10:10:55] --- 转换: qc人力.xlsx
+[2026-12-08 10:10:55]    读取文件: D:\代码\screen-framework\screen-framework\public\excal\qc人力.xlsx（11 KB）
+[2026-12-08 10:10:55]    解析完成: 1 个工作表
+[2026-12-08 10:10:55]    [OK] JSON -> D:\代码\screen-framework\screen-framework\public\data\qc人力.json（图片 0 张）
+[2026-12-08 10:10:55] 
+[2026-12-08 10:10:55] ===== 完成 =====
+[2026-12-08 10:10:55] 成功 16 个 / 失败 0 个；共输出图片 645 张（img/，已全局去重命名）
+[2026-12-08 10:10:55] 耗时 3.9 秒
+[2026-12-08 10:10:55] 日志已保存: D:\代码\screen-framework\screen-framework\public\run_log.txt
+[2026/12/08 周二 10:10:55.42] convert exit code=0 
+[2026/12/08 周二 10:10:55.42] ==== PPT pull start ==== 
+[2026/12/08 周二 10:10:55.42] ppt robocopy OK 
+[2026-12-08 10:10:57] ==== PPT export start ====
+[2026-12-08 10:10:59] [OK] COM engine: Microsoft PowerPoint
+[2026-12-08 10:10:59] [工艺流程图-P1] exporting: 工艺流程图-P1.pptx
+[2026-12-08 10:11:01] [工艺流程图-P1] done: 8/8 slides
+[2026-12-08 10:11:01] [直方图交互分析工具介绍] exporting: 直方图交互分析工具介绍.pptx
+[2026-12-08 10:11:04] [直方图交互分析工具介绍] done: 5/5 slides
+[2026-12-08 10:11:04] [OK] manifest written: D:\代码\screen-framework\screen-framework\public\data\ppt-manifest.json (decks=2)
+[2026-12-08 10:11:04] ==== PPT export end ====
+[2026/12/08 周二 10:11:04.53] ppt export exit code=0 
+[2026/12/08 周二 10:11:04.53] starting file server on 8080 
+[2026-12-08 10:11:04] ==============================================
+[2026-12-08 10:11:04] 文件服务已启动（端口 8080）
+[2026-12-08 10:11:04] 本机访问:   http://localhost:8080/
+[2026-12-08 10:11:04] 内网同事请访问:
+[2026-12-08 10:11:04]     http://192.168.43.5:8080/
+[2026-12-08 10:11:04] 按 Ctrl+C 停止服务
+[2026-12-08 10:11:04] ==============================================
+[2026-12-08 10:11:04] 已打开系统默认浏览器: http://localhost:8080/
+[2026-12-08 10:11:06] 访问 ::1 GET / -> 200 (index.html)
+[2026-12-08 10:11:06] 访问 ::1 GET /favicon.ico -> 404
