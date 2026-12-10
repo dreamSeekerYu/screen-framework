@@ -12,6 +12,8 @@ import path from 'node:path'
  * 2. 删除收敛前遗留在 dist 根目录的旧脚本（convert.cjs / pptConvert.ps1 / pullFiles.cjs /
  *    server.cjs / run_log.txt）——它们已统一收敛到 scripts/ 目录，避免 --no-emptyOutDir
  *    构建时新旧两套同时出现、根目录显得凌乱。
+ * 3. 清空 dist/scripts/run_log.txt：运行日志含开发机路径、IP 访问记录等，
+ *    不应随 dist 分发给同事；保留空文件，运行时脚本以追加方式继续写入。
  * 注意：本插件只操作 dist，绝不触碰 public 下的源文件。
  */
 function emptyDistAssetDirs() {
@@ -31,6 +33,14 @@ function emptyDistAssetDirs() {
         } catch (e) {
           this.warn(`[empty-dist-asset-dirs] 删除 dist/${name} 失败: ${e.message}`)
         }
+      }
+      // 清空 dist 运行日志（保留空文件供脚本追加写入）
+      const runLog = path.resolve(distDir, 'scripts/run_log.txt')
+      try {
+        fs.mkdirSync(path.dirname(runLog), { recursive: true })
+        fs.writeFileSync(runLog, '')
+      } catch (e) {
+        this.warn(`[empty-dist-asset-dirs] 清空 dist/scripts/run_log.txt 失败: ${e.message}`)
       }
       for (const name of dirs) {
         const target = path.resolve(distDir, name)

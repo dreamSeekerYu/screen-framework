@@ -25,10 +25,13 @@ const os = require('os');
 const child = require('child_process');
 
 const ROOT = process.cwd(); // 静态服务根目录 = public 根（data/img/excal/ppt 在此）
-const PORT = parseInt(process.argv[2], 10) || 8080;
+// 端口可能被占用：重复双击时复用已有服务，被其他程序占用时自动顺延，故用 let
+let PORT = parseInt(process.argv[2], 10) || 8080;
 const LOG_FILE = path.join(__dirname, 'run_log.txt'); // 日志跟随脚本所在 scripts 目录
 // 工具导航首页：刻意不叫 index.html，避免 Vite 构建时 public/index.html 覆盖应用入口
 const TOOL_INDEX = 'index.html';
+// kiosk 浏览器使用独立 user-data-dir：关闭时据此精确匹配进程，避免误杀其他浏览器窗口
+const KIOSK_PROFILE_KEY = 'screen-kiosk-profile';
 
 // 写日志：屏幕 + run_log.txt
 function nowStr() {
@@ -118,13 +121,41 @@ function ensureIndexHtml() {
   try { fs.writeFileSync(idx, html); console.log('  已自动生成工具导航首页 ' + TOOL_INDEX); } catch (e) {}
 }
 
-const server = http.createServer((req, res) => {
+function requestHandler(req, res) {
   let urlPath;
   try { urlPath = decodeURIComponent(req.url.split('?')[0]); }
   catch (e) { res.writeHead(400); res.end('Bad request'); return; }
+  const finish = (code) => slog('访问 ' + req.socket.remoteAddress + ' ' + req.method + ' ' + urlPath + ' -> ' + code);
+
+  // 关闭大屏浏览器：只接受本机 POST，避免内网其他机器误触
+  if (urlPath === '/__close_browser') {
+    const remote = req.socket.remoteAddress || '';
+    const isLocal = remote === '127.0.0.1' || remote === '::1' || remote === '::ffff:127.0.0.1';
+    if (!isLocal || req.method !== 'POST') {
+      res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('Forbidden');
+      finish(403);
+      return;
+    }
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+    res.end('{"ok":true}');
+    slog('收到关闭浏览器请求');
+    // 让响应先回到页面，再终止浏览器进程
+    setTimeout(closeKioskBrowser, 120);
+    return;
+  }
+
+  // 健康检查：供启动时判断端口上是否已有本服务在运行（仅本机）
+  if (urlPath === '/__ping') {
+    const remote = req.socket.remoteAddress || '';
+    const isLocal = remote === '127.0.0.1' || remote === '::1' || remote === '::ffff:127.0.0.1';
+    res.writeHead(isLocal ? 200 : 403, { 'Content-Type': 'application/json; charset=utf-8' });
+    res.end(isLocal ? '{"app":"screen-static-server"}' : '{"error":"Forbidden"}');
+    return;
+  }
+
   // 防目录穿越：把 ../ 之类路径限制在服务根目录内
   const fp = safeJoin(ROOT, urlPath);
-  const finish = (code) => slog('访问 ' + req.socket.remoteAddress + ' ' + req.method + ' ' + urlPath + ' -> ' + code);
   if (!fp) { res.writeHead(403); res.end('Forbidden'); finish(403); return; }
   let st;
   try { st = fs.statSync(fp); }
@@ -175,7 +206,7 @@ const server = http.createServer((req, res) => {
   });
   fs.createReadStream(fp).pipe(res);
   finish(200 + ' ' + (st.size / 1024).toFixed(0) + 'KB');
-});
+}
 
 function localIPs() {
   const out = [];
@@ -186,6 +217,29 @@ function localIPs() {
     }
   }
   return out;
+}
+
+// 关闭本服务拉起的 kiosk 浏览器。
+// 前端 window.close() 受浏览器安全策略限制，只能关脚本自己打开的窗口，
+// 对 --kiosk 直接启动的页面无效，因此由服务按独立 profile 精确终止浏览器进程。
+function closeKioskBrowser() {
+  if (process.platform !== 'win32') {
+    slog('当前平台不支持自动关闭浏览器，请手动关闭');
+    return;
+  }
+  const ps = [
+    '$procs = Get-CimInstance Win32_Process | Where-Object {',
+    "  ($_.Name -eq 'chrome.exe' -or $_.Name -eq 'msedge.exe') -and",
+    "  $_.CommandLine -like '*" + KIOSK_PROFILE_KEY + "*'",
+    '};',
+    'foreach ($p in $procs) { Stop-Process -Id $p.ProcessId -Force -ErrorAction SilentlyContinue }'
+  ].join(' ');
+  try {
+    child.exec('powershell -NoProfile -ExecutionPolicy Bypass -Command "' + ps + '"', { stdio: 'ignore' });
+    slog('已发送关闭 kiosk 浏览器命令（匹配 ' + KIOSK_PROFILE_KEY + '）');
+  } catch (e) {
+    slog('关闭 kiosk 浏览器失败: ' + e.message);
+  }
 }
 
 // 自动打开浏览器（大屏展台模式）：优先用 Edge/Chrome 的 --kiosk 全屏打开，
@@ -271,7 +325,7 @@ function openBrowser(url) {
 
     if (exe && !noKiosk) {
       // 独立配置目录：确保浏览器已有普通窗口在运行时，--kiosk 仍能独立生效
-      const profile = path.join(os.tmpdir(), 'screen-kiosk-profile');
+      const profile = path.join(os.tmpdir(), KIOSK_PROFILE_KEY);
       const args = '--kiosk --new-window --no-first-run --no-default-browser-check' +
         ' --disable-infobars --disable-session-crashed-bubble' +
         ' --user-data-dir="' + profile + '"';
@@ -294,25 +348,64 @@ function openBrowser(url) {
   }
 }
 
-server.listen(PORT, () => {
-  ensureIndexHtml();
-  slog('==============================================');
-  slog('文件服务已启动（端口 ' + PORT + '）');
-  slog('本机访问:   http://localhost:' + PORT + '/');
-  const ips = localIPs();
-  if (ips.length) {
-    slog('内网同事请访问:');
-    ips.forEach(ip => slog('    http://' + ip + ':' + PORT + '/'));
+function startService(port) {
+  const server = http.createServer((req, res) => requestHandler(req, res));
+  server.on('error', e => {
+    if (e.code !== 'EADDRINUSE') {
+      slog('[错误] ' + e.message);
+      process.exit(1);
+      return;
+    }
+    const next = port + 1;
+    if (port - BASE_PORT >= MAX_PORT_TRY - 1) {
+      slog('[错误] 端口 ' + BASE_PORT + ' ~ ' + port + ' 均被占用（已尝试 ' + MAX_PORT_TRY + ' 个）。');
+      slog('       请关闭占用端口的程序，或把 BAT 最后一行改为其它端口，例如: node scripts\\server.cjs 9090');
+      process.exit(1);
+      return;
+    }
+    slog('[提示] 端口 ' + port + ' 被占用，自动改用 ' + next + ' ...');
+    startService(next);
+  });
+  server.listen(port, () => {
+    PORT = port;
+    ensureIndexHtml();
+    // 自动化测试可用 NO_BROWSER=1 只起服务、不弹浏览器
+    const noBrowser = /^(1|true|yes)$/i.test(process.env.NO_BROWSER || '');
+    slog('==============================================');
+    slog('文件服务已启动（端口 ' + PORT + '）');
+    slog('本机访问:   http://localhost:' + PORT + '/');
+    const ips = localIPs();
+    if (ips.length) {
+      slog('内网同事请访问:');
+      ips.forEach(ip => slog('    http://' + ip + ':' + PORT + '/'));
+    }
+    slog('按 Ctrl+C 停止服务');
+    slog('==============================================');
+    if (!noBrowser) openBrowser('http://localhost:' + PORT + '/');
+  });
+}
+
+// 探测指定端口是否已有本服务在跑：重复双击 bat 时直接复用，不再起第二个服务。
+function pingPort(port) {
+  return new Promise(resolve => {
+    const req = http.get({ host: '127.0.0.1', port, path: '/__ping', timeout: 800 }, res => {
+      let body = '';
+      res.on('data', c => { body += c; });
+      res.on('end', () => resolve(res.statusCode === 200 && body.indexOf('screen-static-server') !== -1));
+    });
+    req.on('error', () => resolve(false));
+    req.on('timeout', () => { req.destroy(); resolve(false); });
+  });
+}
+
+const BASE_PORT = PORT;
+const MAX_PORT_TRY = 20;
+pingPort(BASE_PORT).then(alive => {
+  const noBrowser = /^(1|true|yes)$/i.test(process.env.NO_BROWSER || '');
+  if (alive) {
+    slog('端口 ' + BASE_PORT + ' 已有大屏服务在运行，直接复用，不重复启动。');
+    if (!noBrowser) openBrowser('http://localhost:' + BASE_PORT + '/');
+    return;
   }
-  slog('按 Ctrl+C 停止服务');
-  slog('==============================================');
-  openBrowser('http://localhost:' + PORT + '/');
-}).on('error', e => {
-  if (e.code === 'EADDRINUSE') {
-    slog('[错误] 端口 ' + PORT + ' 已被占用。解决方法：');
-    slog('       换一个端口启动，例如把 BAT 最后一行改为: node scripts\server.cjs 9090');
-  } else {
-    slog('[错误] ' + e.message);
-  }
-  process.exit(1);
+  startService(BASE_PORT);
 });

@@ -22,15 +22,26 @@
 </template>
 
 <script setup>
+import { ref } from 'vue'
 import { useFullscreen } from '@/composables/useFullscreen'
 
 // 开发态保持全屏切换能力；构建产物改为关闭浏览器窗口
 const isDev = import.meta.env.DEV
+const BASE = (import.meta.env.BASE_URL || '/').replace(/\/$/, '')
 const { isFullscreen, toggleFullscreen } = useFullscreen()
+const closing = ref(false)
 
 function closeWindow() {
-  // window.close() 只能关闭脚本打开的窗口；对直接输入的地址栏页面多数浏览器会拦截。
-  // 先尝试标准关闭，失败时兜底：跳转空白页后再关闭，覆盖 bat/kiosk 等常见大屏启动方式。
+  if (closing.value) return
+  closing.value = true
+
+  // 关键：window.close() 只能关脚本自己打开的窗口，对 kiosk 启动的大屏页面会被浏览器拦截。
+  // 真正关闭窗口必须由拉起浏览器的本地服务（server.cjs）终止其进程；
+  // 前端仍保留标准关闭与 about:blank 兜底，覆盖非本服务托管的场景。
+  try {
+    fetch(`${BASE}/__close_browser`, { method: 'POST', keepalive: true }).catch(() => {})
+  } catch (e) { /* 非本服务托管时忽略 */ }
+
   try {
     window.close()
   } catch (e) { /* ignore */ }

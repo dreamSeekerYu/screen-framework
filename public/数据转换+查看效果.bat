@@ -117,7 +117,7 @@ echo [%date% %time%] ppt export exit code=!errorlevel! >> scripts\run_log.txt
 echo.
 
 rem ---------- [4/4] file server ----------
-echo [4/4] Starting file server on port 8080 ...
+echo [4/4] Starting file server (base port 8080, auto-fallback if busy) ...
 echo [%date% %time%] starting file server on 8080 >> scripts\run_log.txt
 node scripts\server.cjs 8080
 pause
