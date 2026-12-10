@@ -139,7 +139,7 @@ import WeekProgressList from '@/components/common/WeekProgressList.vue'
 import QualityIssueDetail from '@/components/common/QualityIssueDetail.vue'
 import { parseQualityCloseRate } from '@/utils/parseQualityCloseRate.js'
 import { parseQualityIssues } from '@/utils/parseQualityIssue.js'
-import { weekNoOf, weekToMonth } from '@/utils/period.js'
+import { weekNoOf, weekToMonth, limitPeriods } from '@/utils/period.js'
 import {
   chartC, tooltipStyle, legendStyle, gridStyle, axisStyle, valueAxisStyle, paletteAt,
 } from '@/utils/chartTheme.js'
@@ -183,7 +183,8 @@ onMounted(async () => {
 /* ============ 周期切换（周 / 月），默认选中最新周期 ============ */
 const weekPeriods = computed(() => (issueData.value?.cwList || []).map((w) => `CW${w}`))
 const monthPeriods = computed(() => issueData.value?.monthList || [])
-const periods = computed(() => dimension.value === 'month' ? monthPeriods.value : weekPeriods.value)
+const periods = computed(() => limitPeriods(
+  dimension.value === 'month' ? monthPeriods.value : weekPeriods.value, dimension.value))
 const periodOptions = computed(() => periods.value.map((p) => ({ value: p, label: p })))
 const allLabel = computed(() => dimension.value === 'month' ? '全部月份' : '全部周次')
 const periodLabel = computed(() => selectedPeriod.value === 'all'
@@ -503,7 +504,8 @@ const trendChartOption = computed(() => {
     },
     label: {
       show: true, position: 'top', color: chartC.danger, fontSize: 10, fontWeight: 700,
-      formatter: '{c}%', offsetY: -4,
+      // 100% 满值标签与顶部图例干涉（右轴刻度与 tooltip 已体现），非满值保留标签
+      formatter: p => (p.value != null && p.value < 100) ? `${p.value}%` : '', offsetY: -4,
     },
     z: 6,
   })
@@ -534,8 +536,8 @@ const trendChartOption = computed(() => {
         return html
       },
     }),
-    legend: legendStyle({ top: 0, right: 8, data: [...CLOSE_FIELDS.map(f => f.label), '按期闭环率'] }),
-    grid: gridStyle({ top: 34, right: 28, bottom: 4, left: 8, containLabel: true }),
+    legend: legendStyle({ top: 0, left: 'center', data: [...CLOSE_FIELDS.map(f => f.label), '按期闭环率'] }),
+    grid: gridStyle({ top: 48, right: 28, bottom: 4, left: 8, containLabel: true }),
     xAxis: {
       type: 'category', data: points.map(p => p.label), ...axisStyle(),
       axisLabel: { color: chartC.textMuted, fontSize: 10, interval: 0 },

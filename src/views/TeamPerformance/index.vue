@@ -143,6 +143,7 @@ import {
   gridStyle, barGradient, pieItemStyle, paletteAt,
 } from '@/utils/chartTheme.js'
 import { escapeHtml } from '@/utils/html.js'
+import { limitPeriods } from '@/utils/period.js'
 
 const loading = ref(true)
 const error = ref('')
@@ -184,7 +185,8 @@ function setDimension(d) {
   selectedPeriod.value = defaultPeriodFor(d)
 }
 
-const periods = computed(() => dimension.value === 'week' ? (model.value?.weeks || []) : (model.value?.months || []))
+const periods = computed(() => limitPeriods(
+  dimension.value === 'week' ? (model.value?.weeks || []) : (model.value?.months || []), dimension.value))
 const periodOptions = computed(() => periods.value.map(p => ({ value: p.key, label: p.label })))
 const allLabel = computed(() => dimension.value === 'week' ? '全部周次' : '全部月份')
 const allDetailRecords = computed(() => model.value?.records || [])

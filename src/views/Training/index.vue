@@ -141,6 +141,7 @@ import {
 } from '@/utils/chartTheme.js'
 import { escapeHtml } from '@/utils/html.js'
 import { buildSummaryTrendOption } from '@/utils/summaryTrend.js'
+import { limitPeriods } from '@/utils/period.js'
 import { useThemeStore } from '@/stores/theme.js'
 
 const themeStore = useThemeStore()
@@ -226,7 +227,8 @@ function setDimension(d) {
   selectedPeriod.value = defaultPeriodFor(d)
 }
 
-const periods = computed(() => dimension.value === 'week' ? (model.value?.weeks || []) : (model.value?.months || []))
+const periods = computed(() => limitPeriods(
+  dimension.value === 'week' ? (model.value?.weeks || []) : (model.value?.months || []), dimension.value))
 const periodSelectOptions = computed(() => periods.value.map(p => ({ value: p.key, label: p.label })))
 const allLabel = computed(() => dimension.value === 'week' ? '全部周次' : '全部月份')
 const periodLabel = computed(() => {

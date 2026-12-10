@@ -131,6 +131,7 @@ import {
   gridStyle, barGradient, areaGradient, paletteAt, lineStyle, pieItemStyle,
 } from '@/utils/chartTheme.js'
 import { escapeHtml } from '@/utils/html.js'
+import { limitPeriods } from '@/utils/period.js'
 
 const loading = ref(true)
 const error = ref('')
@@ -178,9 +179,9 @@ function setDimension(d) {
 
 const fullPeriods = computed(() => weeklyBlindPeriods(fullModel.value, dimension.value))
 const topPeriods = computed(() => dimension.value === 'week' ? (topModel.value?.weeks || []) : (topModel.value?.months || []))
-const periodOptions = computed(() => [...fullPeriods.value].reverse()
+const periodOptions = computed(() => limitPeriods([...fullPeriods.value].reverse(), dimension.value)
   .map((p) => ({ value: p.key, label: p.label })))
-const topPeriodOptions = computed(() => [...topPeriods.value].reverse())
+const topPeriodOptions = computed(() => limitPeriods([...topPeriods.value].reverse(), dimension.value))
 const currentLabel = computed(() => period.value === 'all'
   ? '全部周期'
   : (fullPeriods.value.find(p => p.key === period.value)?.label

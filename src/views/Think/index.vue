@@ -183,6 +183,7 @@ import {
 import { loadSheet } from '@/utils/dataLoader.js'
 import { parseWeeklyThink } from '@/utils/parseWeeklyThink.js'
 import { getCssVar } from '@/utils/color.js'
+import { limitPeriods } from '@/utils/period.js'
 import { escapeHtml } from '@/utils/html.js'
 import { useThemeStore } from '@/stores/theme'
 
@@ -242,7 +243,7 @@ onMounted(async () => {
 const periods = computed(() => {
   const p = parsed.value
   if (!p) return []
-  return dimension.value === 'month' ? p.months : p.weeks
+  return limitPeriods(dimension.value === 'month' ? p.months : p.weeks, dimension.value)
 })
 const periodOptions = computed(() => periods.value.map((w) => ({
   value: w.week || w.month,
@@ -373,7 +374,9 @@ const trendOption = computed(() => {
         smooth: true, symbol: 'circle', symbolSize: 7,
         lineStyle: lineStyle(chartC.warning, { width: 2.5 }),
         itemStyle: { color: chartC.warning, borderWidth: 2, borderColor: chartC.cardBg },
-        label: { show: true, position: 'top', color: chartC.warning, fontSize: 10, fontWeight: 700, formatter: '{c}%' },
+        // 100% 满值标签隐藏，避免与顶部图例干涉（右轴 % 刻度仍体现）
+        label: { show: true, position: 'top', color: chartC.warning, fontSize: 10, fontWeight: 700,
+          formatter: p => (p.value != null && p.value < 100) ? `${p.value}%` : '' },
         emphasis: { focus: 'series' },
       },
     ],

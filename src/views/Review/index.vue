@@ -108,6 +108,7 @@ import BaseChart from '@/components/chart/BaseChart.vue'
 import ReviewDetail from './ReviewDetail.vue'
 import { loadData } from '@/utils/dataLoader.js'
 import { parseReview, statsForPeriod, reviewTrend } from '@/utils/parseReview.js'
+import { limitPeriods } from '@/utils/period.js'
 import {
   parseWeeklyDefect, weeklyDefectPeriods, weeklyDefectStats, weeklyDefectTrend,
 } from '@/utils/parseWeeklyDefect.js'
@@ -163,9 +164,9 @@ function setDimension(d) {
 
 const fullPeriods = computed(() => weeklyDefectPeriods(fullModel.value, dimension.value))
 const topPeriods = computed(() => dimension.value === 'week' ? (topModel.value?.weeks || []) : (topModel.value?.months || []))
-const periodOptions = computed(() => [...fullPeriods.value].reverse()
+const periodOptions = computed(() => limitPeriods([...fullPeriods.value].reverse(), dimension.value)
   .map((p) => ({ value: p.key, label: p.label })))
-const topPeriodOptions = computed(() => [...topPeriods.value].reverse())
+const topPeriodOptions = computed(() => limitPeriods([...topPeriods.value].reverse(), dimension.value))
 const currentLabel = computed(() => period.value === 'all'
   ? '全部周期'
   : (fullPeriods.value.find(p => p.key === period.value)?.label

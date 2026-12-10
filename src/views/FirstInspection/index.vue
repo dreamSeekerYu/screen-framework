@@ -103,6 +103,7 @@ import FirstInspectionDetail from './FirstInspectionDetail.vue'
 import { loadData } from '@/utils/dataLoader.js'
 import { escapeHtml } from '@/utils/html.js'
 import { parseFirstInspection, statsForPeriod } from '@/utils/parseFirstInspection.js'
+import { limitPeriods } from '@/utils/period.js'
 import {
   parseWeeklyInspection, weeklyPeriods, weeklyStats, weeklyTrend,
 } from '@/utils/parseWeeklyInspection.js'
@@ -158,10 +159,10 @@ function setDimension(d) {
 
 const fullPeriods = computed(() => weeklyPeriods(fullModel.value, dimension.value))
 const topPeriods = computed(() => dimension.value === 'week' ? (topModel.value?.weeks || []) : (topModel.value?.months || []))
-/** 下拉就近原则：近期在上、远期在下（数据源仍保持升序，供默认取最新周期使用） */
-const periodOptions = computed(() => [...fullPeriods.value].reverse()
+/** 下拉就近原则：近期在上、远期在下（数据源仍保持升序，供默认取最新周期使用）；收敛至最近 14 周 / 10 月 */
+const periodOptions = computed(() => limitPeriods([...fullPeriods.value].reverse(), dimension.value)
   .map((p) => ({ value: p.key, label: p.label })))
-const topPeriodOptions = computed(() => [...topPeriods.value].reverse())
+const topPeriodOptions = computed(() => limitPeriods([...topPeriods.value].reverse(), dimension.value))
 const currentLabel = computed(() => period.value === 'all'
   ? '全部周期'
   : (fullPeriods.value.find(p => p.key === period.value)?.label

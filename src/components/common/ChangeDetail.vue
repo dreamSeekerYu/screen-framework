@@ -112,7 +112,7 @@
 import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import RichText from './RichText.vue'
 import PeriodSelect from './PeriodSelect.vue'
-import { weekNoOf } from '@/utils/period.js'
+import { weekNoOf, limitPeriods } from '@/utils/period.js'
 
 const props = defineProps({
   modelValue: { type: Boolean, default: false },
@@ -132,9 +132,12 @@ const activeType = ref('')
 const activeIndex = ref(0)
 const tableWrapRef = ref(null)
 
-const weekPeriods = computed(() => [...new Set(props.items.map(it => it.week).filter(Boolean))]
-  .sort((a, b) => weekNoOf(a) - weekNoOf(b)))
-const monthPeriods = computed(() => [...new Set(props.items.map(it => it.month).filter(Boolean))].sort())
+// 升序数据源反转收敛为「最新在前 + 最多 14 周 / 10 月」
+const weekPeriods = computed(() => limitPeriods(
+  [...new Set(props.items.map(it => it.week).filter(Boolean))]
+    .sort((a, b) => weekNoOf(a) - weekNoOf(b)).reverse(), 'week'))
+const monthPeriods = computed(() => limitPeriods(
+  [...new Set(props.items.map(it => it.month).filter(Boolean))].sort().reverse(), 'month'))
 const periodOptions = computed(() => (props.dimension === 'month' ? monthPeriods.value : weekPeriods.value)
   .map(p => ({ value: p, label: p })))
 const allLabel = computed(() => props.dimension === 'month' ? '全部月份' : '全部周次')
@@ -148,7 +151,7 @@ function defaultPeriodKey() {
   if (props.initialPeriod && props.initialPeriod !== 'all' && keys.includes(props.initialPeriod)) {
     return props.initialPeriod
   }
-  return keys[keys.length - 1] || 'all'
+  return keys[0] || 'all'
 }
 const factoryList = computed(() => {
   return [...new Set(props.items.map((it) => it.factory).filter(Boolean))].sort()

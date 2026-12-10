@@ -130,7 +130,7 @@ import BaseChart from '@/components/chart/BaseChart.vue'
 import WeeklyPlanDetail from '@/components/common/WeeklyPlanDetail.vue'
 import { loadSheet } from '@/utils/dataLoader.js'
 import { parseWeeklyPlan, STATUS } from '@/utils/parseWeeklyPlan.js'
-import { weekNoOf, weekToMonth } from '@/utils/period.js'
+import { weekNoOf, weekToMonth, limitPeriods } from '@/utils/period.js'
 import {
   chartC, axisStyle, valueAxisStyle, tooltipStyle, legendStyle, gridStyle, pieItemStyle,
   barGradient, lineStyle,
@@ -181,7 +181,7 @@ const monthPeriods = computed(() => {
 })
 const allPeriod = computed(() => makePeriod('全部周期', weeks.value.flatMap((w) => w.items)))
 const periods = computed(() => {
-  const list = dimension.value === 'month' ? monthPeriods.value : weeks.value
+  const list = limitPeriods(dimension.value === 'month' ? monthPeriods.value : weeks.value, dimension.value)
   return list.length ? [...list, allPeriod.value] : []
 })
 const periodOptions = computed(() => periods.value.map((p) => ({ value: p.title, label: p.title })))
@@ -308,7 +308,9 @@ const trendOption = computed(() => {
         smooth: true, symbol: 'circle', symbolSize: 7,
         lineStyle: lineStyle(chartC.warning, { width: 2.5 }),
         itemStyle: { color: chartC.warning, borderWidth: 2, borderColor: chartC.cardBg },
-        label: { show: true, position: 'top', color: chartC.warning, fontSize: 10, fontWeight: 700, formatter: '{c}%' },
+        // 100% 满值标签隐藏，避免与顶部图例干涉（右轴 % 刻度仍体现）
+        label: { show: true, position: 'top', color: chartC.warning, fontSize: 10, fontWeight: 700,
+          formatter: p => (p.value != null && p.value < 100) ? `${p.value}%` : '' },
         emphasis: { focus: 'series' },
       },
     ],

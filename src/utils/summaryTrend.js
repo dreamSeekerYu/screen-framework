@@ -45,7 +45,8 @@ export function buildSummaryTrendOption({ points = [], totalName = '总量', don
   })
 
   return {
-    grid: gridStyle({ top: 34, right: 14, bottom: 4, left: 4 }),
+    // boundaryGap:false 首尾类目点贴边，右侧留 32px 防止末尾周期标签被裁切
+    grid: gridStyle({ top: 34, right: 32, bottom: 4, left: 4 }),
     tooltip: tooltipStyle({
       trigger: 'axis',
       axisPointer: { type: 'line' },

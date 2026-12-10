@@ -126,6 +126,7 @@ import ChangeDetail from '@/components/common/ChangeDetail.vue'
 import { loadChanges } from '@/utils/parseChange.js'
 import { chartC, tooltipStyle, legendStyle, gridStyle, axisStyle, valueAxisStyle } from '@/utils/chartTheme.js'
 import { escapeHtml } from '@/utils/html.js'
+import { limitPeriods } from '@/utils/period.js'
 
 const loading = ref(true)
 const error = ref('')
@@ -148,15 +149,18 @@ onMounted(async () => {
 const dimension = ref('week')
 const selectedPeriod = ref('')
 
+// 解析器按时间升序返回，这里反转收敛为「最新在前 + 最多 14 周 / 10 月」
 const periods = computed(() => data.value
-  ? (dimension.value === 'month' ? data.value.months : data.value.weeks)
+  ? limitPeriods([...(dimension.value === 'month' ? data.value.months : data.value.weeks)].reverse(), dimension.value)
   : [])
 const periodOptions = computed(() => periods.value.map((p) => ({ value: p, label: p })))
 const allLabel = computed(() => dimension.value === 'month' ? '全部月份' : '全部周次')
 
 function defaultPeriodFor(d) {
-  const list = d === 'month' ? data.value?.months : data.value?.weeks
-  return list?.[list?.length - 1] || ''
+  const list = d === 'month'
+    ? limitPeriods([...(data.value?.months || [])].reverse(), d)
+    : limitPeriods([...(data.value?.weeks || [])].reverse(), d)
+  return list[0] || ''
 }
 function setDimension(d) {
   if (d === dimension.value) return

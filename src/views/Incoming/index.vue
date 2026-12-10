@@ -345,6 +345,7 @@ import {
 } from '@/utils/chartTheme.js'
 import { showLabel } from '@/utils/chartOption.js'
 import { escapeHtml } from '@/utils/html.js'
+import { limitPeriods } from '@/utils/period.js'
 
 const loading = ref(true)
 const error = ref('')
@@ -372,13 +373,14 @@ const riskStatusClass = s => (/已完成|已关闭|已赔付/.test(s || '') ? 'i
 const ppmLevel = p => p > 5 ? 'is-danger' : p >= 2 ? 'is-warn' : 'is-ok'
 
 function defaultPeriodFor(d) {
-  const list = d === 'week' ? model.value?.weeks : model.value?.months
-  if (!list?.length) return 'all'
+  const list = limitPeriods(d === 'week' ? (model.value?.weeks || []) : (model.value?.months || []), d)
+  if (!list.length) return 'all'
   const withTop = list.find(p => (p.stats?.totalCount || 0) > 0)
   if (withTop) return withTop.key
   const withVolume = list.find(p => (p.volume?.totalQty || 0) > 0)
   return withVolume?.key || list[0].key
 }
+
 
 onMounted(async () => {
   try {
@@ -407,7 +409,8 @@ function setDimension(d) {
   selectedPeriod.value = defaultPeriodFor(d)
 }
 
-const periods = computed(() => dimension.value === 'week' ? (model.value?.weeks || []) : (model.value?.months || []))
+const periods = computed(() => limitPeriods(
+  dimension.value === 'week' ? (model.value?.weeks || []) : (model.value?.months || []), dimension.value))
 const periodSelectOptions = computed(() => periods.value.map(p => ({ value: p.key, label: p.label })))
 const allLabel = computed(() => dimension.value === 'week' ? '全部周次' : '全部月份')
 const periodLabel = computed(() => {
@@ -729,7 +732,8 @@ const trendOpt = computed(() => {
   const ps = [...periods.value].sort((a, b) => (a.no || 0) - (b.no || 0))
   return {
     tooltip: tooltipStyle({ trigger: 'axis' }),
-    legend: legendStyle({ data: ['其他来料不良', '电芯不良', '综合良率', '电芯PPM'], top: 0 }),
+    legend: legendStyle({ data: ['其他来料不良', '电芯不良', '综合良率', '电芯PPM'], top: 0, left: 'center' }),
+    // boundaryGap:false 末尾周期标签贴边，右侧留 52px 防止裁切
     grid: gridStyle({ top: 34, right: 52, bottom: 4, left: 4 }),
     xAxis: { type: 'category', boundaryGap: false, data: ps.map(p => p.label), ...axisStyle() },
     yAxis: [

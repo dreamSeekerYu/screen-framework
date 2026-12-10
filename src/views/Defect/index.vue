@@ -161,7 +161,12 @@ function setDimension(d) {
   selectedPeriod.value = defaultPeriodFor(d)
 }
 
-const periods = computed(() => dimension.value === 'week' ? (model.value?.weeks || []) : (model.value?.months || []))
+/** 周期收敛：下拉与图表最多展示最近 14 周 / 10 月（列表本身最新在前，取前 N 项即为最近 N 期） */
+const PERIOD_LIMIT = { week: 14, month: 10 }
+const periods = computed(() => {
+  const all = dimension.value === 'week' ? (model.value?.weeks || []) : (model.value?.months || [])
+  return all.slice(0, PERIOD_LIMIT[dimension.value])
+})
 const periodSelectOptions = computed(() => periods.value.map(p => ({ value: p.key, label: p.label })))
 const allLabel = computed(() => dimension.value === 'week' ? '全部周次' : '全部月份')
 const labels = computed(() => model.value?.labels || {})
@@ -320,8 +325,11 @@ const lineBarOpt = computed(() => {
   }
 })
 
+/** 趋势图 X 轴按时间先后（旧→新）；周期列表本身保持倒序以让下拉默认选中最新 */
+const trendPeriods = computed(() => [...periods.value].reverse())
+
 const trendOpt = computed(() => {
-  const ps = periods.value
+  const ps = trendPeriods.value
   const values = ps.map(p => p.stats.totalQty)
   return {
     tooltip: tooltipStyle({ trigger: 'axis', axisPointer: { type: 'shadow' } }),
@@ -351,7 +359,7 @@ const topLines = computed(() => {
 })
 
 const lineTrendOpt = computed(() => {
-  const ps = periods.value
+  const ps = trendPeriods.value
   const series = topLines.value.map((name, i) => {
     const color = paletteAt(i)
     return {
@@ -371,7 +379,8 @@ const lineTrendOpt = computed(() => {
   return {
     tooltip: tooltipStyle({ trigger: 'axis' }),
     legend: legendStyle({ type: 'scroll', data: topLines.value, top: 0 }),
-    grid: gridStyle({ top: 34, right: 12, bottom: 4, left: 4 }),
+    // boundaryGap:false 时首尾类目点贴齐网格边缘，右侧留 32px 防止末尾周期标签被裁切
+    grid: gridStyle({ top: 34, right: 32, bottom: 4, left: 4 }),
     xAxis: { type: 'category', boundaryGap: false, data: ps.map(p => p.label), ...axisStyle() },
     yAxis: { type: 'value', name: '件', ...valueAxisStyle() },
     series,

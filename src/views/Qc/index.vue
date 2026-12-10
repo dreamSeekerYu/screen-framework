@@ -427,8 +427,9 @@ const leaveRateOpt = computed(() => {
           `<br/>总人数：${t.total[i]} 人　离职：${t.leave[i]} 人`
       },
     }),
-    legend: legendStyle({ top: 0, right: 8, data: ['离职率', '目标'] }),
-    grid: gridStyle({ top: 34 }),
+    legend: legendStyle({ top: 0, left: 'center', data: ['离职率', '目标'] }),
+    // boundaryGap:false 末尾周期标签贴边，右侧留 32px 防止裁切
+    grid: gridStyle({ top: 34, right: 32 }),
     xAxis: { type: 'category', data: t.weeks, boundaryGap: false, ...axisStyle() },
     yAxis: {
       type: 'value', min: 0, max: yMax,
