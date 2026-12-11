@@ -36,11 +36,12 @@
 
         <!-- ============ 总览 ============ -->
         <template v-if="activeTab === 'overview'">
-          <StatCardRow :gap="12" :min-card-width="180" :max-card-width="420">
+          <StatCardRow :gap="12" :min-card-width="180" :max-card-width="900">
             <StatCard v-for="(c, i) in kpiCards" :key="i"
                       :theme="c.theme" :status="c.status" :title="c.title" :value="c.value"
                       :unit="c.unit" :sub-title="c.subTitle" :icon-type="c.iconType" :trend="c.trend"
                       :trend-type="c.trendType" :trend-label="c.trendLabel"
+                      :style="c.flex ? { flex: c.flex } : undefined"
                       :count-up="true" animated :animation-delay="i * 70" />
           </StatCardRow>
 
@@ -126,10 +127,11 @@
         <template v-else-if="activeTab === 'workshop'">
           <div class="inc-subbar">
             <div class="inc-subtabs">
+              <button :class="{ active: activeWorkshop === 'all' }" @click="activeWorkshop = 'all'" title="本期不良数">全部车间<em>{{ workshopTotalQty }}</em></button>
               <button v-for="w in workshopTabs" :key="w.name" :class="{ active: activeWorkshop === w.name }"
-                      @click="activeWorkshop = w.name">{{ w.name }}<em>{{ w.qty }}</em></button>
+                      @click="activeWorkshop = w.name" title="本期不良数">{{ w.name }}<em>{{ w.qty }}</em></button>
             </div>
-            <span class="inc-subhint">{{ periodLabel }} · 其他来料汇总（全量口径）</span>
+            <span class="inc-subhint">{{ periodLabel }} · 其他来料汇总（全量口径）· 子 Tab 数字为本期不良数</span>
           </div>
           <StatCardRow :gap="12" :min-card-width="180" :max-card-width="420">
             <StatCard v-for="(c, i) in wsKpis" :key="i"
@@ -139,7 +141,7 @@
           </StatCardRow>
           <div class="inc-grid inc-grid--workshop">
             <ScreenCard class="inc inc-ws-trend" :show-corners="false">
-              <template #title><div class="inc-title">{{ activeWorkshop }} · 良率 / 不良数推移</div></template>
+              <template #title><div class="inc-title">{{ activeWorkshopLabel }} · 良率 / 不良数推移</div></template>
               <template #subTitle><div class="inc-sub">含目标线 · {{ dimension === 'week' ? '各周次' : '各月份' }}</div></template>
               <BaseChart :option="wsYieldOpt" class="inc-chart" />
             </ScreenCard>
@@ -154,7 +156,7 @@
               <BaseChart :option="wsStatusOpt" class="inc-chart" />
             </ScreenCard>
             <ScreenCard class="inc inc-ws-table" :show-corners="false">
-              <template #title><div class="inc-title">{{ activeWorkshop }} · 来料不良问题明细</div></template>
+              <template #title><div class="inc-title">{{ activeWorkshopLabel }} · 来料不良问题明细</div></template>
               <template #subTitle><div class="inc-sub">TOP 重点问题 · 点击行查看详情</div></template>
               <template #extra>
                 <StatusTag type="info" effect="light" size="small" :text="`${wsRecords.length} 条`" round />
@@ -359,10 +361,10 @@ const activeWorkshop = ref('')
 const activeCell = ref('all')
 
 const tabDefs = computed(() => [
-  { key: 'overview', label: '总览驾驶舱', icon: '📊', count: kpiCards.value.length },
-  { key: 'workshop', label: '集成车间详情', icon: '🏭', count: workshopTabs.value.length },
-  { key: 'cell', label: '电芯质量专题', icon: '🔋', count: cellTabOptions.value.length },
-  { key: 'trace', label: '追溯闭环与索赔', icon: '🔍', count: claimRows.value.length },
+  { key: 'overview', label: '总览', icon: '📊', count: kpiCards.value.length },
+  { key: 'workshop', label: '常规物料', icon: '🏭', count: workshopTabs.value.length },
+  { key: 'cell', label: '电芯专题', icon: '🔋', count: cellTabOptions.value.length },
+  { key: 'trace', label: '索赔专题', icon: '🔍', count: claimRows.value.length },
 ])
 
 const factColors = [chartC.primary, chartC.info, chartC.warning, chartC.success, chartC.danger, chartC.accent]
@@ -390,10 +392,8 @@ async function fetchPageData() {
     ])
     model.value = parseIncoming(issueRaw.sheets || [], claimRaw.sheets || [])
     selectedPeriod.value = defaultPeriodFor(dimension.value)
-    // 优先选「本期有 TOP 记录」的全量高发车间，避免默认落在无明细的车间上
-    const withTop = workshopTabs.value.find(w => (stats.value.workshopDist || [])
-      .some(x => x.name === w.name && x.count > 0))
-    activeWorkshop.value = withTop?.name || volume.value.topWorkshop?.name || workshopTabs.value[0]?.name || ''
+    // 默认「全部车间」，一览全量汇总；也可点具体车间下钻
+    activeWorkshop.value = 'all'
     await nextTick()
     window.dispatchEvent(new Event('resize'))
   } catch (e) {
@@ -402,7 +402,13 @@ async function fetchPageData() {
     loading.value = false
   }
 }
-onMounted(fetchPageData)
+onMounted(() => {
+  // 支持 ?tab=workshop 直达指定子页（hash 路由下参数在 hash 内）
+  const hashQuery = (window.location.hash.split('?')[1] || '')
+  const t = new URLSearchParams(hashQuery || window.location.search.slice(1)).get('tab')
+  if (t && ['overview', 'workshop', 'cell', 'trace'].includes(t)) activeTab.value = t
+  fetchPageData()
+})
 
 function setDimension(d) {
   if (dimension.value === d) return
@@ -431,7 +437,8 @@ const volume = computed(() => stats.value.volume || {
 // 周/月切换或改周期后，车间子 Tab 可能变化；及时把选中项落到新周期有数据的车间
 watch([dimension, selectedPeriod], () => {
   const names = (volume.value.workshopDist || []).filter(w => w.qty > 0).map(w => w.name)
-  if (names.length && !names.includes(activeWorkshop.value)) activeWorkshop.value = names[0]
+  if (activeWorkshop.value === 'all') return
+  if (names.length && !names.includes(activeWorkshop.value)) activeWorkshop.value = 'all'
 })
 const defectTypeDist = computed(() => stats.value.defectTypeDist || [])
 const periodRecords = computed(() => {
@@ -464,20 +471,22 @@ const kpiCards = computed(() => {
   const s = stats.value
   const v = volume.value
   const cs = claimStats.value
+  // 四张卡统一等宽（flex:1 1 0），视觉比例一致；副标题各自精简，避免等宽后被省略号截断
   return [
     { theme: 'kpi-side', status: 'danger', title: '来料不良数（全量）', value: v.totalQty, unit: '件',
-      subTitle: `电芯 ${v.cellQty} · 其他 ${v.otherQty} · ${periodLabel.value}`, iconType: 'x_y_up' },
+      subTitle: `电芯 ${v.cellQty} · 其他 ${v.otherQty}`, iconType: 'x_y_up', flex: '1 1 0' },
     { theme: 'kpi-side', status: v.yieldRate >= v.targetYield ? 'success' : 'warning', title: '综合来料良率',
-      value: v.yieldRate || '—', unit: '%', subTitle: `全量加权 · 目标 ${v.targetYield || '—'}%`, iconType: 'right' },
-    { theme: 'kpi-side', status: 'info', title: '电芯综合 PPM', value: v.cellPpm || v.ppm, unit: '',
-      subTitle: `投入 ${v.totalInput ? (v.totalInput / 1e4).toFixed(0) + '万' : '—'} · 目标 ≤ 5`, iconType: 'x_y_up' },
-    { theme: 'kpi-side', status: v.cellPassRate >= 80 ? 'success' : 'warning', title: '电芯指标达标率',
-      value: v.cellPassRate || 0, unit: '%', subTitle: '按电芯汇总合格判定', iconType: 'right' },
+    value: v.yieldRate || '—', unit: '%', subTitle: `目标 ${v.targetYield || '—'}%`, iconType: 'right',
+    flex: '1 1 0' },
+    // { theme: 'kpi-side', status: 'info', title: '电芯综合 PPM', value: v.cellPpm || v.ppm, unit: '',
+    //   subTitle: `目标 ≤ 5`, iconType: 'x_y_up' },
+    // { theme: 'kpi-side', status: v.cellPassRate >= 80 ? 'success' : 'warning', title: '电芯指标达标率',
+    //   value: v.cellPassRate || 0, unit: '%', subTitle: '按电芯汇总合格判定', iconType: 'right' },
     { theme: 'kpi-side', status: 'primary', title: 'TOP 问题记录', value: s.totalCount, unit: '条',
-      subTitle: `电芯 ${s.cellCount} · 其他 ${s.otherCount} · 重点问题台账`, iconType: 'text_card' },
+      subTitle: `电芯 ${s.cellCount} · 其他 ${s.otherCount}`, iconType: 'text_card', flex: '1 1 0' },
     { theme: 'kpi-side', status: cs.amount ? 'danger' : 'success', title: '索赔金额',
       value: cs.amount ? `¥${fmt(cs.amount)}` : 0, unit: '',
-      subTitle: `${cs.count} 件 · ${cs.pendingCount} 件待处理`, iconType: 'warning' },
+      subTitle: `${cs.count} 件 · ${cs.pendingCount} 件待处理`, iconType: 'warning', flex: '1 1 0' },
   ]
 })
 
@@ -527,12 +536,21 @@ const facts = computed(() => {
 
 /* ============ 车间专题 ============ */
 const workshopTabs = computed(() => (volume.value.workshopDist || []).filter(w => w.qty > 0))
-const wsRecords = computed(() => periodRecords.value.filter(r => r.workshop === activeWorkshop.value))
+// 全部车间的本期不良汇总数（与子 Tab 数字同口径）
+const workshopTotalQty = computed(() => workshopTabs.value.reduce((s, w) => s + (Number(w.qty) || 0), 0))
+// 当前车间显示名：all 显示「全部车间」
+const activeWorkshopLabel = computed(() => activeWorkshop.value === 'all' ? '全部车间' : activeWorkshop.value)
+const wsRecords = computed(() => activeWorkshop.value === 'all'
+  ? periodRecords.value
+  : periodRecords.value.filter(r => r.workshop === activeWorkshop.value))
 // 推移图展示全周期趋势（不受单点周期筛选限制），周期选择器只作用于 KPI/明细
 const wsYield = computed(() => workshopYieldSeries(model.value, activeWorkshop.value, dimension.value, 'all'))
 const wsLatest = computed(() => wsYield.value[wsYield.value.length - 1] || null)
 const wsKpis = computed(() => {
-  const w = workshopTabs.value.find(x => x.name === activeWorkshop.value)
+  const isAll = activeWorkshop.value === 'all'
+  const totalQty = isAll
+    ? workshopTotalQty.value
+    : (workshopTabs.value.find(x => x.name === activeWorkshop.value)?.qty || 0)
   const open = wsRecords.value.filter(r => !/已完成|已关闭/.test(r.status || '')).length
   const byProcess = new Map()
   for (const r of wsRecords.value) {
@@ -542,12 +560,12 @@ const wsKpis = computed(() => {
   }
   const top = [...byProcess.entries()].sort((a, b) => b[1] - a[1])[0]
   return [
-    { theme: 'kpi-side', status: 'danger', title: '本期不良数', value: w?.qty || 0, unit: '件',
-      subTitle: `${activeWorkshop.value} · ${periodLabel.value}`, iconType: 'x_y_up' },
+    { theme: 'kpi-side', status: 'danger', title: '本期不良数', value: totalQty, unit: '件',
+      subTitle: `${activeWorkshopLabel.value} · ${periodLabel.value}`, iconType: 'x_y_up' },
     { theme: 'kpi-side', status: wsLatest.value && wsLatest.value.yieldRate >= wsLatest.value.targetRate ? 'success' : 'warning',
       title: '良率 / 批次合格率', value: wsLatest.value?.yieldRate ?? '—', unit: '%',
       subTitle: wsLatest.value ? `目标 ${wsLatest.value.targetRate}% · ${wsLatest.value.label}` : '按指标', iconType: 'right' },
-    { theme: 'kpi-side', status: 'warning', title: '最大单项占比', value: top ? pct(top[1], w?.qty || 0) : '—', unit: '%',
+    { theme: 'kpi-side', status: 'warning', title: '最大单项占比', value: top ? pct(top[1], totalQty) : '—', unit: '%',
       subTitle: top ? `${top[0]} · ${top[1]} 件` : '—', iconType: 'right' },
     { theme: 'kpi-side', status: 'info', title: '物料上线数', value: wsLatest.value?.input || '—', unit: '',
       subTitle: '本期投入 · 全量口径', iconType: 'text_card' },
@@ -635,7 +653,7 @@ const cellKpis = computed(() => {
     { theme: 'kpi-side', status: ratio == null ? 'info' : (ratio <= 0 ? 'success' : 'danger'), title: '环比上期', value: delta, unit: '',
       subTitle: prev ? `${prev.label} PPM ${fmtPpm(prev.ppm)}` : '—', iconType: 'x_y_up' },
     { theme: 'kpi-side', status: ok ? 'success' : 'warning', title: '达标情况', value: current.judged ? (ok ? '达标' : '不达标') : '—', unit: '',
-      subTitle: `目标 PPM ≤ 5 · 达标行 ${current.pass}/${current.judged}`, iconType: 'right' },
+      subTitle: `目标 PPM ≤ 5`, iconType: 'right' },
   ]
 })
 
@@ -879,7 +897,7 @@ const supplierCloseOpt = computed(() => {
 })
 
 const detailTitle = computed(() => ({
-  overview: '集成来料问题明细台账', workshop: `${activeWorkshop.value} · 来料问题明细`,
+  overview: '集成来料问题明细台账', workshop: `${activeWorkshopLabel.value} · 来料问题明细`,
   cell: activeCell.value === 'all' ? '电芯问题明细台账' : `${activeCell.value} 电芯 · 问题明细`,
   trace: '索赔台账与问题追溯',
 })[activeTab.value] || '集成来料问题明细台账')

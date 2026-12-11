@@ -11,21 +11,25 @@
           <span class="cc-val" :class="m.colorClass">{{ m.value }}</span>
         </div>
       </div>
-      <div class="cc-ring" :style="ringStyle">
-        <div class="cc-ring-hole">
-          <span class="cc-ring-num">{{ card.passRate }}%</span>
-          <span class="cc-ring-label">达标率</span>
-        </div>
-      </div>
     </div>
     <div class="cc-spark">
-      <svg viewBox="0 0 100 26" preserveAspectRatio="none" class="cc-spark-svg">
-        <polygon :points="`0,26 ${card.sparkPoints} 100,26`"
-          :fill="`var(--color-${card.sparkColor}-bg)`" opacity="0.5" />
-        <polyline :points="card.sparkPoints" fill="none" stroke-width="1.6"
-          :stroke="`var(--color-${card.sparkColor})`" vector-effect="non-scaling-stroke" />
-      </svg>
-      <span class="cc-spark-label">0KM PPM 走势</span>
+      <div class="cc-spark-chart">
+        <svg viewBox="0 0 100 26" preserveAspectRatio="none" class="cc-spark-svg">
+          <polygon :points="`0,26 ${card.sparkPoints} 100,26`"
+            :fill="`var(--color-${card.sparkColor}-bg)`" opacity="0.5" />
+          <polyline :points="card.sparkPoints" fill="none" stroke-width="1.6"
+            :stroke="`var(--color-${card.sparkColor})`" vector-effect="non-scaling-stroke" />
+        </svg>
+        <span class="cc-spark-label">0KM PPM 走势</span>
+      </div>
+      <div class="cc-ring-wrap">
+        <div class="cc-ring" :style="ringStyle">
+          <div class="cc-ring-hole">
+            <span class="cc-ring-num">{{ card.passRate }}%</span>
+          </div>
+        </div>
+        <span class="cc-ring-label">达标率</span>
+      </div>
     </div>
     <div class="cc-remark">{{ card.remark }}</div>
   </div>

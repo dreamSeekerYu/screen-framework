@@ -476,14 +476,20 @@ const trendChartOption = computed(() => {
       silent: true,
     })
     // 顶部：本期新增（亮色），柱顶标签仅显示本期新增数
+    // 三组柱顶标签做垂直阶梯错开：到期/实际柱常与总数柱等高，同水平线会相互重叠，
+    // 错开后既能保留三组数字，又不会干涉；hideOverlap 作为极端情况的兜底。
     series.push({
       name: f.label,
       type: 'bar', stack: f.key, barWidth: 16,
       data: points.map(r => r[f.key].increment),
       itemStyle: { color: f.color, borderRadius: [3, 3, 0, 0] },
       emphasis: { focus: 'series' },
+      // 三组柱水平紧挨，柱顶各放一个标签时等值标注（+13/+13）会连成一词、互相干涉。
+      // 柱顶只保留"总数"主指标标注；到期/实际的本期新增在 tooltip 中已完整展示
+      // （累计 X · 本期 +N），不再在柱顶重复堆叠。
       label: {
-        show: true, position: 'top', fontSize: 10, fontWeight: 700, color: chartC.text,
+        show: f.key === 'total',
+        position: 'top', fontSize: 11, fontWeight: 700, color: chartC.text,
         formatter: p => {
           const inc = points[p.dataIndex]?.[f.key]?.increment ?? 0
           return inc > 0 ? `+${inc}` : String(inc)

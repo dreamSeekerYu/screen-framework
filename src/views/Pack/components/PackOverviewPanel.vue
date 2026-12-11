@@ -34,9 +34,9 @@
           <template #title>
             <div class="chart-title"><span class="chart-bar"></span>各周期PPM达标情况统计</div>
           </template>
-          <template #subTitle>
+          <!-- <template #subTitle>
             <div class="chart-sub">得分 = 目标/实际×100（封顶100），由数据实时计算</div>
-          </template>
+          </template> -->
           <div class="chart-box-h300">
             <BaseChart :option="radarOption" />
           </div>

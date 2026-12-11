@@ -18,10 +18,17 @@
     <DataState :loading="loading" :error="error" retry @retry="fetchPageData">
       <div class="rv-body">
         <StatCardRow :gap="12" :min-card-width="180" :max-card-width="420">
+          <!-- 开单数/关闭数：与其他卡片同样的左右结构（图标+标题在左，数值在右） -->
+          <StatCard theme="kpi-side" status="cyan" animated
+                    title="开单数/关闭数"
+                    :sub-title="`${currentLabel} · 待关闭 ${fmt(Math.max(0, fullStats.opened - fullStats.closed))} 单`"
+                    icon-type="text_card" unit="单" :count-up="false">
+            <template #value><span class="kpi-side__value">{{ fmt(fullStats.opened) }}<span class="rv-kpi-slash">/</span>{{ fmt(fullStats.closed) }}</span></template>
+          </StatCard>
           <StatCard v-for="(c, i) in mergedKpis" :key="i"
                     :theme="c.theme" :status="c.status" :title="c.title" :value="c.value"
                     :unit="c.unit" :sub-title="c.subTitle" :icon-type="c.iconType"
-                    :count-up="true" animated :animation-delay="i * 70" />
+                    :count-up="true" animated :animation-delay="(i + 1) * 70" />
         </StatCardRow>
 
         <SummaryBar :type="mergedSummary.type" :icon="mergedSummary.icon">
@@ -215,10 +222,6 @@ const mergedKpis = computed(() => {
   const prev = s.prev
   const delta = prev && prev.rate ? (s.rate - prev.rate) * 100 : null
   return [
-    { theme: 'kpi-side', status: 'cyan', title: '开单总数', value: fmt(s.opened), unit: '单',
-      subTitle: `汇总数据 · ${currentLabel.value}`, iconType: 'text_card' },
-    { theme: 'kpi-side', status: 'success', title: '已关闭数', value: fmt(s.closed), unit: '单',
-      subTitle: `待关闭 ${fmt(Math.max(0, s.opened - s.closed))} 单`, iconType: 'ring' },
     { theme: 'kpi-side', status: s.rate >= 0.95 ? 'success' : 'warning', title: '关闭率',
       value: rateText(s.rate), unit: '%', subTitle: '已关闭 / 开单总数', iconType: 'x_y_up' },
     { theme: 'kpi-side', status: delta == null ? 'info' : (delta >= 0 ? 'success' : 'warning'),
@@ -470,6 +473,11 @@ function openDetail() { detailVisible.value = true }
 }
 
 .rv-body { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0; gap: var(--screen-section-gap, 12px); }
+
+/* 开单数/关闭数 卡：沿用 kpi-side 左右结构，仅斜杠做弱化处理 */
+.rv-kpi-slash {
+  margin: 0 3px; font-weight: 400; color: var(--color-text-muted);
+}
 .rv-period-bar { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; }
 .rv-source-group { display: flex; align-items: center; gap: 16px; flex: 1; }
 .rv-source { display: inline-flex; align-items: center; gap: 7px; font-size: 11px; color: var(--color-text-muted);

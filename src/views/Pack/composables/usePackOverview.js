@@ -126,10 +126,17 @@ export function usePackOverview({ packData, insight, a1, a2, a3, m5, m6, riskOf 
     return {
       ...packChartTheme(),
       tooltip: tooltipStyle({ trigger: 'item' }),
-      legend: legendStyle({ data: list.map(c => c.meta.name), top: 0 }),
+      // 图例独占顶部一行：scroll 防溢出，适中间隙与图标，避免客户名相互挤压
+      legend: legendStyle({
+        data: list.map(c => c.meta.name), top: 2, type: 'scroll', itemGap: 12,
+        itemWidth: 12, itemHeight: 8,
+      }),
       radar: {
+        // 中心下移 + 半径收缩，给顶部图例留出独立区带，轴名不再顶到图例上
+        center: ['50%', '58%'],
+        radius: '62%',
         indicator: radarIndicators,
-        axisName: { color: chartC.textMuted },
+        axisName: { color: chartC.textMuted, fontSize: 11 },
         splitArea: { areaStyle: { color: ['color-mix(in srgb, var(--color-primary) 2%, transparent)', 'color-mix(in srgb, var(--color-primary) 5%, transparent)'] } },
         axisLine: { lineStyle: { color: chartC.axisLine } },
       },

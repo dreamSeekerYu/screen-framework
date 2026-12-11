@@ -118,10 +118,10 @@
   padding: $spacing-sm $spacing-md;
   .cc-head { margin-bottom: $spacing-xs; flex-shrink: 0; }
   .cc-body { flex-shrink: 0; }
-  .cc-ring { width: 50px; height: 50px; }
-  .cc-ring-hole { width: 38px; height: 38px; }
-  .cc-ring-num { font-size: 12px; }
-  .cc-ring-label { font-size: 8px; }
+  .cc-ring { width: 58px; height: 58px; }
+  .cc-ring-hole { width: 46px; height: 46px; }
+  .cc-ring-num { font-size: 15px; }
+  .cc-ring-label { font-size: 10px; white-space: nowrap; }
   .cc-row { line-height: 1.3; }
   .cc-spark { margin-top: $spacing-xs; flex-shrink: 0; }
   .cc-spark-svg { height: 18px; }
@@ -168,9 +168,9 @@
   gap: $spacing-md;
 }
 .pack-screen .cc-metrics { display: flex; flex-direction: column; gap: $spacing-xs; flex: 1; min-width: 0; }
-.pack-screen .cc-row { display: flex; justify-content: space-between; font-size: $font-sm; }
-.pack-screen .cc-label { color: var(--color-text-secondary); }
-.pack-screen .cc-val { font-weight: 600; }
+.pack-screen .cc-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: $font-sm; }
+.pack-screen .cc-label { color: var(--color-text-secondary); flex: 0 0 auto; }
+.pack-screen .cc-val { font-weight: 600; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* 达标率环形（conic-gradient 由子组件内联注入，颜色随风险等级） */
 .pack-screen .cc-ring {
   width: 58px;
@@ -193,10 +193,18 @@
   justify-content: center;
   transform: rotate(90deg);
 }
-.pack-screen .cc-ring-num { font-size: 13px; font-weight: 700; line-height: 1.1; color: var(--color-text-primary); }
-.pack-screen .cc-ring-label { font-size: 9px; color: var(--color-text-muted); line-height: 1.2; }
-/* 0KM PPM sparkline 迷你趋势 */
-.pack-screen .cc-spark { margin-top: $spacing-sm; }
+.pack-screen .cc-ring-wrap {
+  display: flex; flex-direction: column; align-items: center; gap: 1px; flex-shrink: 0;
+}
+.pack-screen .cc-ring-num { font-size: 15px; font-weight: 700; line-height: 1.1; color: var(--color-text-primary); }
+/* 达标率标签外置到环形下方，避免与百分比数字同处内孔而重叠、或压在走势线上 */
+.pack-screen .cc-ring-label { font-size: 10px; color: var(--color-text-muted); line-height: 1.2; white-space: nowrap; }
+/* 0KM PPM sparkline 迷你趋势 + 达标率环形（左右布局，避免指标与环形重叠） */
+.pack-screen .cc-spark {
+  margin-top: $spacing-sm;
+  display: flex; align-items: center; justify-content: space-between; gap: $spacing-md;
+}
+.pack-screen .cc-spark-chart { flex: 1; min-width: 0; }
 .pack-screen .cc-spark-svg { width: 100%; height: 26px; display: block; }
 .pack-screen .cc-spark-label { font-size: $font-xs; color: var(--color-text-muted); margin-top: 2px; display: block; }
 .pack-screen .cc-remark { font-size: $font-xs; color: var(--color-text-muted); margin-top: $spacing-xs; }

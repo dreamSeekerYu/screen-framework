@@ -19,10 +19,16 @@
       <div class="fi-body">
 
         <StatCardRow :gap="12" :min-card-width="180" :max-card-width="420">
+          <!-- 检验数/不良数：与其他卡片同样的左右结构（图标+标题在左，数值在右） -->
+          <StatCard theme="kpi-side" status="cyan" animated class="fi-kpi-combined"
+                    title="检验/不良数" :sub-title="mergedInspectSub" icon-type="text_card"
+                    unit="件" :count-up="false">
+            <template #value><span class="kpi-side__value">{{ fmt(fullStats.inspections) }}<span class="fi-kpi-slash">/</span>{{ fmt(fullStats.fail) }}</span></template>
+          </StatCard>
           <StatCard v-for="(c, i) in mergedKpis" :key="i"
                     :theme="c.theme" :status="c.status" :title="c.title" :value="c.value"
                     :unit="c.unit" :sub-title="c.subTitle" :icon-type="c.iconType"
-                    :count-up="true" animated :animation-delay="i * 70" />
+                    :count-up="true" animated :animation-delay="(i + 1) * 70" />
         </StatCardRow>
 
         <SummaryBar :type="mergedSummary.type" :icon="mergedSummary.icon">
@@ -207,21 +213,24 @@ const topStats = computed(() => statsForPeriod(topModel.value, dimension.value, 
 const topFactStats = computed(() => (topStats.value.count ? topStats.value : statsForPeriod(topModel.value, dimension.value, 'all')))
 
 /* ---------- 合并统计栏 ---------- */
+// 检验数/不良数 合并卡副标题：周期 + 不良率
+const mergedInspectSub = computed(() => {
+  const s = fullStats.value
+  const badRate = s.inspections ? (s.fail / s.inspections * 100).toFixed(2) : '0.00'
+  return `不良率 ${badRate}%`
+})
+
 const mergedKpis = computed(() => {
   const s = fullStats.value
   const t = topStats.value
   const prev = s.prev
   const delta = prev && prev.rate ? (s.rate - prev.rate) * 100 : null
   return [
-    { theme: 'kpi-side', status: 'cyan', title: '检验总数', value: fmt(s.inspections), unit: '件',
-      subTitle: `汇总数据 · ${currentLabel.value}`, iconType: 'text_card' },
     { theme: 'kpi-side', status: 'success', title: '一次交检合格率', value: rateText(s.rate), unit: '%',
       subTitle: `合格 ${fmt(s.pass)} · 不良 ${fmt(s.fail)}`, iconType: 'x_y_up' },
     { theme: 'kpi-side', status: delta == null ? 'info' : (delta >= 0 ? 'success' : 'warning'),
       title: '合格率环比', value: delta == null ? '—' : `${delta > 0 ? '+' : ''}${delta.toFixed(2)}`, unit: 'pp',
       subTitle: prev ? `上期 ${prev.label} ${rateText(prev.rate)}%` : '无上期数据', iconType: 'right' },
-    { theme: 'kpi-side', status: 'warning', title: '不良数', value: fmt(s.fail), unit: '件',
-      subTitle: `不良率 ${s.inspections ? (s.fail / s.inspections * 100).toFixed(2) : '0.00'}%`, iconType: 'text_card' },
     { theme: 'kpi-side', status: 'info', title: 'TOP 问题数', value: fmt(t.count), unit: '项',
       subTitle: `TOP 台账 · ${currentLabel.value}`, iconType: 'text_card' },
     // { theme: 'kpi-side', status: 'cyan', title: '措施明细', value: fmt(t.measureRows), unit: '条',
@@ -458,6 +467,10 @@ function openDetail() {
   &--err { color: var(--color-danger); } }
 /* 水平安全边距上移到页面根，保证标题栏与内容区左边界一致 */
 .fi-body { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0; gap: var(--screen-section-gap, 12px); }
+/* 检验/不良数 合并卡：数值较长，给足宽度并略降字号，保证标题与数值都完整 */
+:deep(.fi-kpi-combined) { flex: 1.8 1 auto !important; min-width: 320px; max-width: none !important; }
+:deep(.fi-kpi-combined .kpi-side__value) { font-size: 30px; }
+:deep(.fi-kpi-slash) { margin: 0 2px; font-weight: 400; color: var(--color-text-muted); }
 
 .fi-dim-switch { display: inline-flex; padding: 3px; border: 1px solid var(--color-border-light); border-radius: 9px; background: var(--color-bg-soft);
   button { padding: 5px 14px; font-size: 12px; font-family: inherit; cursor: pointer; color: var(--color-text-secondary);

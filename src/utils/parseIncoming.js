@@ -817,7 +817,19 @@ export function workshopYieldSeries(model, workshop, dimension = 'week', periodK
   const inputMetric = pick(['物料上线数', '上线数'])
   const yieldMetric = pick(['实际良率'])
   const targetMetric = pick(['目标良率'])
-  const get = (metric, c) => (metric ? +(matrix.data?.[workshop]?.[metric]?.[c.key] || 0) : 0)
+  // all：汇总所有车间的数据（不良数/投入数相加，良率与目标按车间平均）
+  const isAll = workshop === 'all'
+  const allWorkshops = isAll ? Object.keys(matrix.data || {}) : []
+  const get = (metric, c) => {
+    if (!metric) return 0
+    if (!isAll) return +(matrix.data?.[workshop]?.[metric]?.[c.key] || 0)
+    if (!yieldMetric || metric === badMetric || metric === inputMetric) {
+      return allWorkshops.reduce((s, w) => s + (+(matrix.data?.[w]?.[metric]?.[c.key] || 0)), 0)
+    }
+    // 良率/目标良率：对所有车间取平均
+    const vals = allWorkshops.map(w => +(matrix.data?.[w]?.[metric]?.[c.key] || 0)).filter(v => v > 0)
+    return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0
+  }
   const buckets = new Map()
   for (const c of matrix.weeks) {
     const key = dimension === 'month' ? c.monthKey : c.key
