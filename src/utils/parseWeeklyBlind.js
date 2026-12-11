@@ -5,7 +5,7 @@
  * 周报 sheet「2026周报原始数据」中的「十、盲检执行情况」段：
  *   - 车间维度：A1 / A2 / A3 / M5 / M6 的「参与人数 / 合格人数 / 通过率」
  *   - 合计维度：合计的「总人数 / 合格人数 / 通过率」
- *   - 列维度：CW1 ~ CW53（自然周）
+ *   - 列维度：2026-W01 ~ 2026-W53（自然周）
  *
  * 与「盲检明细台账.json」的区别（台账使用说明·勿重复造）：
  *   - 本文件提供【全量汇总】：盲检通过率 / 盲检人数 / 未检出不良项 / 车间分布 / 达标统计
@@ -13,13 +13,14 @@
  *
  * 数据质量处理：
  *   - 表中通过率列存在大量 #DIV/0!（无参与人数时），一律按 合格人数/参与人数 重算
- *   - 周度只保留合计参与人数 > 0 的周（CW44+ 全为 0，不进趋势）
+ *   - 周度只保留合计参与人数 > 0 的周（2026-W44+ 全为 0，不进趋势）
  *
  * 月度口径：ISO 周历，以该周周四所在月份归属（与明细台账保持一致）
  */
 
 import { normalizeWorkshop } from './workshop.js'
 import { pad2, text, numStrict as num } from './parseBase.js'
+import { normalizeWeek } from './weekKey.js'
 
 const validNum = v => { const n = num(v); return Number.isNaN(n) ? 0 : n }
 
@@ -70,7 +71,10 @@ export function parseWeeklyBlind(sheets = []) {
   const yearMatch = (sheet.name || '').match(/20(\d{2})/)
   const year = yearMatch ? 2000 + +yearMatch[1] : new Date().getFullYear()
   const headers = sheet.headers || {}
-  const weekHeaders = Object.values(headers).filter(h => /^CW\d{1,2}$/.test(text(h)))
+  // 表头已是带年份主键 2026-Wxx；按主键列序即时间序
+  const weekHeaders = Object.values(headers)
+    .filter(h => !!normalizeWeek(h))
+    .sort((a, b) => normalizeWeek(a).key.localeCompare(normalizeWeek(b).key))
 
   // 指标表：车间|指标 → { 周次: 数值 }；车间用「参与人数」，合计用「总人数」
   const metricMap = new Map()
@@ -92,17 +96,17 @@ export function parseWeeklyBlind(sheets = []) {
   const get = (workshop, metric) => metricMap.get(`${workshop}|${metric}`) || {}
   const val = (workshop, metric, head) => validNum(get(workshop, metric)[head])
 
-  // 周度：只保留合计实际有盲检人数的周
+  // 周度：按主键遍历（跨年按各自年份归属），只保留合计实际有盲检人数的周
   const weeks = []
-  for (let n = 1; n <= 53; n++) {
-    const head = weekHeaders.find(h => new RegExp(`^CW0*${n}$`).test(text(h)))
-    if (!head) continue
+  for (const head of weekHeaders) {
+    const w = normalizeWeek(head)
+    const n = w.no
     const total = val('合计', '总人数', head) || workshops.reduce((s, w) => s + val(w, '参与人数', head), 0)
     if (!total) continue
     const qualified = val('合计', '合格人数', head) || workshops.reduce((s, w) => s + val(w, '合格人数', head), 0)
-    const mo = weekMonthInfo(n, year)
+    const mo = weekMonthInfo(n, w.year)
     weeks.push({
-      key: `W${pad2(n)}`, label: `W${n}`, no: n,
+      key: w.key, label: w.key, no: n, year: w.year,
       monthKey: mo.key, monthLabel: mo.label, monthNo: mo.no,
       total, qualified, missed: Math.max(0, total - qualified), rate: rate(qualified, total),
       workshops: workshops.map(w => {
@@ -112,7 +116,7 @@ export function parseWeeklyBlind(sheets = []) {
       }),
     })
   }
-  weeks.sort((a, b) => a.no - b.no)
+  weeks.sort((a, b) => a.key.localeCompare(b.key))
 
   // 月度：按 ISO 周历把周度数据聚合到月份
   const monthsMap = new Map()

@@ -1,5 +1,6 @@
 import { attachRich, runsByLines } from './richText.js'
 import { pad2, text, norm, toNum, validText } from './parseBase.js'
+import { normalizeWeek } from './weekKey.js'
 
 /**
  * ============================================================
@@ -18,7 +19,7 @@ import { pad2, text, norm, toNum, validText } from './parseBase.js'
  *   因此优先按 sheet.merges 中【序号列】的纵向合并区间还原分组，
  *   再退化为按序号值分组，最终降级为逐行；每个盲检记录下挂 N 条明细。
  *
- * 周期：周度取「统计周次」（CW47 等）；月度用 ISO 周历推导（周周四所在月），
+ * 周期：周度取「统计周次」（2026-W47 等）；月度用 ISO 周历推导（周周四所在月），
  *   基准年份从「发现时间」Excel 序列号的众数年份动态识别。
  *
  * 图片：问题图片/培训考核凭证列为文件名或 URL 占位，实际资源由部署端脚本生成；
@@ -127,11 +128,15 @@ function excelDate(v) {
   return Number.isNaN(d.getTime()) ? null : d
 }
 const dateKey = d => d ? `${d.getUTCFullYear()}-${pad2(d.getUTCMonth() + 1)}-${pad2(d.getUTCDate())}` : ''
-function weekInfo(raw) {
-  const m = text(raw).toUpperCase().match(/(\d{1,2})/)
-  const n = m ? +m[1] : 0
-  if (!n || n > 53) return { key: '', label: '', no: 0 }
-  return { key: `W${pad2(n)}`, label: `W${n}`, no: n }
+function weekInfo(raw, date) {
+  // 源数据周度已统一为 YYYY-Wxx；保留裸周号回退（按该行日期/基准年推导）
+  const w = normalizeWeek(raw)
+  if (w) return { key: w.key, label: w.key, no: w.no, year: w.year }
+  const n = +(text(raw).toUpperCase().match(/(\d{1,2})/)?.[1] || 0)
+  if (!n || n > 53) return { key: '', label: '', no: 0, year: 0 }
+  const year = date?.getUTCFullYear() || new Date().getFullYear()
+  const key = `${year}-W${pad2(n)}`
+  return { key, label: key, no: n, year }
 }
 /** ISO 周历 → 月份：以该周周四所在月为准 */
 function weekMonth(weekNo, year) {
@@ -245,9 +250,9 @@ export function parseBlind(sheets = []) {
   for (const group of groups) {
     const head = group[0]
     const get = key => validText(head[colMap[key]])
-    const wk = weekInfo(get('week'))
     const date = excelDate(head[colMap.date])
-    const mo = wk.no ? weekMonth(wk.no, date?.getUTCFullYear() || baseYear)
+    const wk = weekInfo(get('week'), date)
+    const mo = wk.no ? weekMonth(wk.no, wk.year || date?.getUTCFullYear() || baseYear)
       : (date ? { key: `${date.getUTCFullYear()}-${pad2(date.getUTCMonth() + 1)}`, label: `${date.getUTCMonth() + 1}月`, no: date.getUTCMonth() + 1 } : { key: '', label: '', no: 0 })
     const seq = get('seq') || String(head._row - 1)
     const details = group.map((r, i) => {

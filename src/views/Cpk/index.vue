@@ -66,6 +66,7 @@ import DimensionSwitch from '@/components/common/DimensionSwitch.vue'
 import { loadSheet, loadData } from '@/utils/dataLoader.js'
 import { CPK_RULES } from '@/config/businessRules.js'
 import { aggregateWeeks, percentOf } from '@/utils/trendDimension.js'
+import { weekKeyOf, weekNoOf } from '@/utils/weekKey.js'
 import { chartC, axisStyle, valueAxisStyle, tooltipStyle, legendStyle, gridStyle, barGradient, areaGradient } from '@/utils/chartTheme.js'
 
 // ============ 数据 ============
@@ -142,17 +143,22 @@ function parseTrend(sheet) {
     if (aCol === '合计' && name === '合格数' && !passRow) passRow = r
     if (aCol === '合计' && name === '合格率' && !rateRow) rateRow = r
   }
-  // 从 D 列起扫描 CW 周列，收集"有数据"的周（总数/合格数/合格率三个都有数且不是 #DIV/0! 或 0 空值）
+  // 从 D 列起扫描周列（主键 YYYY-Wxx），收集"有数据"的周
   const weeks = []
   for (let c = 4; c <= 60; c++) {
     const wk = val(caddr(c, headerRow))
-    if (!wk || typeof wk !== 'string' || !/^CW\d+$/.test(wk.trim())) continue
+    const key = weekKeyOf(wk)
+    if (!key) continue
     const t = val(caddr(c, totalRow))
     const p = val(caddr(c, passRow))
-    const rt = val(caddr(c, rateRow))
-    // 没有实际数据：总数=0 或 合格率为 #DIV/0! / null / 字符串异常
+    let rt = val(caddr(c, rateRow))
+    // 合格率公式缓存丢失时回退：用 合格数/总数 现算（openpyxl 改造周度会清缓存）
+    if ((rt == null || typeof rt !== 'number' || isNaN(rt)) && typeof t === 'number' && t > 0 && typeof p === 'number') {
+      rt = p / t
+    }
+    // 没有实际数据：总数=0 或 合格数/总数 无法构成有效比率
     const hasData = typeof t === 'number' && t > 0 && typeof p === 'number' && typeof rt === 'number'
-    weeks.push({ week: wk.trim(), total: hasData ? t : null, pass: hasData ? p : null, rate: hasData ? Number(rt) * 100 : null })
+    weeks.push({ week: key, weekKey: key, total: hasData ? t : null, pass: hasData ? p : null, rate: hasData ? Number(rt) * 100 : null })
   }
   // 裁剪：去除开头无数据段（项目尚未启动），并去除末尾全空的未来周
   let firstIdx = weeks.findIndex(w => w.total !== null)
@@ -163,7 +169,7 @@ function parseTrend(sheet) {
   const valid = weeks.slice(firstIdx, lastIdx + 1)
   // 保留全部有数据的周，周度/月度展示由 displayTrend 按维度裁剪与聚合
   return {
-    weeks: valid.map(w => w.week.replace(/^CW/, 'WK')),
+    weeks: valid.map(w => w.week),
     total: valid.map(w => w.total),
     pass: valid.map(w => w.pass),
     rates: valid.map(w => w.rate == null ? null : +w.rate.toFixed(2)),

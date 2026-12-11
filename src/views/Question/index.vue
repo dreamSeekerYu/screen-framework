@@ -24,9 +24,25 @@
     <!-- 摘要横幅：复用 SummaryBar（图标 + 富文本 + StatusTag 标签组） -->
     <SummaryBar class="q-banner" type="primary" icon="check" :content="summaryText" :tags="summaryTags" />
 
-    <!-- 主体网格：复用 ScreenCard -->
+    <!-- 主体网格：两行三列，中列稍宽；按 左/中/右 × 上/下 排列 -->
     <div class="q-main-grid">
-      <!-- 累计闭环趋势（跨两行）：跟随主页周/月切换，汇总口径堆积 -->
+      <!-- 左上：车间分布 -->
+      <ScreenCard class="q-panel" :show-corners="false">
+        <template #title>
+          <div class="q-panel-title">车间分布</div>
+        </template>
+        <template #subTitle>
+          <div class="q-panel-sub">{{ workshopDataPeriod || periodLabel }} · 各车间累计关闭</div>
+        </template>
+        <template #extra>
+          <StatusTag type="primary" effect="light" size="small" :text="`${workshopPieRows.length} 个车间`" />
+        </template>
+        <div class="q-chart">
+          <BaseChart :option="workshopPieOption" />
+        </div>
+      </ScreenCard>
+
+      <!-- 中上：累计闭环趋势 -->
       <ScreenCard class="q-panel q-panel-trend" :show-corners="false">
         <template #title>
           <div class="q-panel-title">累计闭环趋势</div>
@@ -43,7 +59,7 @@
         </div>
       </ScreenCard>
 
-      <!-- 异常类型分布 -->
+      <!-- 右上：异常类型分布 -->
       <ScreenCard class="q-panel" :show-corners="false">
         <template #title>
           <div class="q-panel-title">异常类型分布</div>
@@ -60,7 +76,7 @@
         </div>
       </ScreenCard>
 
-      <!-- 车间闭环达成 -->
+      <!-- 左下：车间闭环达成 -->
       <ScreenCard class="q-panel" :show-corners="false">
         <template #title>
           <div class="q-panel-title">车间闭环达成</div>
@@ -81,7 +97,23 @@
         </div>
       </ScreenCard>
 
-      <!-- 本周异常闭环进度 -->
+      <!-- 中下：关键事实 -->
+      <ScreenCard class="q-panel q-panel-highlight" :show-corners="false">
+        <template #title>
+          <div class="q-panel-title">关键事实</div>
+        </template>
+        <template #subTitle>
+          <div class="q-panel-sub">闭环管理核心结论</div>
+        </template>
+        <ul class="q-facts">
+          <li v-for="(f, i) in facts" :key="i">
+            <span class="q-fdot" :style="{ background: f.color, color: f.color }"></span>
+            <span v-html="f.text"></span>
+          </li>
+        </ul>
+      </ScreenCard>
+
+      <!-- 右下：本周异常闭环进度 -->
       <ScreenCard class="q-panel q-panel-progress" :class="{ 'q-panel-progress--hl': detailVisible }"
         :show-corners="false">
         <template #title>
@@ -96,22 +128,6 @@
         </template>
         <WeekProgressList :items="sortedPeriodItems" :total="periodStats.count"
           :done="periodStats.done" @select="openIssueDetail" />
-      </ScreenCard>
-
-      <!-- 关键事实 -->
-      <ScreenCard class="q-panel q-panel-highlight" :show-corners="false">
-        <template #title>
-          <div class="q-panel-title">关键事实</div>
-        </template>
-        <template #subTitle>
-          <div class="q-panel-sub">闭环管理核心结论</div>
-        </template>
-        <ul class="q-facts">
-          <li v-for="(f, i) in facts" :key="i">
-            <span class="q-fdot" :style="{ background: f.color, color: f.color }"></span>
-            <span v-html="f.text"></span>
-          </li>
-        </ul>
       </ScreenCard>
     </div>
 
@@ -139,7 +155,8 @@ import QualityIssueDetail from '@/components/common/QualityIssueDetail.vue'
 import DataState from '@/components/common/DataState.vue'
 import { parseQualityCloseRate } from '@/utils/parseQualityCloseRate.js'
 import { parseQualityIssues } from '@/utils/parseQualityIssue.js'
-import { weekNoOf, weekToMonth, limitPeriods } from '@/utils/period.js'
+import { weekToMonth, limitPeriods } from '@/utils/period.js'
+import { weekShortLabel } from '@/utils/weekKey.js'
 import {
   chartC, tooltipStyle, legendStyle, gridStyle, axisStyle, valueAxisStyle, paletteAt,
 } from '@/utils/chartTheme.js'
@@ -187,7 +204,8 @@ onMounted(() => {
 })
 
 /* ============ 周期切换（周 / 月），默认选中最新周期 ============ */
-const weekPeriods = computed(() => (issueData.value?.cwList || []).map((w) => `CW${w}`))
+// cwList 已是带年份主键（2026-W43），直接作为周期值；字符串序即时间序
+const weekPeriods = computed(() => [...(issueData.value?.cwList || [])])
 const monthPeriods = computed(() => issueData.value?.monthList || [])
 const periods = computed(() => limitPeriods(
   dimension.value === 'month' ? monthPeriods.value : weekPeriods.value, dimension.value))
@@ -244,7 +262,7 @@ const allPeriodSnapshots = computed(() => {
   if (dimension.value === 'month') {
     const byMonth = new Map()
     snapshots.forEach(s => {
-      const key = weekToMonth(weekNoOf(s.label))
+      const key = weekToMonth(s.weekKey || s.label)
       if (key) byMonth.set(key, { ...s, label: key })
     })
     return [...byMonth.keys()].sort().map(key => byMonth.get(key))
@@ -274,8 +292,8 @@ const kpiSnapshot = computed(() => {
   const wsTrend = closeData.value?.workshopTrend || {}
   const activeWs = Object.entries(wsTrend).filter(([, rows]) => {
     const hit = dimension.value === 'month'
-      ? rows.filter(r => weekToMonth(weekNoOf(r.label)) === dataPeriod).pop()
-      : rows.find(r => r.cw === weekNoOf(dataPeriod))
+      ? rows.filter(r => weekToMonth(r.weekKey || r.label) === dataPeriod).pop()
+      : rows.find(r => (r.weekKey || r.label) === dataPeriod)
     return Number(hit?.total) > 0
   }).map(([key]) => key)
   const due = Number(point.due) || 0
@@ -379,8 +397,8 @@ const facts = computed(() => {
   const s = kpiSnapshot.value
   const m6Rows = closeData.value?.workshopTrend?.M6 || []
   const m6Snapshot = dimension.value === 'month'
-    ? m6Rows.filter(r => weekToMonth(weekNoOf(r.label)) === s?.dataPeriod).pop()
-    : m6Rows.find(r => r.cw === weekNoOf(s?.dataPeriod || ''))
+    ? m6Rows.filter(r => weekToMonth(r.weekKey || r.label) === s?.dataPeriod).pop()
+    : m6Rows.find(r => (r.weekKey || r.label) === s?.dataPeriod)
   const m6Actual = Number(m6Snapshot?.actual) || 0
   const m6Ratio = s?.actual ? Math.round(m6Actual / s.actual * 100) : 0
   const m6New = periodItems.value.filter((x) => x.workshop === 'M6').length
@@ -422,7 +440,9 @@ const CLOSE_FIELDS = [
   { key: 'due', label: '到期闭环数量', color: 'var(--color-warning)' },
   { key: 'actual', label: '实际关闭数量', color: 'var(--color-success)' },
 ]
-const TREND_PERIOD_LIMIT = 7
+// 周期少一些 + 柱体加宽/拉开间距，避免窄卡里 7 周期显得局促
+const TREND_PERIOD_LIMIT = 5
+const TREND_BAR_STYLE = { barWidth: 24, barGap: '60%', barCategoryGap: '25%' }
 
 function buildCloseTrend(snapshots, dimension) {
   if (!snapshots?.length) return { points: [], latest: null }
@@ -430,10 +450,10 @@ function buildCloseTrend(snapshots, dimension) {
   if (dimension === 'month') {
     const byMonth = new Map()
     snapshots.forEach(s => {
-      const key = weekToMonth(weekNoOf(s.label))
+      const key = weekToMonth(s.weekKey || s.label)
       if (key) byMonth.set(key, s) // 同月取最后一个快照（月末累计）
     })
-    // 展开快照后再覆盖 label，避免快照自身的 CW 标签把月份标签冲掉
+    // 展开快照后再覆盖 label，避免快照自身的周主键把月份标签冲掉
     points = [...byMonth.keys()].sort().map(key => ({ ...byMonth.get(key), label: key }))
   } else {
     points = snapshots.map(s => ({ label: s.label, ...s }))
@@ -441,7 +461,7 @@ function buildCloseTrend(snapshots, dimension) {
   points = points.slice(-TREND_PERIOD_LIMIT)
   const rows = points.map((p, i) => {
     const prev = i ? points[i - 1] : null
-    const row = { label: p.label, rate: Math.round(Number(p.rate) || 0) }
+    const row = { label: p.label, shortLabel: weekShortLabel(p.weekKey || p.label), rate: Math.round(Number(p.rate) || 0) }
     CLOSE_FIELDS.forEach(f => {
       const cumulative = Number(p[f.key]) || 0
       const base = prev ? Number(prev[f.key]) || 0 : 0
@@ -461,12 +481,17 @@ const closeTrend = computed(() => buildCloseTrend(closeData.value?.trendWeeks ||
 const trendChartOption = computed(() => {
   const { points } = closeTrend.value
   if (!points.length) return {}
+  const labelColor = { total: chartC.primary, due: chartC.warning, actual: chartC.success }
+  // 件数轴不必从 0 开始：以最小累计值为基准下探 15%，去掉底部大片空白
+  const cumulatives = points.flatMap(r => CLOSE_FIELDS.map(f => r[f.key].cumulative))
+  const minCumulative = Math.min(...cumulatives)
+  const axisMin = minCumulative > 20 ? Math.floor(minCumulative * 0.85) : 0
   const series = []
   CLOSE_FIELDS.forEach((f) => {
     // 底部：上期累计（浅色底段）；首周期 base=0，整根柱即本期新增
     series.push({
       name: `__base_${f.key}`,
-      type: 'bar', stack: f.key, barWidth: 16,
+      type: 'bar', stack: f.key, ...TREND_BAR_STYLE,
       data: points.map(r => r[f.key].base),
       itemStyle: {
         color: `color-mix(in srgb, ${f.color} 24%, var(--color-bg-card))`,
@@ -475,21 +500,18 @@ const trendChartOption = computed(() => {
       emphasis: { focus: 'series' },
       silent: true,
     })
-    // 顶部：本期新增（亮色），柱顶标签仅显示本期新增数
-    // 三组柱顶标签做垂直阶梯错开：到期/实际柱常与总数柱等高，同水平线会相互重叠，
-    // 错开后既能保留三组数字，又不会干涉；hideOverlap 作为极端情况的兜底。
+    // 顶部：本期新增（亮色）
+    // 周期减到 5 个并加宽柱体、拉大柱间距后，三组 +N 直接标在各自柱顶：
+    // 相邻柱中心约 38px，三位数标注也不会横向碰撞；颜色与三柱一一对应。
     series.push({
       name: f.label,
-      type: 'bar', stack: f.key, barWidth: 16,
+      type: 'bar', stack: f.key, ...TREND_BAR_STYLE,
       data: points.map(r => r[f.key].increment),
       itemStyle: { color: f.color, borderRadius: [3, 3, 0, 0] },
       emphasis: { focus: 'series' },
-      // 三组柱水平紧挨，柱顶各放一个标签时等值标注（+13/+13）会连成一词、互相干涉。
-      // 柱顶只保留"总数"主指标标注；到期/实际的本期新增在 tooltip 中已完整展示
-      // （累计 X · 本期 +N），不再在柱顶重复堆叠。
       label: {
-        show: f.key === 'total',
-        position: 'top', fontSize: 11, fontWeight: 700, color: chartC.text,
+        show: true, position: 'top', distance: 6,
+        color: labelColor[f.key], fontSize: 11, fontWeight: 700,
         formatter: p => {
           const inc = points[p.dataIndex]?.[f.key]?.increment ?? 0
           return inc > 0 ? `+${inc}` : String(inc)
@@ -519,6 +541,8 @@ const trendChartOption = computed(() => {
       // 100% 满值标签与顶部图例干涉（右轴刻度与 tooltip 已体现），非满值保留标签
       formatter: p => (p.value != null && p.value < 100) ? `${p.value}%` : '', offsetY: -4,
     },
+    // 折线百分比标签同样参与全局避让，避免与柱顶 +N 标签重叠
+    labelLayout: { moveOverlap: 'shiftY', hideOverlap: false },
     z: 6,
   })
   return {
@@ -551,12 +575,12 @@ const trendChartOption = computed(() => {
     legend: legendStyle({ top: 0, left: 'center', data: [...CLOSE_FIELDS.map(f => f.label), '按期闭环率'] }),
     grid: gridStyle({ top: 48, right: 28, bottom: 4, left: 8, containLabel: true }),
     xAxis: {
-      type: 'category', data: points.map(p => p.label), ...axisStyle(),
+      type: 'category', data: points.map(p => p.shortLabel || p.label), ...axisStyle(),
       axisLabel: { color: chartC.textMuted, fontSize: 10, interval: 0 },
     },
     yAxis: [
       valueAxisStyle({
-        type: 'value', name: '件', minInterval: 1,
+        type: 'value', name: '件', min: axisMin, minInterval: 1,
         nameTextStyle: { color: chartC.textMuted, fontSize: 10 },
       }),
       valueAxisStyle({
@@ -636,15 +660,15 @@ const workshopStack = computed(() => {
     if (dim === 'month') {
       const byMonth = new Map()
       points.forEach(s => {
-        const m = weekToMonth(weekNoOf(s.label))
+        const m = weekToMonth(s.weekKey || s.label)
         if (m) byMonth.set(m, s) // 同月取最后快照（月末累计）
       })
       points = [...byMonth.keys()].sort().map(m => ({ ...byMonth.get(m), label: m }))
     }
     let idx = points.length - 1
     if (sel && sel !== 'all') {
-      const target = dim === 'month' ? sel : weekNoOf(sel)
-      const found = points.findIndex(p => (dim === 'month' ? p.label === target : p.cw === target))
+      const target = sel
+      const found = points.findIndex(p => (dim === 'month' ? p.label === target : (p.weekKey || p.label) === target))
       if (found >= 0) idx = found
     }
     const cur = points[idx] || {}
@@ -669,6 +693,57 @@ const workshopNewTotal = computed(() =>
   Object.values(workshopStack.value).reduce((sum, w) => sum + w.increment, 0))
 // 实际取到的快照周期（选中的周/月若无数据时回退到最新快照，此处展示真实口径）
 const workshopDataPeriod = computed(() => Object.values(workshopStack.value)[0]?.periodLabel || '')
+
+// 左上「车间分布」：同周期各车间累计关闭件数占比
+const workshopPieRows = computed(() =>
+  Object.values(workshopStack.value).filter(w => w.cumulative > 0))
+const workshopPieOption = computed(() => {
+  const rows = workshopPieRows.value
+  if (!rows.length) return {}
+  const total = rows.reduce((sum, w) => sum + w.cumulative, 0)
+  const colors = [chartC.primary, chartC.warning, chartC.success, chartC.accent, chartC.danger, chartC.primaryL]
+  const data = rows.map((w, i) => {
+    const c = colors[i % colors.length]
+    return {
+      name: w.name, value: w.cumulative,
+      itemStyle: {
+        color: linearGradient(0, 0, 1, 1, [
+          { offset: 0, color: `color-mix(in srgb, ${c} 55%, #ffffff)` },
+          { offset: 1, color: c },
+        ]),
+        borderRadius: 6, borderColor: 'var(--color-bg-card)', borderWidth: 3,
+        shadowColor: c, shadowBlur: 8,
+      },
+    }
+  })
+  return {
+    animation: true, animationDuration: 1000, animationEasing: 'cubicOut',
+    tooltip: tooltipStyle({ trigger: 'item', formatter: '{b}<br/>{c}件 ({d}%)' }),
+    // 小车间扇区相邻，外部标签容易挤在一起/被卡片边缘截断；改用右侧图例，信息完整且不遮挡
+    legend: {
+      orient: 'vertical', right: 8, top: 'center', itemWidth: 10, itemHeight: 10, itemGap: 12,
+      icon: 'roundRect',
+      textStyle: { color: 'var(--color-text-primary)', fontSize: 11 },
+      formatter: (name) => {
+        const row = rows.find(w => w.name === name)
+        if (!row) return name
+        return `${name}  ${row.cumulative}件  ${(row.cumulative / total * 100).toFixed(2)}%`
+      },
+      data: data.map(d => d.name),
+    },
+    series: [
+      {
+        type: 'pie', radius: ['48%', '70%'], center: ['32%', '55%'],
+        label: { show: false }, labelLine: { show: false },
+        data,
+      },
+    ],
+    graphic: [
+      { type: 'text', left: '26%', top: '46%', style: { text: String(total), fontSize: 28, fontWeight: 800, fill: 'var(--color-text-primary)', textAlign: 'center' } },
+      { type: 'text', left: '24%', top: '58%', style: { text: '累计关闭', fontSize: 10, fill: 'var(--chart-text-muted)', textAlign: 'center' } },
+    ],
+  }
+})
 
 const workshopBarOption = computed(() => {
   if (!closeData.value) return {}
@@ -960,13 +1035,15 @@ function openIssueDetail(it) {
   min-height: 0;
   margin-top: var(--screen-section-gap, 12px);
   display: grid;
-  grid-template-columns: 1.55fr 1fr 1fr;
-  grid-template-rows: 1fr 1fr;
+  // 中列/上行放大给累计闭环趋势：宽高均约 +30%，其余卡片等比收缩
+  grid-template-columns: 1fr 1.87fr 1fr;
+  grid-template-rows: 1.86fr 1fr;
   gap: 12px;
 }
 
 // 面板容器视觉沿用页面淡蓝风格，结构由 ScreenCard 提供
 .q-main-grid .q-panel {
+  min-width: 0;
   padding: 12px 16px 10px;
   background: var(--color-bg-card);
   border-color: color-mix(in srgb, var(--color-primary) 10%, transparent);
@@ -980,10 +1057,6 @@ function openIssueDetail(it) {
   :deep(.screen-card__header) {
     margin-bottom: 6px;
   }
-}
-
-.q-panel-trend {
-  grid-row: span 2;
 }
 
 .q-main-grid .q-panel-highlight {
@@ -1142,6 +1215,10 @@ function openIssueDetail(it) {
 
 .q-main-grid .q-panel:nth-child(5) {
   animation-delay: 0.55s;
+}
+
+.q-main-grid .q-panel:nth-child(6) {
+  animation-delay: 0.6s;
 }
 
 @keyframes fadeInUp {

@@ -4,7 +4,7 @@
         <div
             style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; margin-bottom: 32px;">
             <h3 style="grid-column: 1 / -1; margin: 0 0 8px 0; color: var(--color-text-secondary);">一、 theme="kpi-side"</h3>
-            <StatCard theme="kpi-side" status="success" title="本周CPK达标率" sub-title="CW44周度" icon="📈" value="98.7"
+            <StatCard theme="kpi-side" status="success" title="本周CPK达标率" sub-title="W44周度" icon="📈" value="98.7"
                 unit="%" trend="1.3pp" trend-type="down" trend-label="较上周" badge="达标" />
             <StatCard theme="kpi-side" status="primary" title="累计CPK项目" sub-title="本周覆盖" icon="📋" value="153" unit="项"
                 trend="8项" trend-type="up" trend-label="较上周" />
@@ -14,7 +14,7 @@
                 trend="8项" trend-type="up" trend-label="较上周" />
             <StatCard theme="kpi-side" status="danger" title="累计CPK项目" sub-title="本周覆盖" icon="📊" value="153" unit="项"
                 trend="8项" trend-type="up" trend-label="较上周" />
-            <StatCard theme="kpi-side" status="cyan" title="本周CPK达标率" sub-title="CW44周度" icon="📈" value="98.7" unit="%"
+            <StatCard theme="kpi-side" status="cyan" title="本周CPK达标率" sub-title="W44周度" icon="📈" value="98.7" unit="%"
                 trend="1.3pp" trend-type="down" trend-label="较上周" badge="达标" />
             <StatCard theme="kpi-side" status="purple" title="累计CPK项目" sub-title="本周覆盖" icon="📋" value="153" unit="项"
                 trend="8项" trend-type="up" trend-label="较上周" />
@@ -23,19 +23,19 @@
             style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; margin-bottom: 32px;">
             <h3 style="grid-column: 1 / -1; margin: 0 0 8px 0; color: var(--color-text-secondary);">二、 theme="kpi-top" </h3>
             <StatCard theme="kpi-top" status="success" accent=true animated=true show-shine=true title="连续按期闭环率"
-                sub-title="CW38—CW43 连续6周" value="100" unit="%" />
+                sub-title="W38—W43 连续6周" value="100" unit="%" />
             <StatCard theme="kpi-top" status="primary" accent=true animated=true show-shine=true title="连续按期闭环率"
-                sub-title="CW38—CW43 连续6周" value="100" unit="%" />
+                sub-title="W38—W43 连续6周" value="100" unit="%" />
             <StatCard theme="kpi-top" status="info" accent=true animated=true show-shine=true title="连续按期闭环率"
-                sub-title="CW38—CW43 连续6周" value="100" unit="%" />
+                sub-title="W38—W43 连续6周" value="100" unit="%" />
             <StatCard theme="kpi-top" status="warning" accent=true animated=true show-shine=true title="连续按期闭环率"
-                sub-title="CW38—CW43 连续6周" value="100" unit="%" />
+                sub-title="W38—W43 连续6周" value="100" unit="%" />
             <StatCard theme="kpi-top" status="danger" accent=true animated=true show-shine=true title="连续按期闭环率"
-                sub-title="CW38—CW43 连续6周" value="100" unit="%" />
+                sub-title="W38—W43 连续6周" value="100" unit="%" />
             <StatCard theme="kpi-top" status="cyan" accent=true animated=true show-shine=true title="连续按期闭环率"
-                sub-title="CW38—CW43 连续6周" value="100" unit="%" />
+                sub-title="W38—W43 连续6周" value="100" unit="%" />
             <StatCard theme="kpi-top" status="purple" accent=true animated=true show-shine=true title="连续按期闭环率"
-                sub-title="CW38—CW43 连续6周" value="M5/M6" />
+                sub-title="W38—W43 连续6周" value="M5/M6" />
         </div>
 
         <div
@@ -76,10 +76,10 @@
         <div
             style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; margin-bottom: 32px;">
             <h3 style="grid-column: 1 / -1; margin: 0 0 8px 0; color: var(--color-text-secondary);">二、样式变体（outlined / plain / dash）</h3>
-            <StatCard title="本周防错失效率" explain="CW44 零失效" value="0.0" unit="%" status="success" variant="outlined"
+            <StatCard title="本周防错失效率" explain="W44 零失效" value="0.0" unit="%" status="success" variant="outlined"
                 brightness="light" />
             <StatCard title="累计防错项目" explain="覆盖5车间/11线体" :value="106" unit="项" status="primary" variant="default" />
-            <StatCard title="本周防错失效" explain="CW44 新增" :value="0" unit="件" status="warning" variant="outlined"
+            <StatCard title="本周防错失效" explain="W44 新增" :value="0" unit="件" status="warning" variant="outlined"
                 brightness="dark" />
             <StatCard title="未闭环失效项" explain="全部达标" :value="0" unit="项" status="info" variant="dash" />
             <StatCard title="零失效线体" explain="11条线体全覆盖" :value="11" unit="条" color="var(--color-accent)" variant="plain"

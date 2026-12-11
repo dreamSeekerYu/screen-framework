@@ -6,6 +6,7 @@
 import { loadSheet } from './dataLoader.js'
 import { getImgPath } from './getDataFromJson.js'
 import { attachRich } from './richText.js'
+import { normalizeWeek } from './weekKey.js'
 
 const COL_MAP = {
   cw: 'A', factory: 'B', workshop: 'C', line: 'D', title: 'E', type: 'F',
@@ -61,8 +62,8 @@ function imgAt(sheet, ref) {
 }
 
 function parseCw(v) {
-  const m = String(v || '').match(/CW(\d+)/i)
-  return m ? parseInt(m[1], 10) : null
+  // 归一为带年份主键（2026-W43）；返回 { key, no, year }，保留 no 兼容旧调用
+  return normalizeWeek(v)
 }
 
 function splitMulti(str) {
@@ -114,8 +115,9 @@ export async function parseQualityIssues() {
   }
   for (const r of rowNums) {
     const get = (k) => cellAt(sheet, `${COL_MAP[k]}${r}`)
-    const cw = parseCw(get('cw'))
-    if (cw == null) continue
+    const week = parseCw(get('cw'))
+    if (week == null) continue
+    const cw = week.no
     const closeDate = get('closeDate')
     const dueSerial = get('dueDate')
     const status = resolveStatus(closeDate, dueSerial)
@@ -142,7 +144,9 @@ export async function parseQualityIssues() {
     items.push(attachRich(sheet, {
       row: r,
       cw,
-      cwLabel: `CW${cw}`,
+      weekKey: week.key,
+      year: week.year,
+      cwLabel: week.key,
       factory: get('factory'),
       workshop: get('workshop'),
       line: get('line'),
@@ -183,14 +187,15 @@ export async function parseQualityIssues() {
     }, r, richMap))
   }
 
-  // 按周分组
+  // 按周主键分组（主键字符串序即时间序，跨年不回绕）
   const byCw = {}
   const cwSet = new Set()
   items.forEach((it) => {
-    cwSet.add(it.cw)
-    ;(byCw[it.cw] = byCw[it.cw] || []).push(it)
+    const key = it.weekKey
+    cwSet.add(key)
+    ;(byCw[key] = byCw[key] || []).push(it)
   })
-  const cwList = Array.from(cwSet).sort((a, b) => b - a)
+  const cwList = Array.from(cwSet).sort((a, b) => String(b).localeCompare(String(a)))
   const monthList = Array.from(new Set(items.map((it) => it.month))).filter(Boolean)
     .sort((a, b) => b.localeCompare(a))
   const currentCw = cwList[0]

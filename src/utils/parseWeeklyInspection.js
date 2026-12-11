@@ -5,7 +5,7 @@
  * 周报 sheet「2026周报原始数据」中的「八、一次交检率」段：
  *   - 车间维度：A1 / A2 / A3 / M5 / M6 的「检验数 / 合格数 / 合格率」
  *   - 合计维度：合计的「检验数 / 合格数 / 合格率」
- *   - 列维度：CW1 ~ CW53（自然周），数值为当周累计
+ *   - 列维度：2026-W01 ~ 2026-W53（自然周），数值为当周累计
  *
  * 与「一次交检.json」的区别：
  *   - 本文件提供【全量交检表现】（检验量、合格量、合格率）
@@ -15,6 +15,7 @@
  */
 
 import { normalizeWorkshop } from './workshop.js'
+import { normalizeWeek } from './weekKey.js'
 
 const pad2 = n => String(n).padStart(2, '0')
 const text = v => (v == null ? '' : String(v).trim())
@@ -88,8 +89,8 @@ export function parseWeeklyInspection(sheets = []) {
     if (!workshop || workshop === '车间' || !/^(检验数|合格数|合格率)$/.test(metric)) continue
     const vals = {}
     for (const head of Object.values(headers)) {
-      const m = /^CW(\d{1,2})$/.exec(text(head))
-      if (m) vals[+m[1]] = num(r[head])
+      const w = normalizeWeek(head)
+      if (w) vals[w.key] = num(r[head])
     }
     metricMap.set(`${workshop}|${metric}`, vals)
   }
@@ -99,28 +100,47 @@ export function parseWeeklyInspection(sheets = []) {
     .filter(w => w && w !== '合计'))]
     .sort((a, b) => a.localeCompare(b, 'zh-CN', { numeric: true }))
 
-  const val = (workshop, metric, n) => num(metricMap.get(`${workshop}|${metric}`)?.[n])
+  // 合计行取数：优先读「合计」行；若缺失/为0（公式缓存丢失或模拟列未填合计），
+  // 则从各车间明细现算合计，避免整周被跳过、页面显示 0/0。
+  const rawVal = (workshop, metric, key) => num(metricMap.get(`${workshop}|${metric}`)?.[key])
+  const val = (workshop, metric, key) => {
+    const direct = rawVal(workshop, metric, key)
+    if (workshop !== '合计' || direct > 0) return direct
+    // 合计回退：按指标累加所有车间明细（合格率除外，合格率用 pass/inspections 现算）
+    if (metric === '合格率') {
+      const ti = workshops.reduce((s, ws) => s + rawVal(ws, '检验数', key), 0)
+      const tp = workshops.reduce((s, ws) => s + rawVal(ws, '合格数', key), 0)
+      return ti > 0 ? +(tp / ti).toFixed(6) : 0
+    }
+    return workshops.reduce((s, ws) => s + rawVal(ws, metric, key), 0)
+  }
 
-  // 周度：只保留实际有检验量的周（CW44+ 多为 0 / #DIV/0!，不应出现在趋势里）
+  // 周度：按主键遍历（跨年按各自年份归属），只保留实际有检验量的周
+  const weekKeys = Object.values(headers)
+    .map(h => normalizeWeek(h))
+    .filter(Boolean)
+    .map(w => w.key)
+    .sort((a, b) => a.localeCompare(b))
   const weeks = []
-  for (let n = 1; n <= 53; n++) {
-    const inspections = val('合计', '检验数', n)
-    const pass = val('合计', '合格数', n)
+  for (const key of weekKeys) {
+    const w = normalizeWeek(key)
+    const inspections = val('合计', '检验数', key)
+    const pass = val('合计', '合格数', key)
     if (!inspections) continue
-    const mo = weekMonthInfo(n, year)
+    const mo = weekMonthInfo(w.no, w.year)
     weeks.push({
-      key: `W${pad2(n)}`, label: `W${n}`, no: n,
+      key, label: key, no: w.no, year: w.year,
       monthKey: mo.key, monthLabel: mo.label,
       inspections, pass, fail: Math.max(0, inspections - pass),
       rate: rate(pass, inspections),
-      workshops: workshops.map(w => {
-        const i = val(w, '检验数', n)
-        const p = val(w, '合格数', n)
-        return { name: w, inspections: i, pass: p, fail: Math.max(0, i - p), rate: rate(p, i) }
+      workshops: workshops.map(ws => {
+        const i = val(ws, '检验数', key)
+        const p = val(ws, '合格数', key)
+        return { name: ws, inspections: i, pass: p, fail: Math.max(0, i - p), rate: rate(p, i) }
       }),
     })
   }
-  weeks.sort((a, b) => a.no - b.no)
+  weeks.sort((a, b) => a.key.localeCompare(b.key))
 
   // 月度：按 ISO 周历把周度数据聚合到月份
   const monthsMap = new Map()

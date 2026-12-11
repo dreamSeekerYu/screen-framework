@@ -7,6 +7,7 @@
  */
 import { loadData } from './dataLoader'
 import { colOf, rowOf } from './excelRef.js'
+import { weekKeyOf } from './weekKey.js'
 
 function toNum(v) {
   if (v === null || v === undefined) return 0
@@ -58,7 +59,7 @@ const COL = {
  * 解析 周报源数据.json 中「离职率分析（文员）」区块，返回最近 N 周的离职率推移数据
  * Excel 结构（动态定位，兼容行列增删）：
  *   - 标题行 A列 = 「九、离职率分析（文员）」
- *   - 标题行+1：周次（CW36…）
+ *   - 标题行+1：周次（2026-W36…）
  *   - +2：总人数  +3：离职人数  +4：离职率（小数）  +5：目标（小数）
  * 无数据周（总人数/离职率缺失或 #DIV/0!）自动剔除，只取最近 limit 周
  */
@@ -93,10 +94,18 @@ export async function parseLeaveRateTrend(limit = 60) {
     byCol.set(c, o)
   }
 
-  // 3) 过滤有效周（周次合法 + 总人数与离职率均为数字），并按周次升序
+  // 3) 离职率公式缓存丢失时，用「离职人数/总人数」现算回退
+  //    （openpyxl 改造周度会清空离职率公式的缓存值）
+  for (const o of byCol.values()) {
+    if (!isValidNum(o.rate) && isValidNum(o.leave) && isValidNum(o.total) && o.total > 0) {
+      o.rate = o.leave / o.total
+    }
+  }
+  // 过滤有效周（周次合法 + 总人数与离职率均为数字），并按周次升序
   const valid = [...byCol.values()]
-    .filter(o => /^CW\d+$/i.test(o.week) && isValidNum(o.total) && isValidNum(o.rate))
-    .sort((a, b) => parseInt(a.week.slice(2), 10) - parseInt(b.week.slice(2), 10))
+    .filter(o => !!weekKeyOf(o.week) && isValidNum(o.total) && isValidNum(o.rate))
+    .map(o => ({ ...o, week: weekKeyOf(o.week) }))
+    .sort((a, b) => a.week.localeCompare(b.week))
 
   const recent = valid.slice(-limit)
   if (!recent.length) return null

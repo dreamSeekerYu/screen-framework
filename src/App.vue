@@ -105,8 +105,8 @@ watch(() => route.path, updateBodyScroll)
   // console.log(getRange(totalSheet, 6, 4, 30, 20))
   // console.log(totalSheet.rowByNo.get(24))
 
-  // console.log(totalSheet.colByName['CW43'], hasData(totalSheet, 'CW43'))
-  // console.log(totalSheet.colByName['CW44'], hasData(totalSheet, 'CW44'))
+  // console.log(totalSheet.colByName['2026-W43'], hasData(totalSheet, '2026-W43'))
+  // console.log(totalSheet.colByName['2026-W44'], hasData(totalSheet, '2026-W44'))
 
   // 最新一列列号(填充率大于40%的列号，从右向左找第一个有数据的列)
   const mostFilledCol = rightMostFilledCol(totalSheet)

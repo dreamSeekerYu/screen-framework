@@ -17,6 +17,7 @@
 import { colLetter } from './excelRef.js'
 import { text, pad2, uniqueList, countBy } from './parseBase.js'
 import { escapeHtml } from './html.js'
+import { normalizeWeek } from './weekKey.js'
 
 
 const ALIAS = {
@@ -69,12 +70,10 @@ function parseMonth(raw) {
 }
 
 function parseWeek(raw) {
-  const s = text(raw)
-  const m = s.match(/(\d+)/)
-  if (!m) return null
-  const no = Number(m[1])
-  if (!no || no > 53) return null
-  return { key: `W${pad2(no)}`, no, label: `W${no}` }
+  // 源数据周度已是 YYYY-Wxx 主键；normalizeWeek 跨年安全，裸周号回退按默认年补齐
+  const w = normalizeWeek(text(raw))
+  if (!w) return null
+  return { key: w.key, no: w.no, year: w.year, label: w.key, shortLabel: `${String(w.year).slice(2)}W${pad2(w.no)}` }
 }
 
 function numberOrNull(v) {
@@ -565,8 +564,9 @@ export function parseTeamPerformance(rawSheets = []) {
     confirmMetric,
     metricBase,
     totalBase,
+    // 主键含年份，字符串序即时间序，跨年不再回绕
     weekSlots: [...new Set(weeklyRecords.map(r => r.weekShort))].sort((a, b) =>
-      Number(a.replace(/\D/g, '')) - Number(b.replace(/\D/g, ''))),
+      String(b).localeCompare(String(a))),
     sheets: seenSheetNames,
     labels,
   }

@@ -11,7 +11,7 @@
  * 自动识别的 sheet 类型（按表头语义，不依赖名称 / 顺序 / 列字母）：
  *   1. problems    问题明细（电芯 / 其他按表头特征区分）
  *   2. cellSummary 电芯来料汇总（周度 · PPM · 投入数）
- *   3. matrix      其他来料汇总（车间 × 周 CW 列 × 指标行，行列数动态）
+ *   3. matrix      其他来料汇总（车间 × 周列 × 指标行，行列数动态）
  *   4. claims      索赔台账
  *
  * 双维度：
@@ -23,6 +23,7 @@
  */
 import { indexSheet } from './getDataFromJson.js'
 import { attachRich } from './richText.js'
+import { normalizeWeek } from './weekKey.js'
 
 const BASE = ((typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.BASE_URL) || '/').replace(/\/$/, '')
 
@@ -116,13 +117,11 @@ function parseDate(v) {
 /** 数据基准年份：从所有日期里取最大值，供无年份日期兜底 */
 const BASE_YEAR = { value: new Date().getFullYear() }
 
-/** 周次归一：W44 / CW44 / 44 → { key:'W44', label:'W44', no:44 } */
+/** 周次归一：2026-W44 / W44 / CW44 / 44 → { key:'2026-W44', label:'2026-W44', no:44, year:2026 } */
 function weekInfo(raw) {
-  const s = text(raw).toUpperCase()
-  const m = s.match(/(\d{1,2})/)
-  const n = m ? +m[1] : 0
-  if (!n || n > 53) return { key: '', label: '', no: 0 }
-  return { key: `W${pad2(n)}`, label: `W${n}`, no: n }
+  const w = normalizeWeek(raw)
+  if (!w) return { key: '', label: '', no: 0, year: 0 }
+  return { key: w.key, label: w.key, no: w.no, year: w.year }
 }
 
 /**
@@ -199,7 +198,7 @@ function detectColumns(sheet) {
 function detectSheetType(sheet) {
   const names = Object.values(sheet.headers || {}).map(norm)
   const has = arr => arr.some(n => names.some(h => h === n || h.includes(n)))
-  if (names.some(h => /^CW\d+$/.test(h)) && has(['车间'])) return 'matrix'
+  if (names.some(h => /^(?:\d{4}-)?C?W\d{1,2}$/i.test(String(h).trim())) && has(['车间'])) return 'matrix'
   if (has(['索赔编号'])) return 'claims'
   if (has(['PPM']) && has(['周度'])) return 'cellSummary'
   if (has(['序号']) && has(['不良数量']) && (has(['问题描述']) || has(['异常描述']))) return 'problems'
@@ -333,7 +332,7 @@ function parseClaimRow(row, colMap, sheet) {
 function parseCellSummaryRow(row, colMap, sheet) {
   const w = weekInfo(row[colMap.week])
   if (!w.key) return null
-  const mo = weekMonthInfo(w.no)
+  const mo = weekMonthInfo(w.no, w.year)
   return {
     id: `${sheet.name}-${w.key}-${text(row[colMap.cellModel])}-${text(row[colMap.base])}`,
     weekKey: w.key,
@@ -354,18 +353,18 @@ function parseCellSummaryRow(row, colMap, sheet) {
   }
 }
 
-/** 其他来料汇总矩阵：车间 × 周(CW) × 指标行 —— 行列数完全动态 */
+/** 其他来料汇总矩阵：车间 × 周 × 指标行 —— 行列数完全动态 */
 function parseMatrix(sheet) {
   const headers = sheet.headers || {}
   const weekCols = Object.entries(headers)
-    .filter(([, h]) => /^CW\d+$/.test(norm(h)))
+    .filter(([, h]) => !!normalizeWeek(h))
     .map(([letter, h]) => {
       const wi = weekInfo(h)
-      const mo = weekMonthInfo(wi.no)
-      return { letter, name: h, key: wi.key, label: wi.label, no: wi.no,
+      const mo = weekMonthInfo(wi.no, wi.year)
+      return { letter, name: h, key: wi.key, label: wi.label, no: wi.no, year: wi.year,
         monthKey: mo.monthKey, monthLabel: mo.monthLabel, monthNo: mo.monthNo }
     })
-    .sort((a, b) => a.no - b.no)
+    .sort((a, b) => String(a.key).localeCompare(String(b.key)))
   const workshopHeader = findHeader(headers, ['车间', '工厂'])
   const metricHeader = Object.entries(headers).find(([, h]) => norm(h) === '/')?.[1]
     || findHeader(headers, ['指标', '项目', '名称'])
@@ -466,7 +465,7 @@ export function aggregate(records = [], meta = {}) {
 /**
  * 全量来料统计（以两张汇总表为准，区别于 TOP 问题台账）
  * - 电芯：cellSummary 逐行（周度 × 电芯 × 产地 × 车间），含不良数/投入数/PPM
- * - 其他：matrix 矩阵（车间行 × CW 周列 × 指标行），含上线数/上线不良数/良率
+ * - 其他：matrix 矩阵（车间行 × 周列 × 指标行），含上线数/上线不良数/良率
  * 返回口径：totalQty/totalInput/ppm 为全量；topWorkshop/workshopDist 合并电芯+其他车间。
  */
 export function aggregateVolume(cellSummary = [], matrix = null, period = null) {
@@ -673,9 +672,9 @@ export function parseIncoming(issueSheets = [], claimSheets = []) {
   problems.forEach(r => collectWeek(r.weekKey, r.weekLabel, r.weekNo))
   claims.forEach(r => collectWeek(r.weekKey, r.weekLabel, r.weekNo))
   cellSummary.forEach(r => collectWeek(r.weekKey, r.weekLabel, r.weekNo))
-  // 全量口径：矩阵 CW 周列也纳入周期（即使 TOP 台账无记录）
+  // 全量口径：矩阵周列也纳入周期（即使 TOP 台账无记录）
   for (const c of matrix.weeks || []) collectWeek(c.key, c.label, c.no)
-  const weeks = [...weekMap.values()].sort((a, b) => b.no - a.no)
+  const weeks = [...weekMap.values()].sort((a, b) => String(b.key).localeCompare(String(a.key)))
 
   const monthMap = new Map()
   const collectMonth = (key, label, no) => {
@@ -780,7 +779,7 @@ export function ppmSeries(model, base = 'all', dimension = 'week') {
     if (/合格/.test(r.pass) && !/不合格/.test(r.pass)) cur.pass += 1
     byPeriod.set(key, cur)
   }
-  return [...byPeriod.values()].sort((a, b) => a.no - b.no).map(p => ({
+  return [...byPeriod.values()].sort((a, b) => String(a.key).localeCompare(String(b.key))).map(p => ({
     ...p,
     ppm: p.input ? +(p.qty / p.input * 1e6).toFixed(1) : 0,
     passRate: p.judged ? Math.round(p.pass / p.judged * 100) : 0,
@@ -845,7 +844,7 @@ export function workshopYieldSeries(model, workshop, dimension = 'week', periodK
     b.n += 1
     buckets.set(key, b)
   }
-  return [...buckets.values()].sort((a, b) => a.no - b.no).map(b => ({
+  return [...buckets.values()].sort((a, b) => String(a.key).localeCompare(String(b.key))).map(b => ({
     key: b.key, label: b.label,
     qty: b.qty,
     input: b.input,

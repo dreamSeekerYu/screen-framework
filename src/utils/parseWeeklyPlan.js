@@ -91,9 +91,12 @@ function normalizeDate(cell) {
   return String(v).slice(0, 10)
 }
 
-/** 周标题归一化：'w42'/'W 42' → 'W42' */
+/** 周标题归一化：'2026-W44'/'w42'/'W 42' → '2026-W44'/'W42'（保留带年份主键） */
 const normWeek = (s) => String(s).trim().toUpperCase().replace(/\s+/g, '')
-const isWeekText = (s) => /^W\s*\d{1,2}$/i.test(String(s || '').trim())
+const isWeekText = (s) => {
+  const v = String(s || '').trim()
+  return /^\d{4}-W\d{1,2}$/i.test(v) || /^W\s*\d{1,2}$/i.test(v)
+}
 
 const txt = (sheet, r, c) => String(cellText(getCell(sheet, r, c)) ?? '').trim()
 

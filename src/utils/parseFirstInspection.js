@@ -25,6 +25,7 @@
 
 import { normalizeWorkshop } from './workshop.js'
 import { attachRich } from './richText.js'
+import { normalizeWeek } from './weekKey.js'
 
 const pad2 = n => String(n).padStart(2, '0')
 const text = v => (v == null ? '' : String(v).trim())
@@ -154,11 +155,15 @@ function parseDate(v) {
   }
   return null
 }
-function weekInfo(raw) {
-  const m = text(raw).toUpperCase().match(/(\d{1,2})/)
-  const n = m ? +m[1] : 0
-  if (!n || n > 53) return { key: '', label: '', no: 0 }
-  return { key: `W${pad2(n)}`, label: `W${n}`, no: n }
+function weekInfo(raw, date) {
+  // 源数据周度已统一为 YYYY-Wxx；裸周号回退按该行日期年份推导
+  const w = normalizeWeek(raw)
+  if (w) return { key: w.key, label: w.key, no: w.no, year: w.year }
+  const n = +(text(raw).toUpperCase().match(/(\d{1,2})/)?.[1] || 0)
+  if (!n || n > 53) return { key: '', label: '', no: 0, year: 0 }
+  const year = date?.getFullYear() || new Date().getFullYear()
+  const key = `${year}-W${pad2(n)}`
+  return { key, label: key, no: n, year }
 }
 function monthInfo(date) {
   if (!date) return { key: '', label: '', no: 0 }
@@ -204,9 +209,9 @@ export function parseFirstInspection(sheets = []) {
   for (const group of groupByRow) {
     const head = group[0]
     const get = key => validText(head[colMap[key]])
-    const wk = weekInfo(head[colMap.week])
     const due = parseDate(head[colMap.dueDate])
-    const mo = wk.no ? weekMonthInfo(wk.no, due?.getFullYear() || baseYear) : (due ? monthInfo(due) : { key: '', label: '', no: 0 })
+    const wk = weekInfo(head[colMap.week], due)
+    const mo = wk.no ? weekMonthInfo(wk.no, wk.year || due?.getFullYear() || baseYear) : (due ? monthInfo(due) : { key: '', label: '', no: 0 })
 
     const measures = group.map((r, idx) => attachRich(sheet, {
       idx: idx + 1,

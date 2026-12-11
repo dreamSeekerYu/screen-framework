@@ -44,7 +44,7 @@
       <h3 style="grid-column: 1 / -1; margin: 0 0 8px 0; color: var(--color-text-secondary);">二、样式变体（outlined / plain / dash）</h3>
       <StatCard
         title="本周防错失效率"
-        explain="CW44 零失效"
+        explain="W44 零失效"
         value="0.0"
         unit="%"
         status="success"
@@ -61,7 +61,7 @@
       />
       <StatCard
         title="本周防错失效"
-        explain="CW44 新增"
+        explain="W44 新增"
         :value="0"
         unit="件"
         status="warning"

@@ -265,7 +265,7 @@ export function parseTraining(rawSheets = []) {
         monthLabel: `${date.getFullYear()}年${month}月`,
         week: iso.week,
         weekKey: `${iso.year}-W${pad2(iso.week)}`,
-        weekLabel: `W${iso.week}`,
+        weekLabel: `${iso.year}-W${pad2(iso.week)}`,
         weekday: date.getDay() || 7, // 1=周一 … 7=周日
         trainer: String(row[colMap.trainer] ?? '').trim(),
         type: String(row[colMap.type] ?? '').trim(),

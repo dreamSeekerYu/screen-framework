@@ -17,6 +17,7 @@
 
 import { attachRich, runsByLines } from './richText.js'
 import { pad2, text, norm, toNum } from './parseBase.js'
+import { normalizeWeek } from './weekKey.js'
 const validText = v => {
   const s = text(v)
   if (!s) return ''
@@ -132,11 +133,15 @@ function excelDate(v) {
   return Number.isNaN(d.getTime()) ? null : d
 }
 const dateKey = d => d ? `${d.getUTCFullYear()}-${pad2(d.getUTCMonth() + 1)}-${pad2(d.getUTCDate())}` : ''
-function weekInfo(raw) {
-  const m = text(raw).toUpperCase().match(/(\d{1,2})/)
-  const n = m ? +m[1] : 0
-  if (!n || n > 53) return { key: '', label: '', no: 0 }
-  return { key: `W${pad2(n)}`, label: `W${n}`, no: n }
+function weekInfo(raw, date) {
+  // 源数据周度已统一为 YYYY-Wxx；裸周号回退按该行日期年份推导
+  const w = normalizeWeek(raw)
+  if (w) return { key: w.key, label: w.key, no: w.no, year: w.year }
+  const n = +(text(raw).toUpperCase().match(/(\d{1,2})/)?.[1] || 0)
+  if (!n || n > 53) return { key: '', label: '', no: 0, year: 0 }
+  const year = date?.getUTCFullYear() || new Date().getFullYear()
+  const key = `${year}-W${pad2(n)}`
+  return { key, label: key, no: n, year }
 }
 /** ISO 周历 → 月份：以该周周四所在月为准 */
 function weekMonth(weekNo, year) {
@@ -178,9 +183,9 @@ export function parseReview(sheets = []) {
   for (const group of groups) {
     const head = group[0]
     const get = key => validText(head[colMap[key]])
-    const wk = weekInfo(get('week'))
     const date = excelDate(head[colMap.date])
-    const mo = wk.no ? weekMonth(wk.no, date?.getUTCFullYear() || baseYear)
+    const wk = weekInfo(get('week'), date)
+    const mo = wk.no ? weekMonth(wk.no, wk.year || date?.getUTCFullYear() || baseYear)
       : (date ? { key: `${date.getUTCFullYear()}-${pad2(date.getUTCMonth() + 1)}`, label: `${date.getUTCMonth() + 1}月`, no: date.getUTCMonth() + 1 } : { key: '', label: '', no: 0 })
     const seq = get('seq') || String(head._row - 1)
     const details = group.map((r, i) => {

@@ -43,8 +43,6 @@ const PARENT_KEYS = [
   '涉及车间',
 ]
 
-const WEEK_RE = /(\d+)/
-
 function str(v) {
   return v === null || v === undefined ? '' : String(v).trim()
 }
@@ -85,15 +83,45 @@ function normalizeNote(v) {
   return t
 }
 
-/** 从「周度」文本里取周序号：W46 -> 46 */
+/** 从「周度」文本里取周序号：2026-W46 / W46 / 46 -> 46（跨年不再误读年份） */
 function weekNoOf(week) {
-  const m = WEEK_RE.exec(str(week))
-  return m ? Number(m[1]) : 0
+  return normalizeWeek(str(week))?.no || 0
 }
 
-/** 周序号 -> 归一化标签：47 -> W47 */
-function weekLabel(no) {
+/** 周主键 -> 展示标签：2026-W47 -> 2026-W47（跨年不歧义）；兼容仅周号调用 */
+function weekLabel(weekOrNo) {
+  const w = normalizeWeek(weekOrNo)
+  if (w) return w.key
+  const no = Number(weekOrNo)
   return no > 0 ? `W${no}` : '未分周'
+}
+
+/** 取周度主键（YYYY-Wxx），用于排序与当前/上周判断 */
+function weekKeyOfValue(week) {
+  return normalizeWeek(str(week))?.key || ''
+}
+
+/** 上一周主键：跨年时 W01 -> 上一年 W52/W53，按 ISO 周数计算 */
+function prevWeekKey(key) {
+  const w = normalizeWeek(key)
+  if (!w) return ''
+  const jan4 = new Date(Date.UTC(w.year, 0, 4))
+  const day = jan4.getUTCDay() || 7
+  const week1Mon = new Date(jan4)
+  week1Mon.setUTCDate(jan4.getUTCDate() - (day - 1))
+  const monday = new Date(week1Mon)
+  monday.setUTCDate(week1Mon.getUTCDate() + (w.no - 1) * 7)
+  monday.setUTCDate(monday.getUTCDate() - 7)
+  // 用目标周一所在 ISO 周反推年份与周号
+  const thursday = new Date(monday)
+  thursday.setUTCDate(monday.getUTCDate() + 3)
+  const y = thursday.getUTCFullYear()
+  const j4 = new Date(Date.UTC(y, 0, 4))
+  const d = j4.getUTCDay() || 7
+  const w1m = new Date(j4)
+  w1m.setUTCDate(j4.getUTCDate() - (d - 1))
+  const no = Math.round((thursday - w1m) / (7 * 86400000)) + 1
+  return `${y}-W${String(no).padStart(2, '0')}`
 }
 
 /** 车间名 -> key（A1&A2 -> A1A2），用于筛选 */
@@ -107,6 +135,7 @@ function workshopKey(name) {
  */
 import { attachRich } from './richText.js'
 import { weekToMonth } from './period.js'
+import { normalizeWeek } from './weekKey.js'
 
 export function parseWeeklyThink(sheet) {
   const rawRows = (sheet && sheet.rows) || []
@@ -133,13 +162,15 @@ export function parseWeeklyThink(sheet) {
     const taskNo = str(row['任务编号'])
     if (!taskNo) continue
     const weekRaw = str(row['周度'])
-    const key = `${weekRaw || '未分周'}#${taskNo}`
+    const weekKey = weekKeyOfValue(weekRaw) || (weekRaw || '未分周')
+    const key = `${weekKey}#${taskNo}`
 
     if (!taskMap.has(key)) {
       taskMap.set(key, {
         taskNo,
         row: row._row,
-        week: weekRaw || '未分周',
+        week: weekKey,
+        rawWeek: weekRaw,
         weekNo: weekNoOf(weekRaw),
         title: str(row['任务名称']),
         desc: str(row['任务描述']),
@@ -264,14 +295,18 @@ export function parseWeeklyThink(sheet) {
     }, task.row, taskRichMap))
   }
 
-  // ---------- 4. 周维度：最大周序号 = 当前周 ----------
-  const weekNos = Array.from(new Set(allTasks.map((t) => t.weekNo))).sort((a, b) => b - a)
-  const currentWeekNo = weekNos[0] || 0
-  const lastWeekNo = currentWeekNo > 0 ? currentWeekNo - 1 : 0
+  // ---------- 4. 周维度：按周主键（YYYY-Wxx）排序，字符串序即时间序 ----------
+  // 主键含年份，跨年 W53→W01 不再回绕；上周用 ISO 周历推导，避免 W01-1=W00。
+  const weekKeys = [...new Set(allTasks.map((t) => t.week).filter(Boolean))].sort((a, b) => String(b).localeCompare(String(a)))
+  const currentWeekKey = weekKeys[0] || ''
+  const lastWeekKey = prevWeekKey(currentWeekKey)
+  const currentWeekNo = normalizeWeek(currentWeekKey)?.no || 0
+  const lastWeekNo = normalizeWeek(lastWeekKey)?.no || 0
 
-  const roleOf = (no) => {
-    if (no === currentWeekNo) return 'current'
-    if (no === lastWeekNo) return 'last'
+  const roleOf = (taskOrKey) => {
+    const k = typeof taskOrKey === 'string' ? taskOrKey : taskOrKey?.week
+    if (k === currentWeekKey) return 'current'
+    if (k === lastWeekKey) return 'last'
     return 'history'
   }
   const roleTextOf = (role, label) => {
@@ -280,26 +315,27 @@ export function parseWeeklyThink(sheet) {
     return `${label}`
   }
 
-  const currentWeek = weekLabel(currentWeekNo)
-  const lastWeek = weekLabel(lastWeekNo)
+  const currentWeek = currentWeekKey || weekLabel(currentWeekNo)
+  const lastWeek = lastWeekKey || weekLabel(lastWeekNo)
 
   for (const t of allTasks) {
-    t.weekLabel = weekLabel(t.weekNo)
-    t.weekRole = roleOf(t.weekNo)
+    t.weekLabel = /^\d{4}-W\d{2}$/.test(t.week) ? t.week : weekLabel(t.weekNo)
+    t.weekRole = roleOf(t)
     t.category = t.weekRole // 兼容详情弹窗的分类标签
     t.categoryText = roleTextOf(t.weekRole, t.weekLabel)
-    t.month = weekToMonth(t.weekNo)
+    t.month = weekToMonth(t.week)
     t.monthLabel = t.month || '未分月'
   }
 
-  // ---------- 5. 分组统计（按周） ----------
-  const weeks = weekNos.map((no) => {
-    const label = weekLabel(no)
-    const role = roleOf(no)
-    const tasks = allTasks.filter((t) => t.weekNo === no)
+  // ---------- 5. 分组统计（按周主键） ----------
+  const weeks = weekKeys.map((key) => {
+    const label = key
+    const role = roleOf(key)
+    const tasks = allTasks.filter((t) => t.week === key)
+    const no = normalizeWeek(key)?.no || 0
     return {
       week: label,
-      rawWeek: tasks[0] ? tasks[0].week : label,
+      rawWeek: tasks[0] ? (tasks[0].rawWeek || tasks[0].week) : label,
       weekNo: no,
       role,
       roleText: roleTextOf(role, label),

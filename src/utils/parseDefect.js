@@ -22,6 +22,7 @@ import { indexSheet } from './getDataFromJson.js'
 import { pad2, text, excelSerialToDate, parseDate, isoWeek, dateInfo, uniqueList, countBy, toNum as toNumber } from './parseBase.js'
 import { colLetter } from './excelRef.js'
 import { attachRich, runsForValues } from './richText.js'
+import { normalizeWeek } from './weekKey.js'
 
 const BASE = ((import.meta.env && import.meta.env.BASE_URL) || '/').replace(/\/$/, '')
 
@@ -58,15 +59,11 @@ const COLUMN_ALIASES = {
 
 /** 业务周次优先取「统计周次」，缺失时回退到日期 ISO 周 */
 function weekInfo(rawWeek, date) {
-  const m = text(rawWeek).match(/(\d+)/)
-  if (m) {
-    const n = Number(m[1])
-    if (n >= 1 && n <= 53) {
-      return { key: `${date.getFullYear()}-W${pad2(n)}`, label: text(rawWeek) || `W${n}`, no: n }
-    }
-  }
+  // 源数据周度已统一为 2026-Wxx 主键，直接归一；回退时用日期推导 ISO 周
+  const w = normalizeWeek(rawWeek)
+  if (w) return { key: w.key, label: w.key, no: w.no, year: w.year }
   const iso = isoWeek(date)
-  return { key: `${iso.year}-W${pad2(iso.week)}`, label: `W${iso.week}`, no: iso.week }
+  return { key: `${iso.year}-W${pad2(iso.week)}`, label: `${iso.year}-W${pad2(iso.week)}`, no: iso.week, year: iso.year }
 }
 
 
