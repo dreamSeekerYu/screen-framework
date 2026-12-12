@@ -148,6 +148,18 @@ function buildCustomer(key, sheet) {
   const weeks = dataCols.filter(c => /^WK\d+$/i.test(c.label)).map(c => c.label)
   const months = dataCols.filter(c => /月$/.test(c.label)).map(c => c.label)
 
+  /** 月份列在表头中位于其所汇总的周之前：记录每月覆盖的周，供「近4周 + 更早按月」口径排除重叠月份 */
+  const monthRanges = {}
+  let currentMonth = null
+  for (const c of dataCols) {
+    if (/月$/.test(c.label)) {
+      currentMonth = c.label
+      monthRanges[currentMonth] = []
+    } else if (/^WK\d+$/i.test(c.label) && currentMonth) {
+      monthRanges[currentMonth].push(c.label)
+    }
+  }
+
   const rowMap = isM6 ? M6_ROW_MAP : A_ROW_MAP
   const metrics = {}
   for (const [metricKey, label, row] of rowMap) {
@@ -218,7 +230,7 @@ function buildCustomer(key, sheet) {
     if (end < weeks.length) weeks.length = end
   }
 
-  return { key, isM6, meta: metaOf(key), weeks, months, metrics, models, note }
+  return { key, isM6, meta: metaOf(key), weeks, months, monthRanges, metrics, models, note }
 }
 
 /* ---------------- 指标汇总 ---------------- */

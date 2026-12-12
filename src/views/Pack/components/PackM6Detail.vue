@@ -3,7 +3,13 @@
   <div v-if="customer" class="pack-detail-card">
     <div class="detail-head">
       <h3 class="detail-title">A4客户 - M6-XM (小米-N1) 质量表现</h3>
-      <StatusTag :type="risk.level" effect="light" size="small" :text="`${risk.text} · ${risk.score}分`" />
+      <div class="detail-head-actions">
+        <button type="button" class="pack-table-entry" @click="$emit('open-table')">
+          <span class="pte-icon">▦</span>
+          <span class="pte-text">查看详细数据</span>
+        </button>
+        <StatusTag :type="risk.level" effect="light" size="small" :text="`${risk.text} · ${risk.score}分`" />
+      </div>
     </div>
     <div class="detail-chart-grid">
       <ScreenCard class="detail-chart-block" :show-corners="false">
@@ -46,23 +52,6 @@
         </div>
       </ScreenCard>
     </div>
-    <div class="detail-table-wrap">
-      <h4 class="detail-sub-title">小米-N1 详细数据表</h4>
-      <table class="pack-data-table">
-        <thead>
-          <tr>
-            <th>项目</th>
-            <th v-for="h in tableHeaders" :key="h">{{ h }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="row in tableRows" :key="row.name">
-            <td class="tl">{{ row.name }}</td>
-            <td v-for="(v,i) in row.values" :key="i" :class="row.color[i]">{{ v }}</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
     <div class="detail-note note-yellow">
       <h4>M6集成结论（由数据自动生成）与未计入问题说明</h4>
       <p>{{ conclusion }}</p>
@@ -90,4 +79,5 @@ defineProps({
   peakDelivery: { type: Object, default: () => ({ value: 0, week: '' }) },
   conclusion: { type: String, default: '' }
 })
+defineEmits(['open-table'])
 </script>

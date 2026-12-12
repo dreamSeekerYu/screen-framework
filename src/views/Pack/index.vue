@@ -42,8 +42,11 @@
           :m6-table-rows="m6TableRows"
           :m6-peak-delivery="m6PeakDelivery"
           :m6-conclusion="m6Conclusion"
+          :a-table="aTable"
+          :m6-table="m6Table"
           @select-client="selectClient"
           @select-window="selectWindow"
+          @table-open-change="tableOpen = $event"
         />
 
         <PackIssuesPanel
@@ -107,9 +110,12 @@ const {
 
 /* ========== 时间窗口 / 投屏轮播 / 问题联动高亮（公共 composables） ========== */
 const { timeWindow, WINDOW_TABS, windowLabels } = useTimeWindow()
+/** 详细数据表弹窗打开期间暂停轮播，避免客户被切走导致表格内容跳变 */
+const tableOpen = ref(false)
 
 /** 投屏轮播：总览 → 客户详情（逐客户）→ 问题分析 循环，手动操作自动重新计时 */
 function rotateTick() {
+  if (tableOpen.value) return // 弹窗查看期间不换页/不换客户
   if (mainTab.value === 'detail') {
     // 详情 Tab：逐客户轮换，轮完进入问题分析
     const tabs = clientTabs.value
@@ -150,7 +156,9 @@ const {
   m6ChartOption,
   m6TableHeaders,
   m6TableRows,
-  m6PeakDelivery
+  m6PeakDelivery,
+  aTable,
+  m6Table
 } = usePackDetail({ m5, m6, currentA, timeWindow, windowLabels, highlightMark })
 
 const {

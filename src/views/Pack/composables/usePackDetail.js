@@ -3,6 +3,7 @@ import { PERIOD_FIELD } from '@/utils/parsePack.js'
 import { fmtNum } from '@/utils/packRiskRules.js'
 import { chartC, legendStyle, axisStyle, valueAxisStyle } from '@/utils/chartTheme.js'
 import { packChartTheme } from '../packChartTheme.js'
+import { valColor } from '../packFormat.js'
 
 /** A 型客户的四个周期 */
 export const A_PERIODS = [
@@ -201,6 +202,89 @@ export function usePackDetail({ m5, m6, currentA, timeWindow, windowLabels, high
     return { value: max, week: mw }
   })
 
+  /* ========== 详细数据表（弹窗）：转置为「周期作行、指标作列」 ==========
+   * 统一结构：{ title, headers:[列名], rows:[{ name:周期, cells:[{text,color}] }] }
+   * - 行 = 全量周期（月 + 周，按时间由近到远）
+   * - 列 = 固定指标，列数不随周期增长；周期多时由弹窗纵向滚动承载
+   * - 表头第二行给出各指标目标/单位，单元格按达标情况着色
+   */
+
+  /** 全量周期：月 + 周，按时间由近到远（数据源为正序，反转即可） */
+  function allPeriodsNewestFirst(cust) {
+    const months = (cust.months || []).filter(Boolean)
+    const weeks = (cust.weeks || []).filter(w => /WK\d+/i.test(w))
+    return [...months, ...weeks].reverse()
+  }
+
+  /** 按指标值 + 目标给单元格着色：超标红 / 半程橙 / 达标绿 / 无数据灰 */
+  function ppmColor(v, target) {
+    const n = Number(v) || 0
+    if (!n) return ''
+    if (target && n > target) return 'text-red font'
+    if (target && n > target * 0.5) return 'text-orange'
+    return 'text-green'
+  }
+  function countColor(v) {
+    return (Number(v) || 0) > 0 ? 'text-red' : ''
+  }
+
+  const aTable = computed(() => {
+    const cust = currentA.value
+    if (!cust) return null
+    const m = cust.metrics || {}
+    const get = (field, p) => m[field]?.values?.[p] ?? 0
+    const kpi = cust.kpi || {}
+    // 列定义：名称 / 取值字段 / 目标（列表头副标注）/ 着色器
+    const cols = [
+      { name: '0KM实际PPM', field: 'actual0km', target: kpi.km0?.target || 24, color: ppmColor },
+      { name: '0KM故障数', field: 'fail', color: countColor },
+      { name: '3MIS实际PPM', field: 'actual3m', target: kpi.km3?.target || 5, color: ppmColor },
+      { name: '3MIS故障数', field: 'fail3m', color: countColor },
+      { name: '6MIS实际PPM', field: 'actual6m', target: kpi.km6?.target || 300, color: ppmColor },
+      { name: '6MIS故障数', field: 'fail6m', color: countColor },
+      { name: '12MIS实际PPM', field: 'actual12m', target: kpi.km12?.target || 105, color: ppmColor },
+      { name: '12MIS故障数', field: 'fail12m', color: countColor },
+    ]
+    const headers = ['周期', ...cols.map(c => c.target ? `${c.name}\n≤${c.target}` : c.name)]
+    const periods = allPeriodsNewestFirst(cust)
+    const rows = periods.map(p => ({
+      name: p,
+      cells: cols.map(c => {
+        const v = get(c.field, p)
+        const text = c.color === countColor ? fmt(v) : fmt(v)
+        return { text, color: c.color(v, c.target) }
+      }),
+    }))
+    return { title: '详细数据表（全量 · 近→远）', headers, rows, unit: 'PPM / 例', subHeaders: true }
+  })
+
+  const m6Table = computed(() => {
+    const cust = m6.value
+    if (!cust) return null
+    const m = cust.metrics || {}
+    const get = (field, p) => m[field]?.values?.[p] ?? 0
+    const targetApp = cust.kpi?.km0?.target || 300
+    const targetPerf = cust.kpi?.km3?.target || 150
+    const cols = [
+      { name: '0KM外观故障数', field: 'failApp', color: countColor },
+      { name: '0KM性能故障数', field: 'failPerf', color: countColor },
+      { name: '周交付量', field: 'delivery', color: () => 'text-blue font' },
+      { name: '外观PPM', field: 'ppmApp', target: targetApp, color: ppmColor },
+      { name: '性能PPM', field: 'ppmPerf', target: targetPerf, color: ppmColor },
+    ]
+    const headers = ['周期', ...cols.map(c => c.target ? `${c.name}\n≤${c.target}` : c.name)]
+    const periods = allPeriodsNewestFirst(cust)
+    const rows = periods.map(p => ({
+      name: p,
+      cells: cols.map(c => {
+        const v = get(c.field, p)
+        const text = /PPM/.test(c.name) ? fmt(v) : String(v || 0)
+        return { text, color: c.color(v, c.target) }
+      }),
+    }))
+    return { title: '小米-N1 详细数据表（全量 · 近→远）', headers, rows, unit: 'PPM / 例', subHeaders: true }
+  })
+
   return {
     A_PERIODS,
     takeRecentWeeks,
@@ -215,6 +299,8 @@ export function usePackDetail({ m5, m6, currentA, timeWindow, windowLabels, high
     m6ChartOption,
     m6TableHeaders,
     m6TableRows,
-    m6PeakDelivery
+    m6PeakDelivery,
+    aTable,
+    m6Table
   }
 }
